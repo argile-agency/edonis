@@ -40,6 +40,7 @@ Easy course creation with demonstrable AI governance — teachers build and run 
 - ✓ `Course.canEnroll()` enforces its enrollment date window — Validated in Phase 1
 - ✓ Content file storage foundation: `ContentFile` with checksum dedup, storage outside webroot (`CONTENT_STORAGE_PATH`), authorized `/files/:id/download` (course staff, or enrolled learners on published/available content incl. ancestor modules) — Validated in Phase 4: Content Foundation (redeploy persistence untested until first deployment)
 - ✓ Authorization and validation applied uniformly: `app/policies/` (CoursePolicy, EnrollmentPolicy) replaces inline controller checks, every input action validated, transactional enrollment counters (`EnrollmentService`), category cycle rejection, PII decryption failures never returned raw (`PII_DECRYPT_STRICT`, `pii:scan`), 2FA pending timeout plus admin/CLI recovery — Validated in Phase 2: Security and Correctness Hardening (verified on SQLite only; CI on postgres/mysql, DEBT-08 production gate and browser checks pending, see 02-HUMAN-UAT.md)
+- ✓ Recoverable deletes in the course builder: sections and contents go to a course trash (restore in place, permanent delete, empty), retention set in `/admin/settings`, nightly `node ace trash:purge` — Validated in Phase 5.2: Trash and soft delete (owner walkthrough approved 2026-11-18; CI, MariaDB and the production cron still to confirm, see `05.2-HUMAN-UAT.md`)
 
 ### Active
 
@@ -139,4 +140,4 @@ Easy course creation with demonstrable AI governance — teachers build and run 
 | Estimates carry two units from 2026-10-31: H (human-developer days) and A (attended AI-assisted days, calibrated on phases 1-2: ≈ 0.4 h per backend plan; frontend and greenfield lots ×2-3, low confidence) | Human-only costs (decisions, UAT, CI watching, production checks, timed installs) do not shrink with AI and are listed apart | ✓ Method adopted 2026-10-31 |
 
 ---
-*Last updated: 2026-10-31 — milestones aligned with the company roadmap (v0.1 / v1.0 / v1.1 / v2), core value renamed*
+*Last updated: 2026-11-18 — Phase 5.2 (trash and soft delete) validated. Previous: 2026-10-31 — milestones aligned with the company roadmap (v0.1 / v1.0 / v1.1 / v2), core value renamed*
