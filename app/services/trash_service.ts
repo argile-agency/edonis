@@ -65,10 +65,6 @@ const notInTrash = () =>
     message: "Cet élément n'est plus dans la corbeille.",
   })
 
-/** Live rows sorting before the stored `(order, id)` of `row`: its original index among them. */
-const positionAmong = (siblings: { id: number; order: number }[], row: TrashedRow) =>
-  siblings.filter((s) => s.order < row.order || (s.order === row.order && s.id < row.id)).length
-
 /** `primary` keeps its title, batch and destination; ids and touched lists are unioned. */
 function combine(primary: RestoreResult, other: RestoreResult): RestoreResult {
   const union = <T>(a: T[] = [], b: T[] = []) => [...new Set([...a, ...b])]
@@ -175,7 +171,7 @@ export default class TrashService {
   ): Promise<RestoreResult> {
     const roots = this.rootsOf(await this.trashedRows(trx, courseId))
       .filter((r) => r.batch === batch)
-      // Ascending stored order: each position counts the siblings restored before it
+      // Restores land in place whatever the sequence; this keeps the first title stable
       .sort((a, b) => a.order - b.order || a.id - b.id)
     if (roots.length === 0) throw notInTrash()
     let result: RestoreResult | null = null
@@ -207,35 +203,26 @@ export default class TrashService {
         .where('id', row.parentId)
         .where('course_id', courseId)
         .first()) !== null
-    let position = 0
-    if (parentLive) {
-      const siblings = CourseModule.query({ client: trx }).where('course_id', courseId)
-      if (row.parentId === null) siblings.whereNull('parent_id')
-      else siblings.where('parent_id', row.parentId)
-      position = positionAmong(await siblings, row)
-    }
-
     // Cleared first so the depth check counts the restored sub-sections
     await this.clear(trx, sectionIds, contentIds)
-    const module = await CourseModule.query({ client: trx }).where('id', row.id).firstOrFail()
-    let moved = parentLive
-      ? await CourseStructureService.moveModule(trx, courseId, module, row.parentId, position)
-      : null
-    const fallback = !moved?.ok
-    if (fallback) {
-      moved = await CourseStructureService.moveModule(
+    // In place: live and trashed siblings share one numbering, so the stored order is its slot
+    const inPlace =
+      parentLive && (await CourseStructureService.fitsUnder(trx, courseId, row.id, row.parentId))
+    if (!inPlace) {
+      const module = await CourseModule.query({ client: trx }).where('id', row.id).firstOrFail()
+      const moved = await CourseStructureService.moveModule(
         trx,
         courseId,
         module,
         null,
         Number.MAX_SAFE_INTEGER
       )
+      if (!moved.ok) throw new BulkRefusal(422, { code: moved.code, message: moved.message })
     }
-    if (!moved!.ok) throw new BulkRefusal(422, { code: moved!.code, message: moved!.message })
 
     return this.result(row, sectionIds, contentIds, {
-      touchedParents: [...new Set([row.parentId, moved!.toParentId])],
-      fallback,
+      touchedParents: [...new Set([row.parentId, inPlace ? row.parentId : null])],
+      fallback: !inPlace,
     })
   }
 
@@ -247,7 +234,6 @@ export default class TrashService {
   ): Promise<RestoreResult> {
     const sectionId = row.parentId!
     let moduleId = sectionId
-    let position = Number.MAX_SAFE_INTEGER
     let destination: RestoreResult['destination'] = null
     let withSection: RestoreResult | null = null
     let restoredSection: RestoreResult['restoredSection'] = null
@@ -279,20 +265,21 @@ export default class TrashService {
           return { ...withSection, title: row.title, restoredSection }
         }
       }
-      const siblings = await CourseContent.query({ client: trx }).where('module_id', sectionId)
-      position = positionAmong(siblings, row)
     }
 
+    // In its own live section the stored order is its slot (shared numbering); elsewhere, last
     await this.clear(trx, [], [row.id])
-    const content = await CourseContent.query({ client: trx }).where('id', row.id).firstOrFail()
-    const moved = await CourseStructureService.moveContent(
-      trx,
-      courseId,
-      content,
-      moduleId,
-      position
-    )
-    if (!moved.ok) throw new BulkRefusal(422, { code: moved.code, message: moved.message })
+    if (moduleId !== sectionId) {
+      const content = await CourseContent.query({ client: trx }).where('id', row.id).firstOrFail()
+      const moved = await CourseStructureService.moveContent(
+        trx,
+        courseId,
+        content,
+        moduleId,
+        Number.MAX_SAFE_INTEGER
+      )
+      if (!moved.ok) throw new BulkRefusal(422, { code: moved.code, message: moved.message })
+    }
 
     const result = this.result(row, [], [row.id], {
       touchedSections: [...new Set([sectionId, moduleId])],

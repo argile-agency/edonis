@@ -30,6 +30,17 @@ const INVALID_DESTINATION: MoveOutcome = {
 }
 const TOO_DEEP: MoveOutcome = { ok: false, code: 'E_DEPTH', message: DEPTH_ERROR }
 
+/** One sibling list: the contents of a section, or the sections under a parent (null = roots). */
+export type SiblingScope =
+  | { model: typeof CourseContent; moduleId: number }
+  | { model: typeof CourseModule; courseId: number; parentId: number | null }
+
+/** `moduleId` with its sub-sections stays within MAX_SECTION_DEPTH under `parentId` (null = root). */
+function fits(parentById: Map<number, number | null>, moduleId: number, parentId: number | null) {
+  const depth = parentId === null ? 0 : depthOf(parentById, parentId) + 1
+  return depth + subtreeHeight(parentById, moduleId) <= MAX_SECTION_DEPTH
+}
+
 /**
  * Conflict token check: the stored `updated_at` and the client's ISO token
  * match to the second (SQLite and MySQL store seconds only). Both null match;
@@ -45,10 +56,47 @@ export function sameSecond(stored: DateTime | null, expected: string | null): bo
 
 export default class CourseStructureService {
   /**
-   * `rows` is a sibling list in its final display order: writes `order = i + 1`
-   * through the query builder (no `updated_at` bump), only where it changed.
+   * Puts `id` just before `at.before` (null = last) or just after `at.after` in its
+   * sibling list, trashed rows included, and writes `order = i + 1` over the whole list.
+   * Live and trashed rows share one numbering, so a trashed row keeps its slot and a
+   * restore in place lands where it was (CR-01). Returns the order written for `id`.
    */
-  static async renumber(
+  static async place(
+    trx: TransactionClientContract,
+    scope: SiblingScope,
+    id: number,
+    at: { before: number | null } | { after: number }
+  ): Promise<number> {
+    const all = await this.scopeRows(trx, scope)
+    const rows = all.filter((r) => r.id !== id)
+    const anchor = 'after' in at ? at.after : at.before
+    const found = anchor === null ? -1 : rows.findIndex((r) => r.id === anchor)
+    const index = found === -1 ? rows.length : 'after' in at ? found + 1 : found
+    rows.splice(index, 0, { id, order: 0 })
+    await this.renumber(trx, rows, scope.model)
+    return index + 1
+  }
+
+  /** Closes the gaps of a sibling list, trashed rows included, keeping their order. */
+  static async compact(trx: TransactionClientContract, scope: SiblingScope): Promise<void> {
+    await this.renumber(trx, await this.scopeRows(trx, scope), scope.model)
+  }
+
+  /** Whether `moduleId` with its live sub-sections fits under `parentId` (null = root). */
+  static async fitsUnder(
+    trx: TransactionClientContract,
+    courseId: number,
+    moduleId: number,
+    parentId: number | null
+  ): Promise<boolean> {
+    return fits(await this.parentMap(trx, courseId), moduleId, parentId)
+  }
+
+  /**
+   * `rows` is a sibling list in its final display order: writes `order = i + 1`
+   * through the query builder (no `updated_at` bump, trashed rows too), only where it changed.
+   */
+  private static async renumber(
     trx: TransactionClientContract,
     rows: { id: number; order: number }[],
     model: typeof CourseModule | typeof CourseContent
@@ -91,19 +139,15 @@ export default class CourseStructureService {
       .orderBy('order', 'asc')
       .orderBy('id', 'asc')
     const index = Math.min(position, siblings.length)
-    const final = siblings.map((s) => ({ id: s.id, order: s.order }))
-    final.splice(index, 0, { id: content.id, order: index + 1 })
-    await this.renumber(trx, final, CourseContent)
+    const order = await this.place(trx, { model: CourseContent, moduleId: dest.id }, content.id, {
+      before: siblings[index]?.id ?? null,
+    })
 
     content.useTransaction(trx)
-    await content.merge({ moduleId: dest.id, order: index + 1 }).save()
+    await content.merge({ moduleId: dest.id, order }).save()
 
     if (fromModuleId !== dest.id) {
-      const source = await CourseContent.query({ client: trx })
-        .where('module_id', fromModuleId)
-        .orderBy('order', 'asc')
-        .orderBy('id', 'asc')
-      await this.renumber(trx, source, CourseContent)
+      await this.compact(trx, { model: CourseContent, moduleId: fromModuleId })
     }
 
     return { ok: true, fromParentId: fromModuleId, toParentId: dest.id, position: index }
@@ -128,22 +172,20 @@ export default class CourseStructureService {
       if (wouldCreateCycle(parentById, module.id, parentId)) return INVALID_DESTINATION
     }
 
-    const newDepth = parentId === null ? 0 : depthOf(parentById, parentId) + 1
-    if (newDepth + subtreeHeight(parentById, module.id) > MAX_SECTION_DEPTH) return TOO_DEEP
+    if (!fits(parentById, module.id, parentId)) return TOO_DEEP
 
     const fromParentId = module.parentId
     const siblings = await this.siblingsOf(trx, courseId, parentId, module.id)
     const index = Math.min(position, siblings.length)
-    const final = siblings.map((s) => ({ id: s.id, order: s.order }))
-    final.splice(index, 0, { id: module.id, order: index + 1 })
-    await this.renumber(trx, final, CourseModule)
+    const order = await this.place(trx, { model: CourseModule, courseId, parentId }, module.id, {
+      before: siblings[index]?.id ?? null,
+    })
 
     module.useTransaction(trx)
-    await module.merge({ parentId, order: index + 1 }).save()
+    await module.merge({ parentId, order }).save()
 
     if (fromParentId !== parentId) {
-      const source = await this.siblingsOf(trx, courseId, fromParentId, module.id)
-      await this.renumber(trx, source, CourseModule)
+      await this.compact(trx, { model: CourseModule, courseId, parentId: fromParentId })
     }
 
     return { ok: true, fromParentId, toParentId: parentId, position: index }
@@ -165,6 +207,24 @@ export default class CourseStructureService {
       query.where('parent_id', parentId)
     }
     return query.orderBy('order', 'asc').orderBy('id', 'asc')
+  }
+
+  /** Every row of the sibling list, trashed ones included (raw query: the model hooks hide them). */
+  private static async scopeRows(
+    trx: TransactionClientContract,
+    scope: SiblingScope
+  ): Promise<{ id: number; order: number }[]> {
+    const query = trx.from(scope.model.table).select('id', 'order')
+    if ('moduleId' in scope) {
+      query.where('module_id', scope.moduleId)
+    } else {
+      // course_id too: other courses also have root sections
+      query.where('course_id', scope.courseId)
+      if (scope.parentId === null) query.whereNull('parent_id')
+      else query.where('parent_id', scope.parentId)
+    }
+    const rows = await query.orderBy('order', 'asc').orderBy('id', 'asc')
+    return rows.map((r) => ({ id: Number(r.id), order: Number(r.order) }))
   }
 
   /** `id -> parent_id` of every section of the course. */

@@ -415,9 +415,12 @@ export default class CourseBulkActionsController {
           const title = `${original.title} (copie)`
           const copy = await copyContent(trx, original, original.moduleId, at + 1, title)
           push(created, 'content', copy.id)
-          const final = siblings.map((s) => ({ id: s.id, order: s.order }))
-          final.splice(at, 0, { id: copy.id, order: at + 1 })
-          await CourseStructureService.renumber(trx, final, CourseContent)
+          await CourseStructureService.place(
+            trx,
+            { model: CourseContent, moduleId: original.moduleId },
+            copy.id,
+            { after: original.id }
+          )
           touchedSections.push(original.moduleId)
         } else {
           const original = scope.sections.get(item.id)!
@@ -432,9 +435,12 @@ export default class CourseBulkActionsController {
           const before = created.sectionIds.length
           const title = `${original.title} (copie)`
           await copySection(trx, original, original.parentId, at + 1, title, created)
-          const final = siblings.map((s) => ({ id: s.id, order: s.order }))
-          final.splice(at, 0, { id: created.sectionIds[before], order: at + 1 })
-          await CourseStructureService.renumber(trx, final, CourseModule)
+          await CourseStructureService.place(
+            trx,
+            { model: CourseModule, courseId: scope.courseId, parentId: original.parentId },
+            created.sectionIds[before],
+            { after: original.id }
+          )
           touchedParents.push(original.parentId)
         }
       }
