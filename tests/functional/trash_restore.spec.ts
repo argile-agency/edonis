@@ -400,3 +400,90 @@ test.group('trash | list', (group) => {
     )
   })
 })
+
+/**
+ * CR-01 (05.2-REVIEW): a restore lands where the row was, even after other restores or
+ * moves renumbered its siblings. Lists A..E are created with D after E by id, the state
+ * any drag reorder leaves behind.
+ */
+test.group('trash | restore position (CR-01)', (group) => {
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+
+  async function contentList() {
+    const f = await fixture()
+    const s = await createModule(f.course, { order: 4, title: 'S' })
+    const a = await createContent(s, { order: 1, title: 'A' })
+    const b = await createContent(s, { order: 2, title: 'B' })
+    const c = await createContent(s, { order: 3, title: 'C' })
+    const e = await createContent(s, { order: 5, title: 'E' })
+    const d = await createContent(s, { order: 4, title: 'D' })
+    return { f, s, a, b, c, d, e }
+  }
+
+  async function sectionList() {
+    const f = await fixture()
+    const p = await createModule(f.course, { order: 4, title: 'P' })
+    const make = (order: number, title: string) =>
+      createModule(f.course, { parentId: p.id, order, title })
+    const a = await make(1, 'A')
+    const b = await make(2, 'B')
+    const c = await make(3, 'C')
+    const e = await make(5, 'E')
+    const d = await make(4, 'D')
+    return { f, p, a, b, c, d, e }
+  }
+
+  test('contents restored one by one come back in their original order', async ({ assert }) => {
+    const { f, s, a, b, c, d, e } = await contentList()
+    for (const row of [b, c, d]) await trash(f, [], [row.id])
+
+    await restore(f.course.id, { kind: 'content', id: b.id })
+    await restore(f.course.id, { kind: 'content', id: d.id })
+    assert.deepEqual(await liveContents(s.id), ids([a, b, d, e]))
+    await restore(f.course.id, { kind: 'content', id: c.id })
+    assert.deepEqual(await liveContents(s.id), ids([a, b, c, d, e]))
+  })
+
+  test('sections restored one by one come back in their original order', async ({ assert }) => {
+    const { f, p, a, b, c, d, e } = await sectionList()
+    for (const row of [b, c, d]) await trash(f, [row.id], [])
+
+    await restore(f.course.id, { kind: 'section', id: b.id })
+    await restore(f.course.id, { kind: 'section', id: d.id })
+    assert.deepEqual(await liveSections(f.course.id, p.id), ids([a, b, d, e]))
+    await restore(f.course.id, { kind: 'section', id: c.id })
+    assert.deepEqual(await liveSections(f.course.id, p.id), ids([a, b, c, d, e]))
+  })
+
+  test('undoing a bulk delete puts every item back in place', async ({ assert }) => {
+    const contents = await contentList()
+    const { batch } = await trash(contents.f, [], [contents.b.id, contents.d.id])
+    await restoreBatch(contents.f.course.id, batch)
+    const { a, b, c, d, e } = contents
+    assert.deepEqual(await liveContents(contents.s.id), ids([a, b, c, d, e]))
+
+    const sections = await sectionList()
+    const trashed = await trash(sections.f, [sections.b.id, sections.d.id], [])
+    await restoreBatch(sections.f.course.id, trashed.batch)
+    assert.deepEqual(
+      await liveSections(sections.f.course.id, sections.p.id),
+      ids([sections.a, sections.b, sections.c, sections.d, sections.e])
+    )
+  })
+
+  test('a move while an item is in the trash keeps its slot for the restore', async ({
+    assert,
+  }) => {
+    const { f, s, a, b, c, d, e } = await contentList()
+    await trash(f, [], [c.id])
+    await db.transaction(async (trx) => {
+      const row = await CourseContent.query({ client: trx }).where('id', e.id).firstOrFail()
+      const moved = await CourseStructureService.moveContent(trx, f.course.id, row, s.id, 0)
+      assert.isTrue(moved.ok)
+    })
+    assert.deepEqual(await liveContents(s.id), ids([e, a, b, d]))
+
+    await restore(f.course.id, { kind: 'content', id: c.id })
+    assert.deepEqual(await liveContents(s.id), ids([e, a, b, c, d]))
+  })
+})
