@@ -235,6 +235,21 @@ test.group('trash | restore', (group) => {
     assert.isTrue(await isTrashed('course_modules', f.s11.id))
   })
 
+  test('a content cannot be restored into its own section while that section is trashed', async ({
+    assert,
+  }) => {
+    const f = await fixture()
+    await trash(f, [], [f.c4.id])
+    await trash(f, [f.s11.id], [])
+
+    const refused = await refusal(() =>
+      restore(f.course.id, { kind: 'content', id: f.c4.id }, { moduleId: f.s11.id })
+    )
+    assert.equal(refused.status, 422)
+    assert.equal(refused.body.code, 'E_INVALID_DESTINATION')
+    assert.isTrue(await isTrashed('course_contents', f.c4.id))
+  })
+
   test('a live, foreign or already restored id is not in the trash', async ({ assert }) => {
     const f = await fixture()
     const live = await refusal(() => restore(f.course.id, { kind: 'content', id: f.c1.id }))
