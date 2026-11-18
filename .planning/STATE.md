@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v0.1
 milestone_name: milestone
 status: executing
-stopped_at: Phase 5.2 UI-SPEC approved
-last_updated: "2026-11-12T14:04:54.817Z"
-last_activity: 2026-11-12
+stopped_at: Phase 5.2 complete (owner approved 2026-11-18); 05.3-06 walkthrough pending
+last_updated: "2026-11-18T14:00:00.000Z"
+last_activity: 2026-11-18
 progress:
   total_phases: 21
   completed_phases: 6
@@ -36,10 +36,12 @@ See: .planning/PROJECT.md (updated 2026-02-03)
 
 Phase: 05.3 (header-user-zone-and-site-administration-hub) — EXECUTING
 Plan: 6 of 6
-Status: Ready to execute
-Last activity: 2026-11-12
+Status: Awaiting the owner walkthrough (05.3-06 Task 2)
+Last activity: 2026-11-18
 
-Next recommended run: `/gsd-execute-phase 5.3` (header user zone and admin hub: 6 plans in 4 waves, plan check passed 2026-11-12; 05.3-06 ends with a French walkthrough). Still open: 05.2-10 owner walkthrough (`/gsd-execute-phase 5.2` resumes at the checkpoint). Then 5.4 (editable course page) needs discuss + UI-SPEC. 5.2 post-deploy: run the migrations, set a nightly cron for `node ace trash:purge` if Infomaniak allows it (lazy purge on trash open covers it otherwise).
+Next recommended run: `/gsd-execute-phase 5.3` (resumes at the 05.3-06 French walkthrough; plans 01-05 done, gate green 2026-11-12). Then 5.4 (editable course page) needs discuss + UI-SPEC.
+
+Phase 5.2 complete on 2026-11-18: owner walkthrough « approuvé », code review CR-01 (restore position) and WR-01 (retention without cron) fixed, verification `human_needed` with no code gap. Open: `05.2-HUMAN-UAT.md` (4 pending) — CI after the push, MariaDB migrations and trash round trip, re-check of walkthrough steps 3/6/7 after the CR-01 change, Infomaniak nightly cron. Review info items IN-01..07 deferred (IN-04 is intended, D-08). 5.2 post-deploy: the build runs the migrations; a nightly `node ace trash:purge` is needed to enforce the retention on every course (without it only a course whose trash is opened is purged).
 
 Open items from Phase 2: `02-HUMAN-UAT.md` (4 pending) — CI on postgres/mysql, DEBT-08 production
 gate (sql_mode, phone-length query, `pii:scan`; `PII_DECRYPT_STRICT` stays off until clean), browser

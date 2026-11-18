@@ -46,7 +46,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: Content Foundation** - Database models and file storage service (completed 2026-10-19)
 - [x] **Phase 5: Builder UI** - Drag-and-drop upgrade of the existing builder, incl. bulk actions (10 plans; 🟡 13-15 H / 2-3 A) (completed 2026-11-03)
 - [x] **Phase 5.1: Admin platform settings** - `/admin/settings` page (admin only) to edit `AppSetting` in tabs: Apparence, Page d'accueil, Accès, Contact et support — *inserted 2026-11-03 by the owner before the trash phase, because the public demo needs it now; 6 plans in 3 waves (SETTINGS-01..09)* (completed 2026-11-04)
-- [ ] **Phase 5.2: Trash and soft delete** - Recoverable deletes for sections and contents, 30-day configurable retention — *inserted 2026-11-03 by the owner, right after Phase 5; 10 plans in 5 waves (planned 2026-11-05)*
+- [x] **Phase 5.2: Trash and soft delete** - Recoverable deletes for sections and contents, 30-day configurable retention — *inserted 2026-11-03 by the owner, right after Phase 5; 10 plans in 5 waves (planned 2026-11-05)* (completed 2026-11-18)
 - [ ] **Phase 6: Page Content** - Page content type — *decided 2026-10-31: Tiptap-class WYSIWYG with a sanitized HTML/code source mode (PAGE-08); 🟡 10-20 H / 1.5-2.5 A*
 - [ ] **Phase 3: Complete Stubbed Features** - Evaluations module and contact form — *not on the MVP critical path: runs after 5-6, first to drop to v1.0 if they slip; 🟡 3-4 H / 0.6-0.8 A*
 
@@ -361,7 +361,7 @@ Plans:
 **Goal:** Deleting a section or a content moves it to a trash instead of removing it, so nothing (structure, files, learner progress) is lost by mistake
 **Requirements**: TRASH-01, TRASH-02, TRASH-03, TRASH-04, TRASH-05, TRASH-06, TRASH-07, TRASH-08, TRASH-09, TRASH-10
 **Depends on:** Phase 5
-**Plans:** 9/10 plans executed
+**Plans:** 10/10 plans complete
 
 **Scope from the owner (05-CONTEXT D-06 and 2026-11-03):**
 
@@ -399,7 +399,7 @@ Plans:
 
 **Wave 5** *(blocked on Waves 1-4)*
 
-- [ ] 05.2-10-PLAN.md — Full gate, migration check, validation sign-off, French walkthrough (checkpoint, not autonomous) [TRASH-01..TRASH-10]
+- [x] 05.2-10-PLAN.md — Full gate, migration check, validation sign-off, French walkthrough (checkpoint, not autonomous) [TRASH-01..TRASH-10]
 
 ### Phase 05.3: Header user zone and site administration hub (INSERTED)
 
@@ -614,7 +614,7 @@ Plans:
 ## Progress
 
 **Execution Order (realigned 2026-10-31):**
-v0.1: 1 ✓ -> 2 ✓ -> 4 ✓ -> 5 ✓ -> 5.1 -> 5.2 -> 5.3 -> 5.4 -> 6 -> 3 · v1.0 (option (a), owner 2026-10-31): governance 17 -> 15 -> 16 -> 13 -> 14, then content 7 -> 8 -> 10 -> 12 -> 9 · v2: 11
+v0.1: 1 ✓ -> 2 ✓ -> 4 ✓ -> 5 ✓ -> 5.1 ✓ -> 5.2 ✓ -> 5.3 -> 5.4 -> 6 -> 3 · v1.0 (option (a), owner 2026-10-31): governance 17 -> 15 -> 16 -> 13 -> 14, then content 7 -> 8 -> 10 -> 12 -> 9 · v2: 11
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -624,7 +624,7 @@ v0.1: 1 ✓ -> 2 ✓ -> 4 ✓ -> 5 ✓ -> 5.1 -> 5.2 -> 5.3 -> 5.4 -> 6 -> 3 · 
 | 4. Content Foundation | 1/1 | Complete   | 2026-10-19 |
 | 5. Builder UI | 10/10 | Complete    | 2026-11-03 |
 | 5.1. Admin platform settings | 6/6 | Complete    | 2026-11-04 |
-| 5.2. Trash and soft delete | 9/10 | In Progress|  |
+| 5.2. Trash and soft delete | 10/10 | Complete    | 2026-11-18 |
 | 5.3. Header user zone and site administration hub | 5/6 | In Progress|  |
 | 5.4. Editable course page in edit mode | 0/0 | Not started | - |
 | 6. Page Content | 0/3 | Not started | - |
