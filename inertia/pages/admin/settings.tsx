@@ -121,7 +121,7 @@ const HELP = {
   supportUrl:
     'Lien « Aide et support » du pied de page. Adresse complète commençant par https:// ou http://, ou chemin commençant par /.',
   trashRetentionDays:
-    "Nombre de jours, entre 1 et 365, pendant lesquels les éléments supprimés restent dans la corbeille de chaque cours avant leur suppression définitive. Une baisse s'applique aussi aux éléments déjà dans la corbeille : ceux qui dépassent la nouvelle durée seront supprimés à la prochaine purge.",
+    "Nombre de jours, entre 1 et 365, pendant lesquels les éléments supprimés restent dans la corbeille de chaque cours avant leur suppression définitive. Une baisse s'applique aussi aux éléments déjà dans la corbeille : ceux qui dépassent la nouvelle durée seront supprimés à la prochaine purge. La purge a lieu chaque nuit si l'hébergement exécute la tâche planifiée prévue ; sans elle, seulement à l'ouverture de la corbeille du cours concerné.",
 }
 
 const SOCIAL_FIELDS = [
