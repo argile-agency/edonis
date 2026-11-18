@@ -267,9 +267,10 @@ export default class TrashService {
       }
     }
 
-    // In its own live section the stored order is its slot (shared numbering); elsewhere, last
+    // In its own live section the stored order is its slot (shared numbering); elsewhere, last.
+    // An explicit target that is trashed or foreign has no `destination`: moveContent refuses it.
     await this.clear(trx, [], [row.id])
-    if (moduleId !== sectionId) {
+    if (moduleId !== sectionId || (options.moduleId !== undefined && !destination)) {
       const content = await CourseContent.query({ client: trx }).where('id', row.id).firstOrFail()
       const moved = await CourseStructureService.moveContent(
         trx,
