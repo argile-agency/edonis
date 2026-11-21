@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { router, usePage } from '@inertiajs/react'
 import { Label } from '~/components/ui/label'
 import { Switch } from '~/components/ui/switch'
@@ -16,6 +16,14 @@ export function EditModeSwitch({ id }: { id: string }) {
   }>()
   const [processing, setProcessing] = useState(false)
   const switchRef = useRef<HTMLButtonElement>(null)
+  const refocus = useRef(false)
+
+  // The disabled switch loses focus during the request; give it back once React has re-enabled it.
+  useEffect(() => {
+    if (processing || !refocus.current) return
+    refocus.current = false
+    switchRef.current?.focus()
+  }, [processing])
 
   if (props.courseEditing?.canEdit !== true) return null
   if (!Object.hasOwn(FROM_BY_COMPONENT, component)) return null
@@ -43,9 +51,8 @@ export function EditModeSwitch({ id }: { id: string }) {
               preserveState: true,
               onStart: () => setProcessing(true),
               onFinish: () => {
+                refocus.current = true
                 setProcessing(false)
-                // The disabled switch can lose focus during the request; give it back once re-enabled.
-                requestAnimationFrame(() => switchRef.current?.focus())
               },
             }
           )
