@@ -201,6 +201,9 @@ export function CourseEditor(props: CourseEditorProps) {
     const latest = latestPropsRef.current
     if (latest.sections !== props.sections || latest.contents !== props.contents) {
       latestPropsRef.current = { sections: props.sections, contents: props.contents }
+      // Untracked visit (« Publier », terms banner) landing while saves are in flight: its rows may
+      // predate those saves, so mark it stale (-1 never equals a settled count) and fetch again.
+      if (queue.pending > 0 && propsStartRef.current === null) propsStartRef.current = -1
     }
     if (queue.pending > 0) return
     let stale = resyncRef.current

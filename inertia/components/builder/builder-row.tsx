@@ -295,12 +295,17 @@ export function OutlineRow({
             <>
               {Icon && <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
               <div className="min-w-0 flex-1">
-                <Link
-                  href={`/courses/${courseId}/learn?content=${row.content.id}`}
-                  className="block truncate rounded-sm text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {row.content.title}
-                </Link>
+                {/* The player 404s on drafts for every role, so a draft title is plain text. */}
+                {row.content.isPublished ? (
+                  <Link
+                    href={`/courses/${courseId}/learn?content=${row.content.id}`}
+                    className="block truncate rounded-sm text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {row.content.title}
+                  </Link>
+                ) : (
+                  <span className="block truncate">{row.content.title}</span>
+                )}
               </div>
             </>
           )}
