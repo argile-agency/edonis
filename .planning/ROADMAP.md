@@ -444,7 +444,7 @@ Plans:
 
 **Milestone**: v0.1 MVP (2026-12-20). Inserted on 2026-11-12 by the owner while planning 5.3: « comme Moodle, l'activation du mode édition ne renvoie pas vers une autre page, mais transforme la page en rendant les éléments du cours éditables, déplaçables ». Not in the v0.1 capacity figures yet: size it at planning (first estimate +1-2 🟡 A days).
 **Goal:** Turning on « Mode d'édition » makes the course page itself editable in place (drag and drop, inline titles, details panel, bulk actions, add content) instead of navigating to a separate builder; turning it off returns the same page to reading mode
-**Requirements**: TBD (to define at discuss/plan)
+**Requirements**: EDITPAGE-01, EDITPAGE-02, EDITPAGE-03, EDITPAGE-04, EDITPAGE-05, HEADER-06 (amended)
 **Depends on:** Phase 5.3
 **Plans:** 0 plans
 
