@@ -69,7 +69,7 @@ export function SelectionControls({
 }) {
   const state = selectedCount === 0 ? false : selectedCount >= total ? true : 'indeterminate'
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <div className="flex items-center gap-2">
         <Checkbox
           id={SELECT_ALL_ID}
@@ -408,8 +408,8 @@ export function BulkActionBar({
             <AlertDialogTitle>Supprimer {elements(count)}</AlertDialogTitle>
             <AlertDialogDescription>
               Les éléments sélectionnés seront déplacés dans la corbeille et supprimés
-              définitivement dans {dayCount(retentionDays)}. Une section emporte ses sous-sections et
-              contenus, sélectionnés ou non.
+              définitivement dans {dayCount(retentionDays)}. Une section emporte ses sous-sections
+              et contenus, sélectionnés ou non.
             </AlertDialogDescription>
             <LearnerImpact
               open={open === 'delete'}

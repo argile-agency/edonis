@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import {
@@ -27,6 +28,26 @@ const CONTENT_ICONS: Record<ContentType, typeof FileText> = {
   file: FileUp,
   assignment: ClipboardList,
   quiz: HelpCircle,
+}
+
+/** Row indentation per level, shared by the edit and read rows. */
+const INDENT_PX = 24
+
+/** Editor-only state badges, identical in both modes. */
+function RowBadges({ row }: { row: Row }) {
+  const item = row.kind === 'section' ? row.section : row.content
+  return (
+    <>
+      {!item.isPublished && (
+        <span className="rounded bg-yellow-100 px-2 py-1 text-xs text-yellow-800">Brouillon</span>
+      )}
+      {row.kind === 'section' && row.tooDeep && (
+        <span className="rounded bg-orange-100 px-2 py-1 text-xs text-orange-800">
+          Niveau 3 : invisible pour les apprenants
+        </span>
+      )}
+    </>
+  )
 }
 
 export interface BuilderRowProps {
@@ -92,14 +113,14 @@ export function BuilderRow(props: BuilderRowProps) {
       ref={setNodeRef}
       data-row-key={row.key}
       style={{
-        paddingLeft: (isDragging ? (props.projectedDepth ?? row.depth) : row.depth) * 24,
+        paddingLeft: (isDragging ? (props.projectedDepth ?? row.depth) : row.depth) * INDENT_PX,
         transform: CSS.Translate.toString(transform),
         transition,
       }}
       className={`mb-2 list-none${isDragging ? ' opacity-40' : ''}`}
     >
       <div className="rounded-lg border bg-card p-3">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-h-9 flex-wrap items-center gap-2">
           {props.onToggleSelect && (
             <Checkbox
               id={`${row.key}-select`}
@@ -150,23 +171,14 @@ export function BuilderRow(props: BuilderRowProps) {
               onStartEdit={props.onStartEdit}
               onCancel={props.onCancelEdit}
               onSubmit={props.onSubmitTitle}
-              titleClassName={isSection ? 'font-semibold' : undefined}
+              titleClassName={isSection ? 'font-bold' : undefined}
             />
             <span id={`${row.key}-location`} className="sr-only">
               {props.location}
             </span>
           </div>
 
-          {!item.isPublished && (
-            <span className="rounded bg-yellow-100 px-2 py-1 text-xs text-yellow-800">
-              Brouillon
-            </span>
-          )}
-          {isSection && row.tooDeep && (
-            <span className="rounded bg-orange-100 px-2 py-1 text-xs text-orange-800">
-              Niveau 3 : invisible pour les apprenants
-            </span>
-          )}
+          <RowBadges row={row} />
 
           {isSection && !row.tooDeep && props.onAddContent && (
             <Button type="button" variant="ghost" size="sm" onClick={props.onAddContent}>
@@ -234,6 +246,62 @@ export function BuilderRow(props: BuilderRowProps) {
             />
           </div>
         )}
+      </div>
+    </li>
+  )
+}
+
+/**
+ * Read-only row with the BuilderRow box, indent and badges. A sibling rather than a
+ * `readOnly` prop because BuilderRow calls useSortable and read mode has no DndContext.
+ */
+export function OutlineRow({
+  row,
+  courseId,
+  expanded,
+  onToggleExpanded,
+}: {
+  row: Row
+  courseId: number
+  expanded?: boolean
+  onToggleExpanded?(): void
+}) {
+  const Icon = row.kind === 'section' ? null : CONTENT_ICONS[row.content.contentType]
+  return (
+    <li className="mb-2 list-none" style={{ paddingLeft: row.depth * INDENT_PX }}>
+      <div className="rounded-lg border bg-card p-3">
+        <div className="flex min-h-9 flex-wrap items-center gap-2">
+          {row.kind === 'section' ? (
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-expanded={expanded ?? false}
+                aria-label={`Contenu de « ${row.section.title} »`}
+                onClick={onToggleExpanded}
+              >
+                {expanded ? (
+                  <ChevronDown aria-hidden="true" />
+                ) : (
+                  <ChevronRight aria-hidden="true" />
+                )}
+              </Button>
+              <span className="truncate font-bold">{row.section.title}</span>
+            </>
+          ) : (
+            <>
+              {Icon && <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
+              <Link
+                href={`/courses/${courseId}/learn?content=${row.content.id}`}
+                className="truncate rounded-sm text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {row.content.title}
+              </Link>
+            </>
+          )}
+          <RowBadges row={row} />
+        </div>
       </div>
     </li>
   )
