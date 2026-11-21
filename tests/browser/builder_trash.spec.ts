@@ -271,18 +271,25 @@ test.group('Course trash page', (group) => {
     )
   })
 
-  test('the course page « Contenu » tab links to the trash (TRASH-04)', async ({
+  test('the « Cours » toolbar links to the trash in edit mode (TRASH-04)', async ({
     visit,
     assert,
   }) => {
     const f = (fixture = await createFixture())
     const page = await visit('/login')
     await login(page, 'teacher@edonis.test')
-    await page.goto(`/courses/${f.course.id}`)
-    await page.waitForLoadState('networkidle')
+    const trashLink = page.locator(`a[href="/courses/${f.course.id}/trash"]`)
 
-    await page.getByRole('tab', { name: 'Contenu' }).click()
-    const link = page.getByRole('link', { name: 'Corbeille', exact: true })
+    // Fresh login: the mode is off, the read-only « Cours » tab offers no trash
+    await page.goto(`/courses/${f.course.id}`)
+    await page.getByRole('tab', { name: 'Cours', selected: true }).waitFor()
+    assert.equal(await trashLink.count(), 0)
+
+    await page.goto(`/courses/${f.course.id}/builder`)
+    await page.waitForURL(`**/courses/${f.course.id}`)
+    // The idle save indicator renders empty: wait for it to be attached, not visible
+    await page.locator('#save-status').waitFor({ state: 'attached' })
+    const link = page.getByRole('link', { name: /^Corbeille/ })
     assert.equal(await link.getAttribute('href'), `/courses/${f.course.id}/trash`)
     await link.click()
     await page.waitForURL(`**/courses/${f.course.id}/trash`)
