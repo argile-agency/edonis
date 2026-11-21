@@ -446,7 +446,7 @@ Plans:
 **Goal:** Turning on « Mode d'édition » makes the course page itself editable in place (drag and drop, inline titles, details panel, bulk actions, add content) instead of navigating to a separate builder; turning it off returns the same page to reading mode
 **Requirements**: EDITPAGE-01, EDITPAGE-02, EDITPAGE-03, EDITPAGE-04, EDITPAGE-05, HEADER-06 (amended)
 **Depends on:** Phase 5.3
-**Plans:** 7 plans
+**Plans:** 7/7 plans complete
 
 **Scope from the owner (2026-11-12):**
 
@@ -620,7 +620,7 @@ Plans:
 ## Progress
 
 **Execution Order (realigned 2026-10-31):**
-v0.1: 1 ✓ -> 2 ✓ -> 4 ✓ -> 5 ✓ -> 5.1 ✓ -> 5.2 ✓ -> 5.3 ✓ -> 5.4 -> 6 -> 3 · v1.0 (option (a), owner 2026-10-31): governance 17 -> 15 -> 16 -> 13 -> 14, then content 7 -> 8 -> 10 -> 12 -> 9 · v2: 11
+v0.1: 1 ✓ -> 2 ✓ -> 4 ✓ -> 5 ✓ -> 5.1 ✓ -> 5.2 ✓ -> 5.3 ✓ -> 5.4 ✓ -> 6 -> 3 · v1.0 (option (a), owner 2026-10-31): governance 17 -> 15 -> 16 -> 13 -> 14, then content 7 -> 8 -> 10 -> 12 -> 9 · v2: 11
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -632,7 +632,7 @@ v0.1: 1 ✓ -> 2 ✓ -> 4 ✓ -> 5 ✓ -> 5.1 ✓ -> 5.2 ✓ -> 5.3 ✓ -> 5.4 -
 | 5.1. Admin platform settings | 6/6 | Complete    | 2026-11-04 |
 | 5.2. Trash and soft delete | 10/10 | Complete    | 2026-11-18 |
 | 5.3. Header user zone and site administration hub | 6/6 | Complete | 2026-11-21 |
-| 5.4. Editable course page in edit mode | 0/0 | Not started | - |
+| 5.4. Editable course page in edit mode | 7/7 | Complete | 2026-11-21 |
 | 6. Page Content | 0/3 | Not started | - |
 | 7. File Content | 0/3 | Not started | - |
 | 8. URL Content | 0/1 | Not started | - |

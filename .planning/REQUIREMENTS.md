@@ -88,7 +88,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **HEADER-03**: Signed-in users open a course search from a magnifier button; Enter submits a non-empty trimmed query (max 100 characters) to `/courses?search=`, which lists only the courses they can see (title, description, code); visitors do not see it
 - [x] **HEADER-04**: Bell and messages are focusable `aria-disabled` buttons named « Notifications (bientôt disponible) » / « Messages (bientôt disponible) », with a « Bientôt disponible » tooltip on hover and focus and no click action; no notification or message data, no portfolio icon
 - [x] **HEADER-05**: The avatar trigger shows a caret and is named « Menu du compte »; the menu keeps its groups; admins get « Administration du site » (→ `/admin`), replacing « Réglages de la plateforme »; « Messages personnels » reads « Messages personnels (bientôt disponible) »; the user-menu seed holds one `/admin` row and no `/admin/settings` row
-- [ ] **HEADER-06** (amended 2026-11-21 for Phase 5.4; the 5.3 text « on → builder » was delivered then superseded): The « Mode d'édition » switch shows on `/courses/:id` and `/courses/:id/learn` only for users passing `CoursePolicy.toggleEditMode` (`edit` plus a staff role). On: the course page becomes editable in place; from `/learn` it navigates to the course page. Off: the user stays on the same page. On the course page the toggle never changes page or tab, and asks for confirmation while builder saves are pending. `POST /edit-mode` validates its body with VineJS, re-checks the policy, redirects only to named routes from a `from` enum (`show`, `learn`), and refuses with « Vous ne pouvez pas modifier ce cours. Contactez son responsable. »
+- [x] **HEADER-06** (amended 2026-11-21 for Phase 5.4; the 5.3 text « on → builder » was delivered then superseded): The « Mode d'édition » switch shows on `/courses/:id` and `/courses/:id/learn` only for users passing `CoursePolicy.toggleEditMode` (`edit` plus a staff role). On: the course page becomes editable in place; from `/learn` it navigates to the course page. Off: the user stays on the same page. On the course page the toggle never changes page or tab, and asks for confirmation while builder saves are pending. `POST /edit-mode` validates its body with VineJS, re-checks the policy, redirects only to named routes from a `from` enum (`show`, `learn`), and refuses with « Vous ne pouvez pas modifier ce cours. Contactez son responsable. »
 - [x] **HEADER-07**: Edit mode is kept in the session tied to the user id; the switch stays on from one course page to the next until turned off; no automatic redirect to the builder when opening a course (dropped 2026-11-12: Phase 5.4 makes the course page itself editable); cleared on logout and never inherited by another account on the same browser; no migration, no new personal data
 - [x] **HEADER-08**: The header passes axe-core critical/serious checks with an admin on a course page with the switch, the search open, and the mobile panel open at 375px; every icon-only control has a French accessible name
 - [x] **ADMINHUB-01**: `GET /admin` is admin-only on both layers (auth + role admin middleware, `PlatformSettingsPolicy.manage` in the controller); teacher, manager and student get 403, visitors are redirected to `/login`
@@ -96,11 +96,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Editable Course Page (Phase 5.4 — milestone v0.1; added 2026-11-21)
 
-- [ ] **EDITPAGE-01**: `/courses/:id` shows the tabs « Cours » (default) · « Informations » · « Participants (n) » to every role. « Cours » shows the outline in both modes with one row geometry: editors get the full editor tree with « Brouillon » and « Niveau 3 » badges; users who pass `CoursePolicy.learn` but are not editors get a server-filtered outline (published items only, at most 2 section levels, a published child of an unpublished parent hidden; title, type and order only, no description, body, file URL, external URL or dates; content titles link to `/learn?content={id}`); others get an empty card, with « S'inscrire » when `course.canEnroll`. The header shows « Aperçu » and « Paramètres » to editors; the « Ouvrir l'éditeur de cours » buttons are removed
-- [ ] **EDITPAGE-02**: With edit mode on, for a user allowed to toggle, the « Cours » tab is the Phase 5 builder in place: toolbar (selection controls, `#save-status`, « Corbeille (N) »), bulk bar, sortable outline with keyboard and pointer drag, inline rename, details panel and actions menu, per-section « Contenu » and « Sous-section » buttons, one « Ajouter une section » button at the end, conflict handling and undo toasts. BUILD-01..16 and TRASH-02/04/06/10 keep passing on `/courses/:id`
-- [ ] **EDITPAGE-03**: Toggling on or off on `/courses/:id` does not remount the page: the active tab, section expansion, scroll position and focus on the switch survive; switching tabs in edit mode keeps pending saves, selection and optimistic state; turning off with pending saves shows « Des modifications sont en cours d’enregistrement. Quitter quand même ? » and cancelling keeps the mode on. Turning it on from `/learn` lands on `/courses/:id`
-- [ ] **EDITPAGE-04**: `GET /courses/:id/builder` (staff route group plus `CoursePolicy.edit`) sets the session edit-mode flag (`{ userId }`) and redirects to `/courses/:id`; other teachers keep the 403 page. The `courses/builder` Inertia page is deleted and every existing link and redirect keeps working
-- [ ] **EDITPAGE-05**: The builder browser tests (keyboard drag, bulk, trash, conflict, axe) run against `/courses/:id`; new browser tests cover state preserved across the toggle, the pending-save prompt on toggle-off (the missing 5.3 CR-01 test), the learner « Cours » tab, and the 5 axe targets of the UI-SPEC « Keyboard and screen reader » section
+- [x] **EDITPAGE-01**: `/courses/:id` shows the tabs « Cours » (default) · « Informations » · « Participants (n) » to every role. « Cours » shows the outline in both modes with one row geometry: editors get the full editor tree with « Brouillon » and « Niveau 3 » badges; users who pass `CoursePolicy.learn` but are not editors get a server-filtered outline (published items only, at most 2 section levels, a published child of an unpublished parent hidden; title, type and order only, no description, body, file URL, external URL or dates; content titles link to `/learn?content={id}`); others get an empty card, with « S'inscrire » when `course.canEnroll`. The header shows « Aperçu » and « Paramètres » to editors; the « Ouvrir l'éditeur de cours » buttons are removed
+- [x] **EDITPAGE-02**: With edit mode on, for a user allowed to toggle, the « Cours » tab is the Phase 5 builder in place: toolbar (selection controls, `#save-status`, « Corbeille (N) »), bulk bar, sortable outline with keyboard and pointer drag, inline rename, details panel and actions menu, per-section « Contenu » and « Sous-section » buttons, one « Ajouter une section » button at the end, conflict handling and undo toasts. BUILD-01..16 and TRASH-02/04/06/10 keep passing on `/courses/:id`
+- [x] **EDITPAGE-03**: Toggling on or off on `/courses/:id` does not remount the page: the active tab, section expansion, scroll position and focus on the switch survive; switching tabs in edit mode keeps pending saves, selection and optimistic state; turning off with pending saves shows « Des modifications sont en cours d’enregistrement. Quitter quand même ? » and cancelling keeps the mode on. Turning it on from `/learn` lands on `/courses/:id`
+- [x] **EDITPAGE-04**: `GET /courses/:id/builder` (staff route group plus `CoursePolicy.edit`) sets the session edit-mode flag (`{ userId }`) and redirects to `/courses/:id`; other teachers keep the 403 page. The `courses/builder` Inertia page is deleted and every existing link and redirect keeps working
+- [x] **EDITPAGE-05**: The builder browser tests (keyboard drag, bulk, trash, conflict, axe) run against `/courses/:id`; new browser tests cover state preserved across the toggle, the pending-save prompt on toggle-off (the missing 5.3 CR-01 test), the learner « Cours » tab, and the 5 axe targets of the UI-SPEC « Keyboard and screen reader » section
 
 ### Trash and Soft Delete (Phase 5.2 — milestone v0.1; added 2026-11-05)
 
@@ -357,16 +357,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 | HEADER-03 | Phase 5.3 | Complete |
 | HEADER-04 | Phase 5.3 | Complete |
 | HEADER-05 | Phase 5.3 | Complete |
-| HEADER-06 | Phase 5.3, amended in 5.4 | Pending |
+| HEADER-06 | Phase 5.3, amended in 5.4 | Complete |
 | HEADER-07 | Phase 5.3 | Complete |
 | HEADER-08 | Phase 5.3 | Complete |
 | ADMINHUB-01 | Phase 5.3 | Complete |
 | ADMINHUB-02 | Phase 5.3 | Complete |
-| EDITPAGE-01 | Phase 5.4 | Pending |
-| EDITPAGE-02 | Phase 5.4 | Pending |
-| EDITPAGE-03 | Phase 5.4 | Pending |
-| EDITPAGE-04 | Phase 5.4 | Pending |
-| EDITPAGE-05 | Phase 5.4 | Pending |
+| EDITPAGE-01 | Phase 5.4 | Complete |
+| EDITPAGE-02 | Phase 5.4 | Complete |
+| EDITPAGE-03 | Phase 5.4 | Complete |
+| EDITPAGE-04 | Phase 5.4 | Complete |
+| EDITPAGE-05 | Phase 5.4 | Complete |
 | PAGE-01 | Phase 6 | Pending |
 | PAGE-02 | Phase 6 | Pending |
 | PAGE-03 | Phase 6 | Pending |
