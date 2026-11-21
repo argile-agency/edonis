@@ -2,6 +2,7 @@ import { test } from '@japa/runner'
 import limiter from '@adonisjs/limiter/services/main'
 import type { Page } from 'playwright'
 import User from '#models/user'
+import CourseModule from '#models/course_module'
 import { createCourse } from '#tests/functional/helpers/factories'
 
 const DESKTOP = { width: 1440, height: 900 }
@@ -183,39 +184,74 @@ test.group('Header (Phase 5.3)', (group) => {
   test('edit-mode switch flow for the course owner (HEADER-06)', async ({ visit, assert }) => {
     const teacher = await User.findByOrFail('email', 'teacher@edonis.test')
     const course = await createCourse(teacher, { title: `Mode édition ${Date.now()}` })
+    // Without a section no editor row ever renders and the off-state check would be vacuous
+    const section = await CourseModule.create({
+      courseId: course.id,
+      title: 'S1',
+      order: 1,
+      isPublished: true,
+    })
     try {
       const page = await visit('/')
       await page.setViewportSize(DESKTOP)
       await login(page, 'teacher@edonis.test')
 
-      const editSwitch = page.getByRole('switch', { name: "Mode d'édition" })
+      const editSwitch = page.locator('#edit-mode-switch')
+      const editorRows = page.locator('[data-row-key]')
 
       // No course on the page, no switch
-      assert.equal(await editSwitch.count(), 0)
+      assert.equal(await page.getByRole('switch', { name: "Mode d'édition" }).count(), 0)
 
       await page.goto(`/courses/${course.id}`)
       await editSwitch.waitFor()
       assert.equal(await editSwitch.getAttribute('aria-checked'), 'false')
 
+      // On: the editor opens in place, the user stays on the course page
+      await editSwitch.click()
+      await page.locator('#edit-mode-switch[aria-checked="true"]').waitFor()
+      await editorRows.first().waitFor()
+      await page.assertPath(`/courses/${course.id}`)
+      // Focus comes back to the switch once the request finishes
+      await page.locator('#edit-mode-switch:focus').waitFor({ timeout: 2000 })
+      assert.equal(
+        String(await page.evaluate('document.activeElement && document.activeElement.id')),
+        'edit-mode-switch'
+      )
+
+      // The mode persists across a reload (D-13)
+      await page.reload()
+      await page.locator('#edit-mode-switch[aria-checked="true"]').waitFor()
+      await page.locator(`[data-row-key="s-${section.id}"]`).waitFor()
+      assert.isTrue(await page.getByRole('button', { name: 'Déplacer « S1 »' }).isVisible())
+      // The idle save indicator renders empty, so check presence rather than visibility
+      await page.locator('#save-status').waitFor({ state: 'attached' })
+
+      // The /builder entry lands on the course page with the mode on
+      await page.goto(`/courses/${course.id}/builder`)
+      await page.waitForURL(`**/courses/${course.id}`)
+      await page.locator('#edit-mode-switch[aria-checked="true"]').waitFor()
+
+      // Off: back to the read-only outline, still on the course page
+      await editSwitch.click()
+      await page.locator('#edit-mode-switch[aria-checked="false"]').waitFor()
+      await editorRows.first().waitFor({ state: 'detached' })
+      await page.assertPath(`/courses/${course.id}`)
+      assert.equal(await editorRows.count(), 0)
+      assert.isTrue(
+        await page
+          .locator('ul[aria-label="Plan du cours"]')
+          .getByText('S1', { exact: true })
+          .isVisible()
+      )
+
+      // From the player, turning the mode on lands on the course page
+      await page.goto(`/courses/${course.id}/learn`)
+      await editSwitch.waitFor()
       await Promise.all([
-        page.waitForURL(`**/courses/${course.id}/builder`, { timeout: 5000 }),
+        page.waitForURL(`**/courses/${course.id}`, { timeout: 5000 }),
         editSwitch.click(),
       ])
       await page.locator('#edit-mode-switch[aria-checked="true"]').waitFor()
-
-      // D-19: the course page does not redirect to the builder while the mode is on
-      await page.goto(`/courses/${course.id}`)
-      await page.waitForLoadState('networkidle')
-      await page.assertPath(`/courses/${course.id}`)
-      assert.equal(await editSwitch.getAttribute('aria-checked'), 'true')
-
-      await page.goto(`/courses/${course.id}/builder`)
-      await editSwitch.waitFor()
-      await Promise.all([
-        page.waitForURL(`**/courses/${course.id}/learn`, { timeout: 5000 }),
-        editSwitch.click(),
-      ])
-      await page.locator('#edit-mode-switch[aria-checked="false"]').waitFor()
     } finally {
       await course.delete()
     }

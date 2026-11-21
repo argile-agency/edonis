@@ -77,8 +77,10 @@ async function login(page: Page, email: string) {
 async function openBuilder(visit: (url: string) => Promise<Page>, f: Fixture) {
   const page = await visit('/login')
   await login(page, 'teacher@edonis.test')
+  // The /builder entry redirects to the course page with edit mode on (EDITPAGE-04).
   await page.goto(`/courses/${f.course.id}/builder`)
-  await page.waitForLoadState('networkidle')
+  await page.waitForURL(`**/courses/${f.course.id}`)
+  await page.locator('ul[aria-label="Plan du cours"] [data-row-key]').first().waitFor()
   return page
 }
 
@@ -443,8 +445,8 @@ test.group('Course builder - bulk actions', (group) => {
     const f = (fixture = await createFixture())
     const page = await openBuilder(visit, f)
 
-    // The selection controls follow the header actions in tab order.
-    await page.getByRole('button', { name: 'Nouveau module' }).focus()
+    // The selection controls are the first stop after the « Cours » panel (Radix gives it tabIndex 0).
+    await page.getByRole('tabpanel', { name: 'Cours' }).focus()
     await page.keyboard.press('Tab')
     assert.equal(await activeId(page), 'bulk-select-all')
     await page.keyboard.press('Space')
