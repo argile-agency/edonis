@@ -61,8 +61,10 @@ async function login(page: Page, email: string) {
 async function openBuilder(visit: (url: string) => Promise<Page>, f: Fixture) {
   const page = await visit('/login')
   await login(page, 'teacher@edonis.test')
+  // The /builder entry redirects to the course page with edit mode on (EDITPAGE-04).
   await page.goto(`/courses/${f.course.id}/builder`)
-  await page.waitForLoadState('networkidle')
+  await page.waitForURL(`**/courses/${f.course.id}`)
+  await page.locator('ul[aria-label="Plan du cours"] [data-row-key]').first().waitFor()
   return page
 }
 
@@ -178,7 +180,9 @@ test.group('Course builder', (group) => {
     })
     await login(page, 'teacher@edonis.test')
     await page.goto(`/courses/${f.course.id}/builder`)
-    await page.waitForLoadState('networkidle')
+    await page.waitForURL(`**/courses/${f.course.id}`)
+    await page.assertPath(`/courses/${f.course.id}`)
+    await page.locator('ul[aria-label="Plan du cours"] [data-row-key]').first().waitFor()
 
     // The app header's own hydration warnings (phase 4) are known; only dnd-kit ones fail.
     const dndKit = messages.filter((m) =>
@@ -392,7 +396,7 @@ test.group('Course builder', (group) => {
       await dialog.waitFor({ state: 'hidden' })
     }
 
-    await page.getByRole('button', { name: 'Nouveau module', exact: true }).click()
+    await page.getByRole('button', { name: 'Ajouter une section', exact: true }).click()
     await createIn('Section créée')
     const section = await eventually(() =>
       CourseModule.query()
