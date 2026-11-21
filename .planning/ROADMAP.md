@@ -464,7 +464,7 @@ Plans:
 - [x] 05.4-04-PLAN.md — Course page: tabs « Cours »/« Informations »/« Participants » for every role, read mode and empty states, `CourseEditor` in a forceMount panel, switch with `preserveState` (no remount, CR-01 guard kept) [EDITPAGE-01, EDITPAGE-02, EDITPAGE-03, HEADER-06]
 - [x] 05.4-05-PLAN.md — Builder, bulk, trash and header browser specs moved to `/courses/:id` [EDITPAGE-02, EDITPAGE-03, EDITPAGE-04, EDITPAGE-05, HEADER-06]
 - [x] 05.4-06-PLAN.md — New `course_page.spec.ts` (learner tab, state across the toggle and tabs, pending-save prompt) and the five axe targets [EDITPAGE-01, EDITPAGE-03, EDITPAGE-05]
-- [ ] 05.4-07-PLAN.md — Full gate with the seeded browser suite, VALIDATION sign-off, owner's French walkthrough (checkpoint) [EDITPAGE-01, EDITPAGE-02, EDITPAGE-03, EDITPAGE-04, EDITPAGE-05, HEADER-06]
+- [x] 05.4-07-PLAN.md — Full gate with the seeded browser suite, VALIDATION sign-off, owner's French walkthrough (checkpoint) [EDITPAGE-01, EDITPAGE-02, EDITPAGE-03, EDITPAGE-04, EDITPAGE-05, HEADER-06]
 
 ### Phase 6: Page Content
 
