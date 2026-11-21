@@ -31,6 +31,7 @@ import {
 } from 'lucide-react'
 import AppLayout from '~/components/layout/app-layout'
 import { OutlineRow } from '~/components/builder/builder-row'
+import { CourseEditor } from '~/components/builder/course-editor'
 import { buildRows, type BuilderContent, type BuilderSection } from '~/lib/builder_tree'
 
 interface Instructor {
@@ -101,9 +102,11 @@ export default function ShowCourse({
   course,
   sections,
   contents,
+  trash,
   permissions,
   isEnrolled,
   courseEditing,
+  editMode,
   auth,
   appSettings,
   menus,
@@ -176,8 +179,23 @@ export default function ShowCourse({
     )
   }
 
+  // The edit-mode flag is global: also require this course's toggle right and the server trash prop.
+  const editable = editMode && courseEditing?.canEdit === true && trash !== null
+
   let courseBody: ReactNode
-  if (permissions.canEdit) {
+  if (editable) {
+    // Props passed straight through: the editor's resync effect compares their identity.
+    courseBody = (
+      <CourseEditor
+        course={course}
+        sections={sections}
+        contents={contents}
+        trash={trash}
+        expanded={expanded}
+        setExpanded={setExpanded}
+      />
+    )
+  } else if (permissions.canEdit) {
     courseBody = (
       <>
         {courseEditing?.canEdit && (
