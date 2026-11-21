@@ -738,3 +738,14 @@ Plans:
 *Restructured: 2026-10-09 — tech debt phases 1-3 prepended, content phases renumbered 1-9 -> 4-12, phases 5 and 10 rescoped against verified codebase reality*
 *Realigned: 2026-10-31 — milestones v0.1 / v1.0 / v1.1 / v2 aligned with the company roadmap; Phase 11 parked in v2; Phases 13-17 added for the governance lots B, C+D, E, F, H (no phase renumbered). Flat format kept on purpose: the installed GSD treats any heading containing `vX.Y` as a milestone section and then filters phase directories by the current milestone, which would hide phases 1-4 from the tooling; milestones are therefore expressed in the `## Phases` grouping, the per-phase `**Milestone**` lines and the `## Milestones` table.*
 *Total phases: 17 (Phase 11 parked in v2) | Total plans: 38 planned (phases 1-5) + unplanned phases 6-10, 12-17*
+
+## Backlog
+
+### Phase 999.1: Security audit remediation (BACKLOG)
+
+**Goal:** Fix the findings of the 2026-11-19 security audit and deploy the fixes to demo.edonis.org: 4 production checks (PROD-01..04), 6 high (SEC-01..06), 14 medium (SEC-07..20), 17 low (SEC-21..37). Full list with locations, fixes and suggested order in `phases/999.1-security-audit-remediation/999.1-AUDIT-FINDINGS.md`. Covers the items left out of Phase 2 (CR-01, CR-04, CR-05, CR-06).
+**Requirements:** PROD-01..04, SEC-01..37 (to carry into REQUIREMENTS.md at promotion)
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd:review-backlog when ready)

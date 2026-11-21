@@ -224,6 +224,10 @@ Recent decisions affecting current work:
   `todos/pending/2026-11-17-rethink-html-handling-in-course-activities.md`.
 
 ### GSD Tooling Notes (2026-10-09)
+- Security audit 2026-11-19: 4 production checks, 6 high, 14 medium, 17 low
+  findings to fix and deploy (backlog Phase 999.1). Do the production checks
+  first (seeded `@edonis.test` accounts, `NODE_ENV`, proxy IP). See
+  `phases/999.1-security-audit-remediation/999.1-AUDIT-FINDINGS.md`.
 
 - Active GSD install: `~/.claude/get-shit-done/` at **v1.42.3** (= npm latest,
   confirmed via `node ~/.claude/get-shit-done/bin/check-latest-version.cjs`).
