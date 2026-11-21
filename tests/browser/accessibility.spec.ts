@@ -8,7 +8,7 @@ import Course from '#models/course'
 import CourseEnrollment from '#models/course_enrollment'
 import CourseModule from '#models/course_module'
 import CourseContent from '#models/course_content'
-import { createCourse } from '#tests/functional/helpers/factories'
+import { createCourse, enrollUser } from '#tests/functional/helpers/factories'
 import { analyze } from '#tests/browser/helpers/axe'
 
 /**
@@ -217,7 +217,10 @@ test.group('Accessibility', (group) => {
     assert.equal(critical.length, 0, `Found ${critical.length} critical/serious a11y violations`)
   })
 
-  test('course builder has no critical a11y violations', async ({ visit, assert }) => {
+  test('editable course page has no critical a11y violations (EDITPAGE-05)', async ({
+    visit,
+    assert,
+  }) => {
     // Own fixture course (seeded users untouched); sections and contents cascade on delete.
     const teacher = await User.findByOrFail('email', 'teacher@edonis.test')
     const course = await createCourse(teacher)
@@ -243,15 +246,13 @@ test.group('Accessibility', (group) => {
         isPublished: true,
       })
 
-      const page = await visit('/login')
-      await page.locator('input[type="email"]').fill('teacher@edonis.test')
-      await page.locator('input[type="password"]').fill('password')
-      await Promise.all([
-        page.waitForURL('**/dashboard', { timeout: 5000 }),
-        page.locator('button[type="submit"]').click(),
-      ])
+      const page = await visit('/')
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await loginAs(page, 'teacher@edonis.test')
+      // GET /builder turns edit mode on and redirects to the course page.
       await page.goto(`/courses/${course.id}/builder`)
-      await page.waitForLoadState('networkidle')
+      await page.waitForURL(`**/courses/${course.id}`)
+      await page.locator('[data-row-key]').first().waitFor()
 
       const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
       const check = (state: string, results: Awaited<ReturnType<AxeBuilder['analyze']>>) => {
@@ -260,24 +261,22 @@ test.group('Accessibility', (group) => {
         )
         if (critical.length > 0) {
           console.log(
-            `Builder (${state}) a11y violations:`,
+            `Course page (${state}) a11y violations:`,
             critical.map((v) => `${v.id}: ${v.description} (${v.impact})`)
           )
         }
         assert.equal(
           critical.length,
           0,
-          `Builder (${state}): ${critical.length} critical/serious a11y violations`
+          `Course page (${state}): ${critical.length} critical/serious a11y violations`
         )
       }
-
-      check('at rest', await analyze(page, wcag))
 
       await page
         .locator(`[data-row-key="c-${content.id}"]`)
         .getByRole('button', { name: 'Détails', exact: true })
         .click()
-      check('details panel open', await analyze(page, wcag))
+      check('edit mode on, details panel open', await analyze(page, wcag))
 
       await page.getByRole('button', { name: 'Actions pour « Contenu A11y »' }).click()
       await page.getByRole('menuitem', { name: 'Déplacer vers…' }).waitFor()
@@ -289,10 +288,57 @@ test.group('Accessibility', (group) => {
 
       await page.keyboard.press('Escape')
       await page.getByRole('dialog').waitFor({ state: 'hidden' })
-      await page.getByRole('checkbox', { name: 'Tout sélectionner', exact: true }).click()
+      await page.getByRole('checkbox', { name: 'Sélectionner « Contenu A11y »' }).click()
+      await page.getByRole('checkbox', { name: 'Sélectionner « Section vide »' }).click()
       await page.getByRole('group', { name: 'Actions sur la sélection' }).waitFor()
-      check('selection with bulk bar', await analyze(page, wcag))
+      check('two rows selected with bulk bar', await analyze(page, wcag))
+
+      // Nothing was saved, so turning the mode off raises no leave prompt.
+      await page.locator('#edit-mode-switch').click()
+      await page.locator('#edit-mode-switch[aria-checked="false"]').waitFor()
+      await page.locator('[data-row-key]').first().waitFor({ state: 'detached' })
+      check('edit mode off', await analyze(page, wcag))
+
+      await page.getByRole('tab', { name: 'Informations' }).click()
+      await page.getByRole('tab', { name: 'Informations', selected: true }).waitFor()
+      check('Informations tab', await analyze(page, wcag))
     } finally {
+      await course.delete()
+    }
+  })
+
+  test('enrolled student course tab has no critical a11y violations (EDITPAGE-05)', async ({
+    visit,
+    assert,
+  }) => {
+    const teacher = await User.findByOrFail('email', 'teacher@edonis.test')
+    const student = await User.findByOrFail('email', 'student@edonis.test')
+    const course = await createCourse(teacher)
+    try {
+      const section = await CourseModule.create({
+        courseId: course.id,
+        title: 'Section A11y',
+        order: 1,
+        isPublished: true,
+      })
+      await CourseContent.create({
+        moduleId: section.id,
+        contentType: 'page',
+        title: 'Contenu A11y',
+        content: 'Corps',
+        order: 1,
+        isPublished: true,
+      })
+      await enrollUser(course, student)
+
+      const page = await visit('/')
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await loginAs(page, 'student@edonis.test')
+      await page.goto(`/courses/${course.id}`)
+      await page.getByRole('link', { name: 'Contenu A11y', exact: true }).waitFor()
+      await assertNoSeriousViolations(page, assert, 'Student « Cours » tab')
+    } finally {
+      await CourseEnrollment.query().where('course_id', course.id).delete()
       await course.delete()
     }
   })
