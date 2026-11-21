@@ -767,13 +767,15 @@ test.group('learnerOutline', () => {
   })
 
   test('input arrays are not mutated', ({ assert }) => {
-    const sections = [
-      { ...section(1, null, 1, 'S1'), description: 'd' },
-      hidden(section(2, null, 2, 'S2')),
-    ]
-    const contents = [{ ...content(1, 1, 1), description: 'd' }]
-    const before = JSON.stringify({ sections, contents })
-    learnerOutline({ sections, contents })
-    assert.equal(JSON.stringify({ sections, contents }), before)
+    const input = {
+      sections: [
+        { ...section(1, null, 1, 'S1'), description: 'd' },
+        hidden(section(2, null, 2, 'S2')),
+      ],
+      contents: [{ ...content(1, 1, 1), description: 'd' }],
+    }
+    const before = JSON.stringify(input)
+    learnerOutline(input)
+    assert.equal(JSON.stringify(input), before)
   })
 })

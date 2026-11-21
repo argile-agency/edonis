@@ -165,6 +165,14 @@ export default class CoursesController {
     const canEdit = await policy.allows('edit', course)
     const canToggle = await policy.allows('toggleEditMode', course)
     const editable = canToggle && isEditModeOn(ctx)
+    let trash: { count: number; retentionDays: number } | null = null
+    if (editable) {
+      const settings = await AppSetting.getOrCreateActive()
+      trash = {
+        count: await TrashService.countRoots(course.id, db.connection()),
+        retentionDays: Number(settings.trashRetentionDays),
+      }
+    }
     const canLearn = canEdit || (await policy.allows('learn', course))
     const canManage = await policy.allows('manage', course)
 
@@ -186,12 +194,7 @@ export default class CoursesController {
       // Names fixed: the editor reloads with `only: ['sections', 'contents']`.
       sections: structure.sections,
       contents: structure.contents,
-      trash: editable
-        ? {
-            count: await TrashService.countRoots(course.id, db.connection()),
-            retentionDays: Number((await AppSetting.getOrCreateActive()).trashRetentionDays),
-          }
-        : null,
+      trash,
       permissions: {
         canEdit,
         canManage,
