@@ -187,10 +187,9 @@ export default class CoursesController {
         canManage,
       },
       isEnrolled: !!enrollment,
-      // POST /edit-mode is staff-only (routes.ts): hide the switch from course-level editors without a staff role.
       courseEditing: {
         courseId: course.id,
-        canEdit: canEdit && (await user.hasAnyRole(['admin', 'manager', 'teacher'])),
+        canEdit: await bouncer.with('CoursePolicy').allows('toggleEditMode', course),
       },
     })
   }

@@ -66,6 +66,14 @@ export default class CoursePolicy extends BasePolicy {
     return course.hasPermission(user.id, 'edit')
   }
 
+  /**
+   * Who sees the « Mode d'édition » switch: `edit` plus a staff role, because
+   * POST /edit-mode is staff-only (route middleware). Admins pass via `before`.
+   */
+  async toggleEditMode(user: User, course: Course): Promise<AuthorizerResponse> {
+    return (await user.hasAnyRole(['manager', 'teacher'])) && course.hasPermission(user.id, 'edit')
+  }
+
   async manage(user: User, course: Course): Promise<AuthorizerResponse> {
     return course.hasPermission(user.id, 'manage')
   }

@@ -187,10 +187,7 @@ export default class CourseContentsController {
       progressMap: Object.fromEntries(progressMap.entries()),
       courseEditing: {
         courseId: course.id,
-        // POST /edit-mode is staff-only (routes.ts): hide the switch from course-level editors without a staff role.
-        canEdit:
-          (await bouncer.with('CoursePolicy').allows('edit', course)) &&
-          (await user.hasAnyRole(['admin', 'manager', 'teacher'])),
+        canEdit: await bouncer.with('CoursePolicy').allows('toggleEditMode', course),
       },
     })
   }
