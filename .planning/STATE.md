@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v0.1
 milestone_name: milestone
 status: executing
-stopped_at: Phase 5.2 complete (owner approved 2026-11-18); 05.3-06 walkthrough pending
-last_updated: "2026-11-18T14:00:00.000Z"
-last_activity: 2026-11-18
+stopped_at: Phase 5.3 complete (owner approved 2026-11-21); verification passed, review CR-01/WR-01 fixed
+last_updated: "2026-11-21T12:00:00.000Z"
+last_activity: 2026-11-21
 progress:
   total_phases: 21
-  completed_phases: 6
+  completed_phases: 7
   total_plans: 60
-  completed_plans: 53
-  percent: 29
+  completed_plans: 54
+  percent: 33
 ---
 
 # Project State
@@ -21,7 +21,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-03)
 
 **Core value:** Easy course creation with demonstrable AI governance (renamed 2026-10-31; Moodle import moved to v2)
-**Current focus:** Phase 05.3 — header-user-zone-and-site-administration-hub
+**Current focus:** Phase 05.4 — editable course page in edit mode
 
 ## Milestones (realigned 2026-10-31, see `RECONCILIATION-2026-10-31.md`)
 
@@ -34,12 +34,14 @@ See: .planning/PROJECT.md (updated 2026-02-03)
 
 ## Current Position
 
-Phase: 05.3 (header-user-zone-and-site-administration-hub) — EXECUTING
-Plan: 6 of 6
-Status: Awaiting the owner walkthrough (05.3-06 Task 2)
-Last activity: 2026-11-18
+Phase: 05.4 (editable course page in edit mode) — NOT PLANNED
+Plan: —
+Status: Phase 5.3 complete; 5.4 needs discuss + UI-SPEC
+Last activity: 2026-11-21
 
-Next recommended run: `/gsd-execute-phase 5.3` (resumes at the 05.3-06 French walkthrough; plans 01-05 done, gate green 2026-11-12). Then 5.4 (editable course page) needs discuss + UI-SPEC.
+Next recommended run: `/gsd-discuss-phase 5.4` (editable course page), then UI-SPEC and planning.
+
+Phase 5.3 complete on 2026-11-21: owner walkthrough « approuvé pour 5.3 », verification passed 10/10, review CR-01 (builder leave guard skipped by the edit-mode POST) and WR-01 (switch shown to non-staff course editors) fixed, gate 538/538. Open: no browser test for CR-01 (manual check: pending builder save, flip the switch off, expect the leave prompt); review IN-01..04 deferred; deferred §4 may already be fixed by 915df7e (unchecked); CI e2e on PostgreSQL for the browser rows; deferred-items §4/§5 (SQLite boolean cases, green contrast, menu focus).
 
 Phase 5.2 complete on 2026-11-18: owner walkthrough « approuvé », code review CR-01 (restore position) and WR-01 (retention without cron) fixed, verification `human_needed` with no code gap. Open: `05.2-HUMAN-UAT.md` (4 pending) — CI after the push, MariaDB migrations and trash round trip, re-check of walkthrough steps 3/6/7 after the CR-01 change, Infomaniak nightly cron. Review info items IN-01..07 deferred (IN-04 is intended, D-08). 5.2 post-deploy: the build runs the migrations; a nightly `node ace trash:purge` is needed to enforce the retention on every course (without it only a course whose trash is opened is purged).
 
@@ -222,12 +224,12 @@ Recent decisions affecting current work:
   sanitizer allow-list shipped 2026-11-17 as a security patch. Fold into the
   Phase 6 discussion. See
   `todos/pending/2026-11-17-rethink-html-handling-in-course-activities.md`.
-
-### GSD Tooling Notes (2026-10-09)
 - Security audit 2026-11-19: 4 production checks, 6 high, 14 medium, 17 low
   findings to fix and deploy (backlog Phase 999.1). Do the production checks
   first (seeded `@edonis.test` accounts, `NODE_ENV`, proxy IP). See
   `phases/999.1-security-audit-remediation/999.1-AUDIT-FINDINGS.md`.
+
+### GSD Tooling Notes (2026-10-09)
 
 - Active GSD install: `~/.claude/get-shit-done/` at **v1.42.3** (= npm latest,
   confirmed via `node ~/.claude/get-shit-done/bin/check-latest-version.cjs`).

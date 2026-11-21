@@ -407,7 +407,7 @@ Plans:
 **Goal:** The header's user zone works like Moodle's (admin shortcut, course search, notification and message entry points, avatar menu with a caret, edit-mode switch inside a course), and admins reach every platform setting from one site administration page
 **Requirements**: HEADER-01, HEADER-02, HEADER-03, HEADER-04, HEADER-05, HEADER-06, HEADER-07, HEADER-08, ADMINHUB-01, ADMINHUB-02
 **Depends on:** Phase 5.2
-**Plans:** 5/6 plans executed
+**Plans:** 6/6 plans complete
 
 **Scope from the owner (2026-11-10):**
 
@@ -438,7 +438,7 @@ Plans:
 
 **Wave 4** *(blocked on Waves 1-3)*
 
-- [ ] 05.3-06-PLAN.md — Full gate, no-migration check, validation sign-off, French walkthrough (checkpoint, not autonomous) [HEADER-01..08, ADMINHUB-01..02]
+- [x] 05.3-06-PLAN.md — Full gate, no-migration check, validation sign-off, French walkthrough (checkpoint, not autonomous) [HEADER-01..08, ADMINHUB-01..02]
 
 ### Phase 05.4: Editable course page in edit mode (INSERTED)
 
@@ -614,7 +614,7 @@ Plans:
 ## Progress
 
 **Execution Order (realigned 2026-10-31):**
-v0.1: 1 ✓ -> 2 ✓ -> 4 ✓ -> 5 ✓ -> 5.1 ✓ -> 5.2 ✓ -> 5.3 -> 5.4 -> 6 -> 3 · v1.0 (option (a), owner 2026-10-31): governance 17 -> 15 -> 16 -> 13 -> 14, then content 7 -> 8 -> 10 -> 12 -> 9 · v2: 11
+v0.1: 1 ✓ -> 2 ✓ -> 4 ✓ -> 5 ✓ -> 5.1 ✓ -> 5.2 ✓ -> 5.3 ✓ -> 5.4 -> 6 -> 3 · v1.0 (option (a), owner 2026-10-31): governance 17 -> 15 -> 16 -> 13 -> 14, then content 7 -> 8 -> 10 -> 12 -> 9 · v2: 11
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -625,7 +625,7 @@ v0.1: 1 ✓ -> 2 ✓ -> 4 ✓ -> 5 ✓ -> 5.1 ✓ -> 5.2 ✓ -> 5.3 -> 5.4 -> 6 
 | 5. Builder UI | 10/10 | Complete    | 2026-11-03 |
 | 5.1. Admin platform settings | 6/6 | Complete    | 2026-11-04 |
 | 5.2. Trash and soft delete | 10/10 | Complete    | 2026-11-18 |
-| 5.3. Header user zone and site administration hub | 5/6 | In Progress|  |
+| 5.3. Header user zone and site administration hub | 6/6 | Complete | 2026-11-21 |
 | 5.4. Editable course page in edit mode | 0/0 | Not started | - |
 | 6. Page Content | 0/3 | Not started | - |
 | 7. File Content | 0/3 | Not started | - |
