@@ -5,6 +5,6 @@ export const editModeValidator = vine.compile(
   vine.object({
     enabled: vine.boolean(),
     courseId: vine.number().positive().withoutDecimals(),
-    from: vine.enum(['show', 'learn', 'builder'] as const),
+    from: vine.enum(['show', 'learn'] as const),
   })
 )

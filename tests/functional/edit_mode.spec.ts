@@ -36,7 +36,7 @@ function toggle(
 test.group('edit mode | endpoint', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
 
-  test('owner turning it on lands on the builder with a user-bound flag', async ({
+  test('owner turning it on lands on the course page with a user-bound flag', async ({
     client,
     route,
     assert,
@@ -50,25 +50,35 @@ test.group('edit mode | endpoint', (group) => {
 
     response.assertStatus(302)
     assertNotCsrfRejected(assert, response)
-    assert.equal(response.header('location'), route('courses.builder', { id: course.id }))
+    assert.equal(response.header('location'), route('courses.show', { id: course.id }))
     response.assertSession('editMode', { userId: owner.id })
   })
 
-  test('turning it off from the builder lands on the player and forgets the flag', async ({
-    client,
-    route,
-    assert,
-  }) => {
+  test('turning it on from learn lands on the course page', async ({ client, route, assert }) => {
     const { owner, course } = await fixture()
     const response = await toggle(
       client,
-      { enabled: false, courseId: course.id, from: 'builder' },
+      { enabled: true, courseId: course.id, from: 'learn' },
+      { as: owner }
+    )
+
+    response.assertStatus(302)
+    assertNotCsrfRejected(assert, response)
+    assert.equal(response.header('location'), route('courses.show', { id: course.id }))
+    response.assertSession('editMode', { userId: owner.id })
+  })
+
+  test('turning it off forgets the flag', async ({ client, route, assert }) => {
+    const { owner, course } = await fixture()
+    const response = await toggle(
+      client,
+      { enabled: false, courseId: course.id, from: 'show' },
       { as: owner, session: { editMode: { userId: owner.id } } }
     )
 
     response.assertStatus(302)
     assertNotCsrfRejected(assert, response)
-    assert.equal(response.header('location'), route('courses.learn', { id: course.id }))
+    assert.equal(response.header('location'), route('courses.show', { id: course.id }))
     response.assertSessionMissing('editMode')
   })
 
@@ -95,7 +105,7 @@ test.group('edit mode | endpoint', (group) => {
     assert.equal(fromLearn.header('location'), route('courses.learn', { id: course.id }))
   })
 
-  test('a teacher granted edit can turn it on (policy, not ownership)', async ({
+  test('a teacher granted edit can turn it on and lands on the course page', async ({
     client,
     route,
     assert,
@@ -109,11 +119,15 @@ test.group('edit mode | endpoint', (group) => {
     )
 
     assertNotCsrfRejected(assert, response)
-    assert.equal(response.header('location'), route('courses.builder', { id: course.id }))
+    assert.equal(response.header('location'), route('courses.show', { id: course.id }))
     response.assertSession('editMode', { userId: outsider.id })
   })
 
-  test('an admin can turn it on for any course', async ({ client, route, assert }) => {
+  test('an admin can turn it on for any course and lands on the course page', async ({
+    client,
+    route,
+    assert,
+  }) => {
     const { course, admin } = await fixture()
     const response = await toggle(
       client,
@@ -122,7 +136,7 @@ test.group('edit mode | endpoint', (group) => {
     )
 
     assertNotCsrfRejected(assert, response)
-    assert.equal(response.header('location'), route('courses.builder', { id: course.id }))
+    assert.equal(response.header('location'), route('courses.show', { id: course.id }))
     response.assertSession('editMode', { userId: admin.id })
   })
 
@@ -145,20 +159,16 @@ test.group('edit mode | endpoint', (group) => {
     response.assertSessionMissing('editMode')
   })
 
-  test('a refusal from the builder goes back to the course page', async ({
-    client,
-    route,
-    assert,
-  }) => {
+  test('a refusal from learn goes back to the player', async ({ client, route, assert }) => {
     const { course, outsider } = await fixture()
     const response = await toggle(
       client,
-      { enabled: false, courseId: course.id, from: 'builder' },
+      { enabled: true, courseId: course.id, from: 'learn' },
       { as: outsider }
     )
 
     assertNotCsrfRejected(assert, response)
-    assert.equal(response.header('location'), route('courses.show', { id: course.id }))
+    assert.equal(response.header('location'), route('courses.learn', { id: course.id }))
     assert.equal(response.flashMessage('error'), REFUSAL)
   })
 
@@ -185,6 +195,7 @@ test.group('edit mode | endpoint', (group) => {
       { courseId: course.id, from: 'show' },
       { enabled: true, from: 'show' },
       { enabled: true, courseId: course.id },
+      { enabled: true, courseId: course.id, from: 'builder' },
     ]
 
     for (const body of bodies) {
@@ -208,7 +219,7 @@ test.group('edit mode | endpoint', (group) => {
     response.assertSessionMissing('editMode')
   })
 
-  test('a POST without CSRF token is rejected', async ({ client, route, assert }) => {
+  test('a POST without CSRF token is rejected', async ({ client }) => {
     const { owner, course } = await fixture()
     const response = await client
       .post('/edit-mode')
@@ -216,7 +227,6 @@ test.group('edit mode | endpoint', (group) => {
       .loginAs(owner)
       .redirects(0)
 
-    assert.notEqual(response.header('location'), route('courses.builder', { id: course.id }))
     response.assertSessionMissing('editMode')
   })
 })
@@ -302,7 +312,7 @@ test.group('edit mode | props and session', (group) => {
     assert.deepEqual(learn.inertiaProps.courseEditing, { courseId: course.id, canEdit: false })
   })
 
-  test('the owner gets canEdit true on learn and builder, learn stays put with the flag on', async ({
+  test('the owner gets canEdit true on learn; /builder sends them to the course page with the flag on', async ({
     client,
     route,
     assert,
@@ -316,9 +326,13 @@ test.group('edit mode | props and session', (group) => {
     learn.assertInertiaComponent('courses/learn')
     assert.deepEqual(learn.inertiaProps.courseEditing, { courseId: course.id, canEdit: true })
 
-    const builder = await showAs(client, route('courses.builder', { id: course.id }), owner)
-    builder.assertStatus(200)
-    assert.deepEqual(builder.inertiaProps.courseEditing, { courseId: course.id, canEdit: true })
+    const builder = await client
+      .get(route('courses.builder', { id: course.id }))
+      .loginAs(owner)
+      .redirects(0)
+    builder.assertStatus(302)
+    assert.equal(builder.header('location'), route('courses.show', { id: course.id }))
+    builder.assertSession('editMode', { userId: owner.id })
   })
 
   test('other pages carry editMode but no courseEditing', async ({ client, route, assert }) => {
