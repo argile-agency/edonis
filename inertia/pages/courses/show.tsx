@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Badge } from '~/components/ui/badge'
@@ -17,7 +17,6 @@ import {
 } from '~/components/ui/alert-dialog'
 import {
   ChevronLeft,
-  Edit,
   CheckCircle,
   Users,
   Calendar,
@@ -25,17 +24,14 @@ import {
   BookOpen,
   Play,
   FileText,
-  Film,
-  Link as LinkIcon,
-  FileUp,
-  ChevronDown,
-  ChevronRight,
   Settings,
   Info,
   Send,
-  Trash2,
+  Eye,
 } from 'lucide-react'
 import AppLayout from '~/components/layout/app-layout'
+import { OutlineRow } from '~/components/builder/builder-row'
+import { buildRows, type BuilderContent, type BuilderSection } from '~/lib/builder_tree'
 
 interface Instructor {
   id: number
@@ -53,24 +49,6 @@ interface CoursePermission {
     fullName: string
     email: string
   }
-}
-
-interface CourseContent {
-  id: number
-  title: string
-  contentType: 'page' | 'file' | 'video' | 'link' | 'assignment' | 'quiz'
-  order: number
-  isPublished: boolean
-}
-
-interface CourseModule {
-  id: number
-  title: string
-  description: string | null
-  order: number
-  isPublished: boolean
-  children?: CourseModule[]
-  contents?: CourseContent[]
 }
 
 interface Course {
@@ -102,12 +80,16 @@ interface Course {
 
 interface Props {
   course: Course
-  modules?: CourseModule[]
+  sections: BuilderSection[]
+  contents: BuilderContent[]
+  trash: { count: number; retentionDays: number } | null
   permissions: {
     canEdit: boolean
     canManage: boolean
   }
   isEnrolled: boolean
+  courseEditing?: { courseId: number; canEdit: boolean }
+  editMode: boolean
   auth: {
     user: any
   }
@@ -117,14 +99,24 @@ interface Props {
 
 export default function ShowCourse({
   course,
-  modules = [],
+  sections,
+  contents,
   permissions,
   isEnrolled,
+  courseEditing,
   auth,
   appSettings,
   menus,
 }: Props) {
-  const [expandedModules, setExpandedModules] = useState<Set<number>>(new Set())
+  const [tab, setTab] = useState('course')
+  const [expanded, setExpanded] = useState(() => new Set(sections.map((s) => s.id)))
+  const toggleExpanded = (id: number) =>
+    setExpanded((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
 
   // Theme badge variants: the raw green/yellow fills failed WCAG AA with white text
   const getStatusVariant = (status: string) => {
@@ -140,97 +132,92 @@ export default function ShowCourse({
     }
   }
 
+  const statusLabels: Record<string, string> = {
+    draft: 'Brouillon',
+    published: 'Publié',
+    archived: 'Archivé',
+  }
+
   const formatDate = (date: string | null) => {
     if (!date) return 'Non défini'
     return new Date(date).toLocaleDateString('fr-FR')
   }
 
-  const toggleModule = (moduleId: number) => {
-    const newExpanded = new Set(expandedModules)
-    if (newExpanded.has(moduleId)) {
-      newExpanded.delete(moduleId)
-    } else {
-      newExpanded.add(moduleId)
-    }
-    setExpandedModules(newExpanded)
-  }
+  const outline = (
+    <ul aria-label="Plan du cours">
+      {buildRows(sections, contents, expanded).map((row) => (
+        <OutlineRow
+          key={row.key}
+          row={row}
+          courseId={course.id}
+          expanded={row.kind === 'section' ? !row.collapsed : undefined}
+          onToggleExpanded={row.kind === 'section' ? () => toggleExpanded(row.id) : undefined}
+        />
+      ))}
+    </ul>
+  )
 
-  const getContentIcon = (type: string) => {
-    switch (type) {
-      case 'page':
-        return <FileText className="h-4 w-4" />
-      case 'video':
-        return <Film className="h-4 w-4" />
-      case 'link':
-        return <LinkIcon className="h-4 w-4" />
-      case 'file':
-        return <FileUp className="h-4 w-4" />
-      default:
-        return <FileText className="h-4 w-4" />
-    }
-  }
-
-  const renderModule = (module: CourseModule, depth: number = 0) => {
-    const isExpanded = expandedModules.has(module.id)
-    const hasChildren = (module.children?.length || 0) > 0 || (module.contents?.length || 0) > 0
-
+  const emptyCard = (
+    icon: 'learner' | 'editor',
+    title: string,
+    body: string,
+    action?: ReactNode
+  ) => {
+    const Icon = icon === 'learner' ? BookOpen : FileText
     return (
-      <div key={module.id} style={{ marginLeft: `${depth * 16}px` }} className="mb-2">
-        <Card>
-          <CardContent className="p-3">
-            <div className="flex items-center gap-2">
-              {hasChildren && (
-                <button
-                  type="button"
-                  onClick={() => toggleModule(module.id)}
-                  className="p-1"
-                  aria-expanded={isExpanded}
-                  aria-label={`${isExpanded ? 'Replier' : 'Déplier'} ${module.title}`}
-                >
-                  {isExpanded ? (
-                    <ChevronDown className="h-4 w-4" />
-                  ) : (
-                    <ChevronRight className="h-4 w-4" />
-                  )}
-                </button>
-              )}
+      <Card>
+        <CardContent className="py-12 text-center">
+          <Icon className="mx-auto mb-4 h-12 w-12 text-muted-foreground" aria-hidden="true" />
+          <h2 className="mb-2 text-base font-bold">{title}</h2>
+          <p className="mb-4 text-sm text-muted-foreground">{body}</p>
+          {action}
+        </CardContent>
+      </Card>
+    )
+  }
 
-              <div className="flex-1">
-                <span className="font-medium text-sm">{module.title}</span>
-              </div>
-
-              {!module.isPublished && (
-                <Badge variant="outline" className="text-xs">
-                  Brouillon
-                </Badge>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {isExpanded && (
-          <div className="mt-2 space-y-2">
-            {module.contents?.map((content) => (
-              <div key={content.id} style={{ marginLeft: '32px' }}>
-                <Card>
-                  <CardContent className="p-2 flex items-center gap-2">
-                    {getContentIcon(content.contentType)}
-                    <span className="flex-1 text-sm">{content.title}</span>
-
-                    {!content.isPublished && (
-                      <Badge variant="outline" className="text-xs">
-                        Brouillon
-                      </Badge>
-                    )}
-                  </CardContent>
-                </Card>
-              </div>
-            ))}
-
-            {module.children?.map((child) => renderModule(child, depth + 1))}
+  let courseBody: ReactNode
+  if (permissions.canEdit) {
+    courseBody = (
+      <>
+        {courseEditing?.canEdit && (
+          <div className="mb-4 flex min-h-10 items-start gap-2 rounded-md border p-3 text-sm text-muted-foreground">
+            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <p>
+              Activez « Mode d'édition » dans l'en-tête pour ajouter, renommer, déplacer ou publier
+              du contenu.
+            </p>
           </div>
         )}
-      </div>
+        {sections.length === 0
+          ? emptyCard(
+              'editor',
+              'Aucun contenu',
+              "Activez « Mode d'édition » dans l'en-tête pour ajouter la première section."
+            )
+          : outline}
+      </>
+    )
+  } else if (sections.length > 0) {
+    courseBody = outline
+  } else if (isEnrolled) {
+    courseBody = emptyCard(
+      'learner',
+      'Aucun contenu disponible',
+      "Le contenu de ce cours n'est pas encore disponible. Revenez plus tard."
+    )
+  } else {
+    courseBody = emptyCard(
+      'learner',
+      'Contenu réservé aux participants',
+      course.canEnroll
+        ? 'Inscrivez-vous à ce cours pour accéder à son contenu.'
+        : 'Les inscriptions à ce cours sont fermées.',
+      course.canEnroll && (
+        <Link href={`/courses/${course.id}/enroll`}>
+          <Button className="font-bold">S'inscrire</Button>
+        </Link>
+      )
     )
   }
 
@@ -241,7 +228,7 @@ export default function ShowCourse({
       <AppLayout user={auth.user} appSettings={appSettings} menus={menus}>
         <div className="mb-6">
           <Link href="/courses">
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" className="font-normal">
               <ChevronLeft className="mr-2 h-4 w-4" />
               Retour aux cours
             </Button>
@@ -252,7 +239,9 @@ export default function ShowCourse({
           <div className="flex items-start justify-between mb-4">
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
-                <Badge variant={getStatusVariant(course.status)}>{course.status}</Badge>
+                <Badge variant={getStatusVariant(course.status)}>
+                  {statusLabels[course.status] ?? course.status}
+                </Badge>
                 <span className="text-sm text-muted-foreground">{course.code}</span>
               </div>
               <h1 className="text-3xl font-bold mb-2">{course.title}</h1>
@@ -262,7 +251,7 @@ export default function ShowCourse({
             <div className="flex gap-2">
               {isEnrolled && !permissions.canEdit && (
                 <Link href={`/courses/${course.id}/learn`}>
-                  <Button variant="default">
+                  <Button variant="default" className="font-bold">
                     <Play className="mr-2 h-4 w-4" />
                     Commencer
                   </Button>
@@ -272,7 +261,7 @@ export default function ShowCourse({
               {permissions.canEdit && course.status === 'draft' && (
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button variant="default">
+                    <Button variant="default" className="font-bold">
                       <Send className="mr-2 h-4 w-4" />
                       Publier
                     </Button>
@@ -290,11 +279,14 @@ export default function ShowCourse({
                       <AlertDialogCancel>Annuler</AlertDialogCancel>
                       <AlertDialogAction
                         onClick={() =>
-                          router.put(`/courses/${course.id}`, {
-                            status: 'published',
-                          })
+                          router.put(
+                            `/courses/${course.id}`,
+                            { status: 'published' },
+                            // Without it the page remounts and drops the editor's save queue.
+                            { preserveState: true, preserveScroll: true }
+                          )
                         }
-                        className="bg-green-600 hover:bg-green-700"
+                        className="bg-success text-success-foreground hover:bg-[hsl(var(--success)/0.9)]"
                       >
                         Publier le cours
                       </AlertDialogAction>
@@ -304,8 +296,17 @@ export default function ShowCourse({
               )}
 
               {permissions.canEdit && (
+                <Link href={`/courses/${course.id}/learn`}>
+                  <Button variant="outline" className="gap-2 font-normal">
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                    Aperçu
+                  </Button>
+                </Link>
+              )}
+
+              {permissions.canEdit && (
                 <Link href={`/courses/${course.id}/edit`}>
-                  <Button variant="outline">
+                  <Button variant="outline" className="font-normal">
                     <Settings className="mr-2 h-4 w-4" />
                     Paramètres
                   </Button>
@@ -315,24 +316,26 @@ export default function ShowCourse({
           </div>
         </div>
 
-        {/* Tabs */}
-        <Tabs defaultValue="info" className="w-full">
-          <TabsList>
-            <TabsTrigger value="info">
-              <Info className="mr-2 h-4 w-4" />
+        <Tabs value={tab} onValueChange={setTab} className="w-full">
+          <TabsList aria-label="Onglets du cours">
+            <TabsTrigger value="course" className="gap-2 font-normal">
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              Cours
+            </TabsTrigger>
+            <TabsTrigger value="info" className="gap-2 font-normal">
+              <Info className="h-4 w-4" aria-hidden="true" />
               Informations
             </TabsTrigger>
-            {permissions.canEdit && (
-              <TabsTrigger value="content">
-                <FileText className="mr-2 h-4 w-4" />
-                Contenu
-              </TabsTrigger>
-            )}
-            <TabsTrigger value="participants">
-              <Users className="mr-2 h-4 w-4" />
+            <TabsTrigger value="participants" className="gap-2 font-normal">
+              <Users className="h-4 w-4" aria-hidden="true" />
               Participants ({course.enrolledCount})
             </TabsTrigger>
           </TabsList>
+
+          {/* forceMount: the save queue and its leave guard must survive a tab change */}
+          <TabsContent value="course" forceMount className="mt-6 data-[state=inactive]:hidden">
+            {courseBody}
+          </TabsContent>
 
           {/* Tab: Informations */}
           <TabsContent value="info" className="mt-6">
@@ -438,65 +441,6 @@ export default function ShowCourse({
               </div>
             </div>
           </TabsContent>
-
-          {/* Tab: Contenu */}
-          {permissions.canEdit && (
-            <TabsContent value="content" className="mt-6">
-              <div className="mb-4 flex justify-between items-center">
-                <div>
-                  <h2 className="text-xl font-semibold">Contenu du cours</h2>
-                  <p className="text-sm text-muted-foreground">Aperçu de la structure du cours</p>
-                </div>
-                <div className="flex gap-2">
-                  <Link href={`/courses/${course.id}/trash`}>
-                    <Button variant="outline" size="sm">
-                      <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
-                      Corbeille
-                    </Button>
-                  </Link>
-                  <Link href={`/courses/${course.id}/learn`}>
-                    <Button variant="outline" size="sm">
-                      <Play className="mr-2 h-4 w-4" />
-                      Aperçu étudiant
-                    </Button>
-                  </Link>
-                  <Link href={`/courses/${course.id}/builder`}>
-                    <Button>
-                      <Edit className="mr-2 h-4 w-4" />
-                      Ouvrir l'éditeur de cours
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-
-              <div className="mb-4 flex items-start gap-2 rounded-md border p-3 text-sm text-muted-foreground">
-                <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <p>
-                  Pour ajouter, renommer, déplacer ou publier du contenu, ouvrez l'éditeur de cours.
-                </p>
-              </div>
-
-              {modules.length === 0 ? (
-                <Card>
-                  <CardContent className="py-12 text-center">
-                    <BookOpen className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                    <h3 className="text-lg font-semibold mb-2">Aucun contenu</h3>
-                    <p className="text-muted-foreground mb-4">
-                      Créez votre premier module dans l'éditeur de cours
-                    </p>
-                    <Link href={`/courses/${course.id}/builder`}>
-                      <Button>
-                        <Edit className="mr-2 h-4 w-4" />
-                        Ouvrir l'éditeur de cours
-                      </Button>
-                    </Link>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="space-y-2">{modules.map((module) => renderModule(module))}</div>
-              )}
-            </TabsContent>
-          )}
 
           {/* Tab: Participants */}
           <TabsContent value="participants" className="mt-6">

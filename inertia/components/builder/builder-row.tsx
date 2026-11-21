@@ -287,17 +287,21 @@ export function OutlineRow({
                   <ChevronRight aria-hidden="true" />
                 )}
               </Button>
-              <span className="truncate font-bold">{row.section.title}</span>
+              <div className="min-w-0 flex-1">
+                <span className="block truncate font-bold">{row.section.title}</span>
+              </div>
             </>
           ) : (
             <>
               {Icon && <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
-              <Link
-                href={`/courses/${courseId}/learn?content=${row.content.id}`}
-                className="truncate rounded-sm text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {row.content.title}
-              </Link>
+              <div className="min-w-0 flex-1">
+                <Link
+                  href={`/courses/${courseId}/learn?content=${row.content.id}`}
+                  className="block truncate rounded-sm text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {row.content.title}
+                </Link>
+              </div>
             </>
           )}
           <RowBadges row={row} />
