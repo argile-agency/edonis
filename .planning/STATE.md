@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v0.1
 milestone_name: milestone
 status: executing
-stopped_at: Phase 5.4 UI-SPEC approved (2026-11-21); next plan-phase
+stopped_at: Phase 5.4 planned (7 plans, 4 waves, plan check passed 2026-11-21); next execute-phase
 last_updated: "2026-11-21T12:00:00.000Z"
 last_activity: 2026-11-21
 progress:
   total_phases: 21
   completed_phases: 7
-  total_plans: 60
+  total_plans: 67
   completed_plans: 54
   percent: 33
 ---
@@ -36,10 +36,10 @@ See: .planning/PROJECT.md (updated 2026-02-03)
 
 Phase: 05.4 (editable course page in edit mode) — NOT PLANNED
 Plan: —
-Status: Context and UI-SPEC ready; next planning
+Status: Planned — 7 plans in 4 waves; ready to execute
 Last activity: 2026-11-21
 
-Next recommended run: `/gsd-plan-phase 5.4` (CONTEXT + UI-SPEC approved 2026-11-21; UI-SPEC P6 supersedes HEADER-06).
+Next recommended run: `/gsd-execute-phase 5.4` (7 plans, waves 01-03 / 04 / 05-06 / 07 with the owner walkthrough checkpoint).
 
 Phase 5.3 complete on 2026-11-21: owner walkthrough « approuvé pour 5.3 », verification passed 10/10, review CR-01 (builder leave guard skipped by the edit-mode POST) and WR-01 (switch shown to non-staff course editors) fixed, gate 538/538. Open: no browser test for CR-01 (manual check: pending builder save, flip the switch off, expect the leave prompt); review IN-01..04 deferred; deferred §4 may already be fixed by 915df7e (unchecked); CI e2e on PostgreSQL for the browser rows; deferred-items §4/§5 (SQLite boolean cases, green contrast, menu focus).
 

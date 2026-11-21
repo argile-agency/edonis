@@ -446,7 +446,7 @@ Plans:
 **Goal:** Turning on « Mode d'édition » makes the course page itself editable in place (drag and drop, inline titles, details panel, bulk actions, add content) instead of navigating to a separate builder; turning it off returns the same page to reading mode
 **Requirements**: EDITPAGE-01, EDITPAGE-02, EDITPAGE-03, EDITPAGE-04, EDITPAGE-05, HEADER-06 (amended)
 **Depends on:** Phase 5.3
-**Plans:** 0 plans
+**Plans:** 7 plans
 
 **Scope from the owner (2026-11-12):**
 
@@ -458,7 +458,13 @@ Plans:
 
 Plans:
 
-- [ ] TBD (run /gsd:plan-phase 05.4 to break down)
+- [ ] 05.4-01-PLAN.md — Server: pure `learnerOutline` filter (TDD) and `CoursesController.show` flat `sections`/`contents`/`trash` props per role and mode, functional specs moved from `/builder` to show [EDITPAGE-01, EDITPAGE-02]
+- [ ] 05.4-02-PLAN.md — Edit-mode endpoints: `POST /edit-mode` lands on `/courses/:id` (enum `show`/`learn`, `toggleEditMode` re-check), `GET /builder` sets the flag and redirects to the course page [EDITPAGE-03, EDITPAGE-04, HEADER-06]
+- [ ] 05.4-03-PLAN.md — `builder.tsx` moved into an embeddable `CourseEditor` (P5 toolbar, single « Ajouter une section »), read-only `OutlineRow` sharing the row geometry, builder page deleted [EDITPAGE-02, EDITPAGE-04]
+- [ ] 05.4-04-PLAN.md — Course page: tabs « Cours »/« Informations »/« Participants » for every role, read mode and empty states, `CourseEditor` in a forceMount panel, switch with `preserveState` (no remount, CR-01 guard kept) [EDITPAGE-01, EDITPAGE-02, EDITPAGE-03, HEADER-06]
+- [ ] 05.4-05-PLAN.md — Builder, bulk, trash and header browser specs moved to `/courses/:id` [EDITPAGE-02, EDITPAGE-03, EDITPAGE-04, EDITPAGE-05, HEADER-06]
+- [ ] 05.4-06-PLAN.md — New `course_page.spec.ts` (learner tab, state across the toggle and tabs, pending-save prompt) and the five axe targets [EDITPAGE-01, EDITPAGE-03, EDITPAGE-05]
+- [ ] 05.4-07-PLAN.md — Full gate with the seeded browser suite, VALIDATION sign-off, owner's French walkthrough (checkpoint) [EDITPAGE-01, EDITPAGE-02, EDITPAGE-03, EDITPAGE-04, EDITPAGE-05, HEADER-06]
 
 ### Phase 6: Page Content
 
