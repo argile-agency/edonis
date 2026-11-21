@@ -1,5 +1,5 @@
-import { Head, Link, router, useForm } from '@inertiajs/react'
-import { useEffect, useRef, useState, type ComponentProps } from 'react'
+import { Link, router, useForm } from '@inertiajs/react'
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
 import {
   closestCenter,
@@ -22,7 +22,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
-import { Eye, FileText, Plus, Trash2 } from 'lucide-react'
+import { FileText, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
@@ -45,8 +45,6 @@ import {
 } from '~/components/ui/select'
 import { Label } from '~/components/ui/label'
 import { Switch } from '~/components/ui/switch'
-import AppHeader from '~/components/layout/app-header'
-import AppLayout from '~/components/layout/app-layout'
 import { BuilderRow, type BuilderRowProps } from '~/components/builder/builder-row'
 import type { DetailsValues } from '~/components/builder/details-panel'
 import { SaveStatus } from '~/components/builder/save-status'
@@ -81,17 +79,15 @@ import {
   type Placement,
 } from '~/lib/builder_tree'
 
-type HeaderProps = ComponentProps<typeof AppHeader>
-
-interface Props {
+export interface CourseEditorProps {
   course: { id: number; title: string; code: string }
   sections: BuilderSection[]
   contents: BuilderContent[]
-  auth: { user: HeaderProps['user'] }
-  appSettings: HeaderProps['appSettings']
-  menus: HeaderProps['menus']
   /** count: trash-list roots of the course; retentionDays: AppSetting.trashRetentionDays. */
   trash: { count: number; retentionDays: number }
+  /** Lifted to the course page so expansion survives the edit-mode toggle. */
+  expanded: Set<number>
+  setExpanded: Dispatch<SetStateAction<Set<number>>>
 }
 
 type ItemPatch = Partial<
@@ -138,8 +134,8 @@ function withCurrentTokens<T extends { id: number; updatedAt: string | null }>(
   )
 }
 
-export default function CourseBuilder(props: Props) {
-  const { course, auth, appSettings, menus } = props
+export function CourseEditor(props: CourseEditorProps) {
+  const { course } = props
   const { retentionDays } = props.trash
   // Trash-list roots: +roots after a delete, -roots after an undo (D-16), no reload.
   const [trashCount, setTrashCount] = useState(props.trash.count)
@@ -168,7 +164,7 @@ export default function CourseBuilder(props: Props) {
     prune()
   }
 
-  const [expanded, setExpanded] = useState(() => new Set(props.sections.map((s) => s.id)))
+  const { expanded, setExpanded } = props
   const knownSectionIdsRef = useRef(new Set(props.sections.map((s) => s.id)))
   const latestPropsRef = useRef<Snapshot>({ sections: props.sections, contents: props.contents })
   const appliedPropsRef = useRef(latestPropsRef.current)
@@ -853,294 +849,268 @@ export default function CourseBuilder(props: Props) {
 
   return (
     <>
-      <Head title={`Éditeur - ${course.title}`} />
-
-      <AppLayout user={auth.user} appSettings={appSettings} menus={menus}>
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <Link href={`/courses/${course.id}`}>
-                <Button variant="ghost" size="sm">
-                  ← Retour au cours
-                </Button>
-              </Link>
-            </div>
-            <h1 className="text-3xl font-bold">{course.title}</h1>
-            <p className="text-muted-foreground mt-2">Éditeur de contenu</p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <div id="save-status">
-              <SaveStatus state={queue} onRetry={queue.retry} onReload={reload} />
-            </div>
-            <Link href={`/courses/${course.id}/trash`}>
-              <Button variant="outline">
-                <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
-                {trashCount > 0 ? `Corbeille (${trashCount})` : 'Corbeille'}
-              </Button>
-            </Link>
-            <Link href={`/courses/${course.id}/learn`}>
-              <Button variant="outline">
-                <Eye className="mr-2 h-4 w-4" />
-                Aperçu
-              </Button>
-            </Link>
-            <Button onClick={() => handleCreateModule()}>
-              <Plus className="mr-2 h-4 w-4" />
-              Nouveau module
-            </Button>
-          </div>
-        </div>
-
-        {sections.length === 0 ? (
-          <Card>
-            <CardContent className="py-12 text-center">
-              <FileText className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Aucun contenu</h3>
-              <p className="text-muted-foreground mb-4">
-                Commencez par créer un module pour organiser votre contenu
-              </p>
-              <Button onClick={() => handleCreateModule()}>
-                <Plus className="mr-2 h-4 w-4" />
-                Créer le premier module
-              </Button>
-            </CardContent>
-          </Card>
-        ) : (
-          <>
-            <SelectionControls
-              total={sections.length + contents.length}
-              selectedCount={selected.size}
-              onSelectAll={() => setSelected(quickSelect(sections, contents, 'all'))}
-              onClear={() => setSelected(new Set())}
-              onQuickSelect={(q) => setSelected(quickSelect(sections, contents, q))}
-            />
-            {selected.size > 0 && (
-              <BulkActionBar
-                count={selected.size}
-                retentionDays={retentionDays}
-                moveTargets={bulkMoveTargets(sections, contents, selection)}
-                onPublish={() => bulk.publish(true)}
-                onUnpublish={() => bulk.publish(false)}
-                onAvailability={bulk.availability}
-                onShift={bulk.shift}
-                onMove={bulk.move}
-                onDuplicate={bulk.duplicate}
-                onDelete={bulk.remove}
-                loadLearnerImpact={() =>
-                  learnerImpact(bulkDeletedIds(sections, contents, selection).contentIds)
-                }
-                onClear={() => setSelected(new Set())}
-              />
-            )}
-            <DndContext
-              id="course-builder"
-              sensors={sensors}
-              collisionDetection={closestCenter}
-              measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
-              accessibility={{
-                announcements,
-                screenReaderInstructions: { draggable: DRAG_INSTRUCTIONS },
-              }}
-              onDragStart={onDragStart}
-              onDragMove={onDragMove}
-              onDragOver={onDragOver}
-              onDragEnd={onDragEnd}
-              onDragCancel={endDrag}
-            >
-              <SortableContext
-                items={dragRows.map((r) => r.key)}
-                strategy={verticalListSortingStrategy}
-              >
-                <ul aria-label="Plan du cours">
-                  {dragRows.map((row) => (
-                    <BuilderRow key={row.key} {...rowProps(row)} />
-                  ))}
-                </ul>
-              </SortableContext>
-              {mounted &&
-                createPortal(
-                  <DragOverlay>
-                    {activeRow && (
-                      <div className="rounded-lg border bg-card p-3 font-medium shadow-lg">
-                        {activeRow.kind === 'section'
-                          ? activeRow.section.title
-                          : activeRow.content.title}
-                      </div>
-                    )}
-                  </DragOverlay>,
-                  document.body
-                )}
-            </DndContext>
-          </>
+      <div className="mb-4 flex min-h-10 flex-wrap items-center justify-between gap-4">
+        {sections.length + contents.length > 0 && (
+          <SelectionControls
+            total={sections.length + contents.length}
+            selectedCount={selected.size}
+            onSelectAll={() => setSelected(quickSelect(sections, contents, 'all'))}
+            onClear={() => setSelected(new Set())}
+            onQuickSelect={(q) => setSelected(quickSelect(sections, contents, q))}
+          />
         )}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <div id="save-status">
+            <SaveStatus state={queue} onRetry={queue.retry} onReload={reload} />
+          </div>
+          <Link href={`/courses/${course.id}/trash`}>
+            <Button variant="outline" size="sm" className="font-normal">
+              <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
+              {trashCount > 0 ? `Corbeille (${trashCount})` : 'Corbeille'}
+            </Button>
+          </Link>
+        </div>
+      </div>
 
-        {/* Create Module Dialog */}
-        <Dialog open={isModuleDialogOpen} onOpenChange={setIsModuleDialogOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Nouveau module</DialogTitle>
-              <DialogDescription>
-                Créez un nouveau module pour organiser votre contenu de cours
-              </DialogDescription>
-            </DialogHeader>
-
-            <form onSubmit={submitModule}>
-              <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <Label htmlFor="title">Titre *</Label>
-                  <Input
-                    id="title"
-                    value={moduleForm.data.title}
-                    onChange={(e) => moduleForm.setData('title', e.target.value)}
-                    required
-                  />
-                  {moduleForm.errors.title && (
-                    <p className="text-sm text-red-500">{moduleForm.errors.title}</p>
+      {selected.size > 0 && (
+        <BulkActionBar
+          count={selected.size}
+          retentionDays={retentionDays}
+          moveTargets={bulkMoveTargets(sections, contents, selection)}
+          onPublish={() => bulk.publish(true)}
+          onUnpublish={() => bulk.publish(false)}
+          onAvailability={bulk.availability}
+          onShift={bulk.shift}
+          onMove={bulk.move}
+          onDuplicate={bulk.duplicate}
+          onDelete={bulk.remove}
+          loadLearnerImpact={() =>
+            learnerImpact(bulkDeletedIds(sections, contents, selection).contentIds)
+          }
+          onClear={() => setSelected(new Set())}
+        />
+      )}
+      {sections.length === 0 ? (
+        <Card>
+          <CardContent className="py-12 text-center">
+            <FileText className="mx-auto mb-4 h-12 w-12 text-muted-foreground" aria-hidden="true" />
+            <h2 className="mb-2 text-base font-bold">Aucun contenu</h2>
+            <p className="mb-4 text-sm text-muted-foreground">
+              Ajoutez une première section pour organiser le contenu du cours.
+            </p>
+            <Button className="gap-2 font-bold" onClick={() => handleCreateModule()}>
+              <Plus aria-hidden="true" />
+              Ajouter une section
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <DndContext
+            id="course-builder"
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+            accessibility={{
+              announcements,
+              screenReaderInstructions: { draggable: DRAG_INSTRUCTIONS },
+            }}
+            onDragStart={onDragStart}
+            onDragMove={onDragMove}
+            onDragOver={onDragOver}
+            onDragEnd={onDragEnd}
+            onDragCancel={endDrag}
+          >
+            <SortableContext
+              items={dragRows.map((r) => r.key)}
+              strategy={verticalListSortingStrategy}
+            >
+              <ul aria-label="Plan du cours">
+                {dragRows.map((row) => (
+                  <BuilderRow key={row.key} {...rowProps(row)} />
+                ))}
+              </ul>
+            </SortableContext>
+            {mounted &&
+              createPortal(
+                <DragOverlay>
+                  {activeRow && (
+                    <div className="rounded-lg border bg-card p-3 font-bold shadow-lg">
+                      {activeRow.kind === 'section'
+                        ? activeRow.section.title
+                        : activeRow.content.title}
+                    </div>
                   )}
-                </div>
+                </DragOverlay>,
+                document.body
+              )}
+          </DndContext>
+          <Button
+            variant="outline"
+            className="mt-2 w-full gap-2 font-normal"
+            onClick={() => handleCreateModule()}
+          >
+            <Plus aria-hidden="true" />
+            Ajouter une section
+          </Button>
+        </>
+      )}
 
-                <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea
-                    id="description"
-                    value={moduleForm.data.description}
-                    onChange={(e) => moduleForm.setData('description', e.target.value)}
-                    rows={3}
-                  />
-                </div>
+      {/* Create Module Dialog */}
+      <Dialog open={isModuleDialogOpen} onOpenChange={setIsModuleDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nouvelle section</DialogTitle>
+            <DialogDescription>
+              Créez une section pour organiser le contenu du cours.
+            </DialogDescription>
+          </DialogHeader>
 
-                <div className="flex items-center space-x-2">
-                  <Switch
-                    id="isPublished"
-                    checked={moduleForm.data.isPublished}
-                    onCheckedChange={(checked) => moduleForm.setData('isPublished', checked)}
-                  />
-                  <Label htmlFor="isPublished">Publier immédiatement</Label>
-                </div>
+          <form onSubmit={submitModule}>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="title">Titre *</Label>
+                <Input
+                  id="title"
+                  value={moduleForm.data.title}
+                  onChange={(e) => moduleForm.setData('title', e.target.value)}
+                  required
+                />
+                {moduleForm.errors.title && (
+                  <p className="text-sm text-destructive">{moduleForm.errors.title}</p>
+                )}
               </div>
 
-              <DialogFooter>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsModuleDialogOpen(false)}
+              <div className="space-y-2">
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  value={moduleForm.data.description}
+                  onChange={(e) => moduleForm.setData('description', e.target.value)}
+                  rows={3}
+                />
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="isPublished"
+                  checked={moduleForm.data.isPublished}
+                  onCheckedChange={(checked) => moduleForm.setData('isPublished', checked)}
+                />
+                <Label htmlFor="isPublished">Publier immédiatement</Label>
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setIsModuleDialogOpen(false)}>
+                Annuler
+              </Button>
+              <Button type="submit" disabled={moduleForm.processing}>
+                Créer
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Create Content Dialog */}
+      <Dialog open={isContentDialogOpen} onOpenChange={setIsContentDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Nouveau contenu</DialogTitle>
+            <DialogDescription>Ajoutez du contenu à votre module</DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={submitContent}>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="contentType">Type de contenu *</Label>
+                <Select
+                  value={contentForm.data.contentType}
+                  onValueChange={(value: ContentType) => contentForm.setData('contentType', value)}
                 >
-                  Annuler
-                </Button>
-                <Button type="submit" disabled={moduleForm.processing}>
-                  Créer
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+                  <SelectTrigger id="contentType">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="page">Page de texte</SelectItem>
+                    <SelectItem value="video">Vidéo</SelectItem>
+                    <SelectItem value="file">Fichier</SelectItem>
+                    <SelectItem value="link">Lien externe</SelectItem>
+                    <SelectItem value="assignment">Devoir</SelectItem>
+                    <SelectItem value="quiz">Quiz</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-        {/* Create Content Dialog */}
-        <Dialog open={isContentDialogOpen} onOpenChange={setIsContentDialogOpen}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Nouveau contenu</DialogTitle>
-              <DialogDescription>Ajoutez du contenu à votre module</DialogDescription>
-            </DialogHeader>
+              <div className="space-y-2">
+                <Label htmlFor="contentTitle">Titre *</Label>
+                <Input
+                  id="contentTitle"
+                  value={contentForm.data.title}
+                  onChange={(e) => contentForm.setData('title', e.target.value)}
+                  required
+                />
+              </div>
 
-            <form onSubmit={submitContent}>
-              <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="contentDescription">Description</Label>
+                <Textarea
+                  id="contentDescription"
+                  value={contentForm.data.description}
+                  onChange={(e) => contentForm.setData('description', e.target.value)}
+                  rows={2}
+                />
+              </div>
+
+              {contentForm.data.contentType === 'page' && (
                 <div className="space-y-2">
-                  <Label htmlFor="contentType">Type de contenu *</Label>
-                  <Select
-                    value={contentForm.data.contentType}
-                    onValueChange={(value: ContentType) =>
-                      contentForm.setData('contentType', value)
-                    }
-                  >
-                    <SelectTrigger id="contentType">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="page">Page de texte</SelectItem>
-                      <SelectItem value="video">Vidéo</SelectItem>
-                      <SelectItem value="file">Fichier</SelectItem>
-                      <SelectItem value="link">Lien externe</SelectItem>
-                      <SelectItem value="assignment">Devoir</SelectItem>
-                      <SelectItem value="quiz">Quiz</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label htmlFor="content">Contenu</Label>
+                  <Textarea
+                    id="content"
+                    value={contentForm.data.content}
+                    onChange={(e) => contentForm.setData('content', e.target.value)}
+                    rows={6}
+                    placeholder="Contenu HTML ou texte..."
+                  />
                 </div>
+              )}
 
+              {(contentForm.data.contentType === 'video' ||
+                contentForm.data.contentType === 'link') && (
                 <div className="space-y-2">
-                  <Label htmlFor="contentTitle">Titre *</Label>
+                  <Label htmlFor="externalUrl">URL *</Label>
                   <Input
-                    id="contentTitle"
-                    value={contentForm.data.title}
-                    onChange={(e) => contentForm.setData('title', e.target.value)}
-                    required
+                    id="externalUrl"
+                    type="url"
+                    value={contentForm.data.externalUrl}
+                    onChange={(e) => contentForm.setData('externalUrl', e.target.value)}
+                    placeholder="https://..."
                   />
                 </div>
+              )}
 
-                <div className="space-y-2">
-                  <Label htmlFor="contentDescription">Description</Label>
-                  <Textarea
-                    id="contentDescription"
-                    value={contentForm.data.description}
-                    onChange={(e) => contentForm.setData('description', e.target.value)}
-                    rows={2}
-                  />
-                </div>
-
-                {contentForm.data.contentType === 'page' && (
-                  <div className="space-y-2">
-                    <Label htmlFor="content">Contenu</Label>
-                    <Textarea
-                      id="content"
-                      value={contentForm.data.content}
-                      onChange={(e) => contentForm.setData('content', e.target.value)}
-                      rows={6}
-                      placeholder="Contenu HTML ou texte..."
-                    />
-                  </div>
-                )}
-
-                {(contentForm.data.contentType === 'video' ||
-                  contentForm.data.contentType === 'link') && (
-                  <div className="space-y-2">
-                    <Label htmlFor="externalUrl">URL *</Label>
-                    <Input
-                      id="externalUrl"
-                      type="url"
-                      value={contentForm.data.externalUrl}
-                      onChange={(e) => contentForm.setData('externalUrl', e.target.value)}
-                      placeholder="https://..."
-                    />
-                  </div>
-                )}
-
-                <div className="flex items-center space-x-2">
-                  <Switch
-                    id="contentIsPublished"
-                    checked={contentForm.data.isPublished}
-                    onCheckedChange={(checked) => contentForm.setData('isPublished', checked)}
-                  />
-                  <Label htmlFor="contentIsPublished">Publier immédiatement</Label>
-                </div>
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="contentIsPublished"
+                  checked={contentForm.data.isPublished}
+                  onCheckedChange={(checked) => contentForm.setData('isPublished', checked)}
+                />
+                <Label htmlFor="contentIsPublished">Publier immédiatement</Label>
               </div>
+            </div>
 
-              <DialogFooter>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsContentDialogOpen(false)}
-                >
-                  Annuler
-                </Button>
-                <Button type="submit" disabled={contentForm.processing}>
-                  Créer
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
-      </AppLayout>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setIsContentDialogOpen(false)}>
+                Annuler
+              </Button>
+              <Button type="submit" disabled={contentForm.processing}>
+                Créer
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </>
   )
 }
