@@ -53,9 +53,10 @@ async function createContent(
 test.group('Course contents - authorization and scoping', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
 
-  test('builder: a teacher without rights gets the 403 page; the owner gets the builder', async ({
+  test('builder: a teacher without rights gets the 403 page; the owner is sent to the editable course page', async ({
     client,
     route,
+    assert,
   }) => {
     const owner = await createUser({ roles: ['teacher'] })
     const outsider = await createUser({ roles: ['teacher'] })
@@ -65,10 +66,12 @@ test.group('Course contents - authorization and scoping', (group) => {
     const denied = await client.get(url).withInertia().loginAs(outsider)
     denied.assertStatus(403)
     denied.assertInertiaComponent('errors/forbidden')
+    denied.assertSessionMissing('editMode')
 
-    const allowed = await client.get(url).withInertia().loginAs(owner)
-    allowed.assertStatus(200)
-    allowed.assertInertiaComponent('courses/builder')
+    const allowed = await client.get(url).loginAs(owner).redirects(0)
+    allowed.assertStatus(302)
+    assert.equal(allowed.header('location'), route('courses.show', { id: course.id }))
+    allowed.assertSession('editMode', { userId: owner.id })
   })
 
   test('A2: reorderModules only touches modules of the authorized course', async ({

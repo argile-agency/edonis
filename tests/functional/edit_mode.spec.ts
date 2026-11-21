@@ -123,7 +123,11 @@ test.group('edit mode | endpoint', (group) => {
     response.assertSession('editMode', { userId: outsider.id })
   })
 
-  test('an admin can turn it on for any course and lands on the course page', async ({ client, route, assert }) => {
+  test('an admin can turn it on for any course and lands on the course page', async ({
+    client,
+    route,
+    assert,
+  }) => {
     const { course, admin } = await fixture()
     const response = await toggle(
       client,
@@ -308,7 +312,7 @@ test.group('edit mode | props and session', (group) => {
     assert.deepEqual(learn.inertiaProps.courseEditing, { courseId: course.id, canEdit: false })
   })
 
-  test('the owner gets canEdit true on learn and builder, learn stays put with the flag on', async ({
+  test('the owner gets canEdit true on learn; /builder sends them to the course page with the flag on', async ({
     client,
     route,
     assert,
@@ -322,9 +326,13 @@ test.group('edit mode | props and session', (group) => {
     learn.assertInertiaComponent('courses/learn')
     assert.deepEqual(learn.inertiaProps.courseEditing, { courseId: course.id, canEdit: true })
 
-    const builder = await showAs(client, route('courses.builder', { id: course.id }), owner)
-    builder.assertStatus(200)
-    assert.deepEqual(builder.inertiaProps.courseEditing, { courseId: course.id, canEdit: true })
+    const builder = await client
+      .get(route('courses.builder', { id: course.id }))
+      .loginAs(owner)
+      .redirects(0)
+    builder.assertStatus(302)
+    assert.equal(builder.header('location'), route('courses.show', { id: course.id }))
+    builder.assertSession('editMode', { userId: owner.id })
   })
 
   test('other pages carry editMode but no courseEditing', async ({ client, route, assert }) => {

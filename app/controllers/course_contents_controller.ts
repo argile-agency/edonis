@@ -5,7 +5,6 @@ import Course from '#models/course'
 import CourseModule from '#models/course_module'
 import CourseContent from '#models/course_content'
 import ContentProgress from '#models/content_progress'
-import AppSetting from '#models/app_setting'
 import {
   createModuleValidator,
   updateModuleValidator,
@@ -28,7 +27,7 @@ import CourseStructureService, {
   sameSecond,
 } from '#services/course_structure_service'
 import { depthOf } from '../helpers/category_tree.js'
-import { loadBuilderStructure } from '../helpers/builder_props.js'
+import { EDIT_MODE_KEY, type EditModeState } from '../helpers/edit_mode.js'
 import { inclusiveEnd } from '../helpers/date_shift.js'
 import { sanitizeRichText } from '../helpers/sanitize_html.js'
 
@@ -72,24 +71,16 @@ function savedItem(row: CourseModule | CourseContent) {
 
 export default class CourseContentsController {
   /**
-   * Display course content builder for instructors
+   * Compat entry for old links and post-action redirects: turns edit mode on
+   * and opens the course page (Phase 5.4). The route's staff group plus `edit`
+   * equals « may toggle »; outsiders get the 403 page before any session write.
    */
-  async builder({ inertia, params, bouncer }: HttpContext) {
+  async builder({ params, bouncer, session, auth, response }: HttpContext) {
     const course = await Course.findOrFail(params.id)
     await bouncer.with('CoursePolicy').authorize('edit', course)
 
-    const { sections, contents } = await loadBuilderStructure(course.id)
-    const settings = await AppSetting.getOrCreateActive()
-    return inertia.render('courses/builder', {
-      course: { id: course.id, title: course.title, code: course.code },
-      sections,
-      contents,
-      trash: {
-        count: await TrashService.countRoots(course.id, db.connection()),
-        retentionDays: Number(settings.trashRetentionDays),
-      },
-      courseEditing: { courseId: course.id, canEdit: true },
-    })
+    session.put(EDIT_MODE_KEY, { userId: auth.user!.id } satisfies EditModeState)
+    return response.redirect().toRoute('courses.show', { id: course.id })
   }
 
   /**
