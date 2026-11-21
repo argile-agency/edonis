@@ -1,4 +1,5 @@
 import type { HttpContext } from '@adonisjs/core/http'
+import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
 import Course from '#models/course'
 import CoursePermission from '#models/course_permission'
@@ -8,6 +9,7 @@ import CourseGrouping from '#models/course_grouping'
 import CourseCategory from '#models/course_category'
 import CourseEnrollment from '#models/course_enrollment'
 import User from '#models/user'
+import AppSetting from '#models/app_setting'
 import {
   createCourseValidator,
   updateCourseValidator,
@@ -25,7 +27,11 @@ import {
 import { createGroupingValidator, createGroupValidator } from '#validators/course_group'
 import { scopeVisibleCourses } from '#policies/course_policy'
 import EnrollmentService from '#services/enrollment_service'
+import TrashService from '#services/trash_service'
 import AlreadyEnrolledException from '#exceptions/already_enrolled_exception'
+import { loadBuilderStructure } from '../helpers/builder_props.js'
+import { isEditModeOn } from '../helpers/edit_mode.js'
+import { learnerOutline } from '../../inertia/lib/builder_tree.js'
 
 /**
  * Validated date → DateTime. `undefined` (field absent) stays `undefined` and
@@ -142,7 +148,8 @@ export default class CoursesController {
   /**
    * Display a single course
    */
-  async show({ inertia, params, auth, bouncer }: HttpContext) {
+  async show(ctx: HttpContext) {
+    const { inertia, params, auth, bouncer } = ctx
     const user = auth.user!
     const course = await Course.query()
       .where('id', params.id)
@@ -154,23 +161,19 @@ export default class CoursesController {
 
     await bouncer.with('CoursePolicy').authorize('view', course)
 
-    const canEdit = await bouncer.with('CoursePolicy').allows('edit', course)
-    if (canEdit) {
-      await course.load('modules', (moduleQuery) => {
-        moduleQuery
-          .whereNull('parent_id')
-          .orderBy('order', 'asc')
-          .preload('children', (childQuery) => {
-            childQuery.orderBy('order', 'asc').preload('contents', (contentQuery) => {
-              contentQuery.orderBy('order', 'asc')
-            })
-          })
-          .preload('contents', (contentQuery) => {
-            contentQuery.orderBy('order', 'asc')
-          })
-      })
-    }
-    const canManage = await bouncer.with('CoursePolicy').allows('manage', course)
+    const policy = bouncer.with('CoursePolicy')
+    const canEdit = await policy.allows('edit', course)
+    const canToggle = await policy.allows('toggleEditMode', course)
+    const editable = canToggle && isEditModeOn(ctx)
+    const canLearn = canEdit || (await policy.allows('learn', course))
+    const canManage = await policy.allows('manage', course)
+
+    // Flat builder rows (no bodies or URLs): full tree for editors, AS3 outline for learners.
+    const structure = canEdit
+      ? await loadBuilderStructure(course.id)
+      : canLearn
+        ? learnerOutline(await loadBuilderStructure(course.id))
+        : { sections: [], contents: [] }
 
     // Check if user is enrolled
     const enrollment = await CourseEnrollment.query()
@@ -180,8 +183,15 @@ export default class CoursesController {
 
     return inertia.render('courses/show', {
       course: course.serialize(),
-      // Tree (unpublished items, bodies, file and external URLs) only for editors; learners use the AS3-gated outline.
-      modules: canEdit ? course.modules.map((m) => m.serialize()) : [],
+      // Names fixed: the editor reloads with `only: ['sections', 'contents']`.
+      sections: structure.sections,
+      contents: structure.contents,
+      trash: editable
+        ? {
+            count: await TrashService.countRoots(course.id, db.connection()),
+            retentionDays: Number((await AppSetting.getOrCreateActive()).trashRetentionDays),
+          }
+        : null,
       permissions: {
         canEdit,
         canManage,
@@ -189,7 +199,7 @@ export default class CoursesController {
       isEnrolled: !!enrollment,
       courseEditing: {
         courseId: course.id,
-        canEdit: await bouncer.with('CoursePolicy').allows('toggleEditMode', course),
+        canEdit: canToggle,
       },
     })
   }

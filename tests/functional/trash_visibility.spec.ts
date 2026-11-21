@@ -248,7 +248,8 @@ test.group('trash visibility | read paths', (group) => {
     const f = await readFixture()
 
     const response = await client
-      .get(`/courses/${f.course.id}/builder`)
+      .get(`/courses/${f.course.id}`)
+      .withSession({ editMode: { userId: f.owner.id } })
       .withInertia()
       .loginAs(f.owner)
 
@@ -268,7 +269,7 @@ test.group('trash visibility | read paths', (group) => {
     const response = await client.get(`/courses/${f.course.id}`).withInertia().loginAs(f.owner)
 
     response.assertStatus(200)
-    assert.deepEqual(ids(response.inertiaProps.modules as { id: number }[]), [f.s2.id])
+    assert.deepEqual(ids(response.inertiaProps.sections as { id: number }[]), [f.s2.id])
     assert.notInclude(JSON.stringify(response.inertiaProps), TRASHED)
   })
 

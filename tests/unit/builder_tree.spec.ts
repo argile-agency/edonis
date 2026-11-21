@@ -11,6 +11,7 @@ import {
   bulkDeletedIds,
   bulkMoveTargets,
   datePatch,
+  learnerOutline,
   mergeBulkResult,
   moveTargets,
   projectContentDrop,
@@ -657,5 +658,122 @@ test.group('builder_tree - details panel dates (CR-01)', () => {
     assert.deepEqual(datePatch({ from: '2026-11-15', until: '2026-11-15' }, sent), {
       availableFrom: '2026-11-15',
     })
+  })
+})
+
+test.group('learnerOutline', () => {
+  function hidden(s: BuilderSection): BuilderSection {
+    return { ...s, isPublished: false }
+  }
+  function ids(out: { sections: BuilderSection[]; contents: BuilderContent[] }) {
+    return { sections: out.sections.map((s) => s.id), contents: out.contents.map((c) => c.id) }
+  }
+
+  test('an unpublished root hides its whole subtree', ({ assert }) => {
+    const out = learnerOutline({
+      sections: [hidden(section(1, null, 1, 'S1')), section(11, 1, 1, 'S11')],
+      contents: [content(1, 1, 1), content(2, 11, 1)],
+    })
+    assert.deepEqual(ids(out), { sections: [], contents: [] })
+  })
+
+  test('a published child under an unpublished root is hidden with its contents', ({ assert }) => {
+    const out = learnerOutline({
+      sections: [
+        section(2, null, 2, 'S2'),
+        hidden(section(1, null, 1, 'S1')),
+        section(11, 1, 1, 'S11'),
+      ],
+      contents: [content(3, 11, 1), content(4, 2, 1)],
+    })
+    assert.deepEqual(ids(out), { sections: [2], contents: [4] })
+  })
+
+  test('depth 0 and 1 are kept, a legacy depth-2 section is hidden with its contents', ({
+    assert,
+  }) => {
+    const out = learnerOutline({
+      sections: [section(1, null, 1, 'S1'), section(11, 1, 1, 'S11'), section(111, 11, 1, 'S111')],
+      contents: [content(1, 1, 1), content(2, 11, 1), content(3, 111, 1)],
+    })
+    assert.deepEqual(ids(out), { sections: [1, 11], contents: [1, 2] })
+  })
+
+  test('unpublished contents are hidden, published ones kept', ({ assert }) => {
+    const out = learnerOutline({
+      sections: [section(1, null, 1, 'S1')],
+      contents: [content(1, 1, 1), { ...content(2, 1, 2), isPublished: false }],
+    })
+    assert.deepEqual(ids(out), { sections: [1], contents: [1] })
+  })
+
+  test('orphan and cyclic sections are hidden with their contents', ({ assert }) => {
+    const out = learnerOutline({
+      sections: [
+        section(1, null, 1, 'S1'),
+        section(5, 999, 1, 'orphan'),
+        section(6, 7, 1, 'cycle-a'),
+        section(7, 6, 1, 'cycle-b'),
+      ],
+      contents: [content(1, 1, 1), content(2, 5, 1), content(3, 6, 1), content(4, 7, 1)],
+    })
+    assert.deepEqual(ids(out), { sections: [1], contents: [1] })
+  })
+
+  test('description and dates are nulled, identity fields kept', ({ assert }) => {
+    const s = {
+      ...section(1, null, 3, 'S1'),
+      description: 'secret',
+      availableFrom: '2026-01-01',
+      availableUntil: '2026-02-01',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    }
+    const c = {
+      ...content(1, 1, 4),
+      contentType: 'video' as const,
+      description: 'secret',
+      availableFrom: '2026-01-01',
+      availableUntil: '2026-02-01',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    }
+    const out = learnerOutline({ sections: [s], contents: [c] })
+    assert.deepEqual(out.sections, [
+      {
+        id: 1,
+        parentId: null,
+        title: 'S1',
+        description: null,
+        order: 3,
+        isPublished: true,
+        availableFrom: null,
+        availableUntil: null,
+        updatedAt: null,
+      },
+    ])
+    assert.deepEqual(out.contents, [
+      {
+        id: 1,
+        moduleId: 1,
+        contentType: 'video',
+        title: 'c1',
+        description: null,
+        order: 4,
+        isPublished: true,
+        availableFrom: null,
+        availableUntil: null,
+        updatedAt: null,
+      },
+    ])
+  })
+
+  test('input arrays are not mutated', ({ assert }) => {
+    const sections = [
+      { ...section(1, null, 1, 'S1'), description: 'd' },
+      hidden(section(2, null, 2, 'S2')),
+    ]
+    const contents = [{ ...content(1, 1, 1), description: 'd' }]
+    const before = JSON.stringify({ sections, contents })
+    learnerOutline({ sections, contents })
+    assert.equal(JSON.stringify({ sections, contents }), before)
   })
 })

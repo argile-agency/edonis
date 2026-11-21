@@ -139,6 +139,31 @@ export function sectionSubtreeHeight(sections: ReadonlyArray<BuilderSection>, id
   }
 }
 
+/**
+ * Learner view (AS3): published sections reachable from a published root within
+ * 2 levels, and their published contents. Description and dates are nulled
+ * because learners get title, type and order only.
+ */
+export function learnerOutline(structure: {
+  sections: ReadonlyArray<BuilderSection>
+  contents: ReadonlyArray<BuilderContent>
+}): { sections: BuilderSection[]; contents: BuilderContent[] } {
+  // Walking down from the roots (never trusting parentId upwards) keeps orphans and cycles out.
+  const roots = structure.sections.filter((s) => s.parentId === null && s.isPublished)
+  const rootIds = new Set(roots.map((s) => s.id))
+  const children = structure.sections.filter(
+    (s) => s.isPublished && s.parentId !== null && rootIds.has(s.parentId)
+  )
+  const visible = new Set([...rootIds, ...children.map((s) => s.id)])
+  const blank = { description: null, availableFrom: null, availableUntil: null, updatedAt: null }
+  return {
+    sections: structure.sections.filter((s) => visible.has(s.id)).map((s) => ({ ...s, ...blank })),
+    contents: structure.contents
+      .filter((c) => c.isPublished && visible.has(c.moduleId))
+      .map((c) => ({ ...c, ...blank })),
+  }
+}
+
 export function buildRows(
   sections: ReadonlyArray<BuilderSection>,
   contents: ReadonlyArray<BuilderContent>,

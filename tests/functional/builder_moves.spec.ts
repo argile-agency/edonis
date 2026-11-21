@@ -1303,7 +1303,11 @@ test.group('Builder - edits and deletes', (group) => {
 test.group('Builder - page props', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
 
-  test('builder renders flat sections and contents', async ({ client, route, assert }) => {
+  test('the course page in edit mode renders flat sections and contents', async ({
+    client,
+    route,
+    assert,
+  }) => {
     const owner = await createUser({ roles: ['teacher'] })
     const course = await createCourse(owner)
     const root = await createModule(course)
@@ -1313,7 +1317,8 @@ test.group('Builder - page props', (group) => {
     await createContent(root)
 
     const response = await client
-      .get(route('courses.builder', { id: course.id }))
+      .get(route('courses.show', { id: course.id }))
+      .withSession({ editMode: { userId: owner.id } })
       .withInertia()
       .loginAs(owner)
     response.assertStatus(200)
@@ -1325,6 +1330,5 @@ test.group('Builder - page props', (group) => {
     )
     assert.lengthOf(props.contents, 2)
     assert.isTrue(props.contents.every((c: object) => !('content' in c)))
-    assert.deepEqual(Object.keys(props.course).sort(), ['code', 'id', 'title'])
   })
 })
