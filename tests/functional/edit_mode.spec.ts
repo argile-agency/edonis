@@ -285,6 +285,23 @@ test.group('edit mode | props and session', (group) => {
     assert.deepEqual(learn.inertiaProps.courseEditing, { courseId: course.id, canEdit: false })
   })
 
+  test('a student granted edit gets canEdit false, since POST /edit-mode is staff-only', async ({
+    client,
+    route,
+    assert,
+  }) => {
+    const { course, student } = await fixture()
+    await grantPermission(course, student, 'edit')
+
+    const show = await showAs(client, route('courses.show', { id: course.id }), student)
+    show.assertStatus(200)
+    assert.isTrue(show.inertiaProps.permissions.canEdit)
+    assert.deepEqual(show.inertiaProps.courseEditing, { courseId: course.id, canEdit: false })
+
+    const learn = await showAs(client, route('courses.learn', { id: course.id }), student)
+    assert.deepEqual(learn.inertiaProps.courseEditing, { courseId: course.id, canEdit: false })
+  })
+
   test('the owner gets canEdit true on learn and builder, learn stays put with the flag on', async ({
     client,
     route,

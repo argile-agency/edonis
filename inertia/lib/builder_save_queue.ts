@@ -121,7 +121,8 @@ export function useSaveQueue(): SaveQueueState & {
     const removeBefore = router.on('before', (event) => {
       const { method, url, prefetch } = event.detail.visit
       // router.prefetch() (Link hover) also fires 'before': never prompt for it.
-      if (method !== 'get' || prefetch) return
+      // POST /edit-mode redirects away from the builder, so it leaves the page like a GET.
+      if ((method !== 'get' && url.pathname !== '/edit-mode') || prefetch) return
       if (url.pathname + url.search === window.location.pathname + window.location.search) return
       if (!window.confirm(LEAVE_PROMPT)) return false
     })
