@@ -311,13 +311,20 @@ test.group('trash | write path', (group) => {
     assert.lengthOf(await TrashService.trashedRows(db.connection(), f.course.id), 0)
   })
 
-  test('the builder page gets the trash count and retention', async ({ client, route, assert }) => {
+  test('the course page gets the trash count and retention in edit mode', async ({
+    client,
+    route,
+    assert,
+  }) => {
     const f = await fixture()
     await trash(f.course.id, [f.s1.id], [], f.owner.id)
     await trash(f.course.id, [], [f.c4.id], f.owner.id)
 
-    const url = route('courses.builder', { id: f.course.id })
-    const response = await client.get(url).withInertia().loginAs(f.owner)
+    const response = await client
+      .get(route('courses.show', { id: f.course.id }))
+      .withSession({ editMode: { userId: f.owner.id } })
+      .withInertia()
+      .loginAs(f.owner)
     response.assertStatus(200)
     const props = response.inertiaProps as {
       trash: { count: number; retentionDays: number }
