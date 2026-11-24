@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v0.1
 milestone_name: milestone
 status: executing
-stopped_at: Phase 5.4 complete (owner approved 2026-11-21); verification passed, review WR-01/WR-02 fixed
-last_updated: "2026-11-21T12:00:00.000Z"
-last_activity: 2026-11-21
+stopped_at: Phase 6 context gathered (2026-11-24)
+last_updated: "2026-11-24T12:00:00.000Z"
+last_activity: 2026-11-24
 progress:
   total_phases: 21
   completed_phases: 8
@@ -34,12 +34,12 @@ See: .planning/PROJECT.md (updated 2026-02-03)
 
 ## Current Position
 
-Phase: 6 (page content) — NOT PLANNED
+Phase: 6 (page content) — context gathered, not planned
 Plan: —
-Status: Phase 5.4 complete; Phase 6 needs discuss + UI-SPEC
-Last activity: 2026-11-21
+Status: Phase 6 context gathered (06-CONTEXT.md, D-01..D-22); needs UI-SPEC + plan
+Last activity: 2026-11-24
 
-Next recommended run: `/gsd-discuss-phase 6` (Tiptap-class WYSIWYG with sanitized HTML source mode, PAGE-08; pending todos on HTML handling and CSP video embeds belong here).
+Next recommended run: `/gsd-ui-phase 6` then `/gsd-plan-phase 6`. Resume file: `.planning/phases/06-page-content/06-CONTEXT.md`. Scope grew in discussion (type chooser, Moodle-like page form, image pipeline with copy-from-URL, WebP optimisation, orphan purge, platform + course size caps, Vimeo, README docs): re-estimate against 2026-12-20. Both pending content todos are folded into Phase 6.
 
 Phase 5.4 complete on 2026-11-21: owner walkthrough « approuvé », verification passed 6/6 (+TRASH-04), gate lint/typecheck/check:debt/build green, unit+functional 548/548, full seeded browser suite 81/81 (local chromium, SQLite). Review WR-01 (stale untracked props during saves) and WR-02 (draft titles linked to a 404) fixed after the gate; regression 548/548 + browser 33/33. Open: no browser test for WR-01; review IN-01..06 deferred; CI on PostgreSQL/MySQL and e2e not run. Post-deploy: no migration, no dependency, no seed.
 
