@@ -36,7 +36,44 @@ created: 2026-11-24
 
 ## Per-Task Verification Map
 
-Filled by the planner per task (`<automated>` blocks). Requirement → test map:
+Per task (planner, 2026-11-24). Plans 06-14..06-17 are the D-25 drop items, in drop order 4, 3, 2, 1; mark their rows « cut (D-25) » if dropped.
+
+| Task ID | Wave | Requirement | Threats | Test Type | Automated Command | File Exists | Status |
+|---|---|---|---|---|---|---|---|
+| 06-01-T1 | 1 | PAGE-06/08 | T1,T2,T3 | unit | `node ace test unit --files=tests/unit/rich_html.spec.ts` | ❌ W0 (created by task) | ⬜ pending |
+| 06-01-T2 | 1 | PAGE-06/07 | T1 | functional | `node ace test functional --files=tests/functional/learn_sanitize.spec.ts` | ✅ update | ⬜ pending |
+| 06-02-T1 | 1 | PAGE-01/03 (D-06, D-16, Pitfall 5) | T10 | functional | `node ace test functional --files=tests/functional/page_schema.spec.ts` | ❌ created by task | ⬜ pending |
+| 06-02-T2 | 1 | D-14/D-23 | T7 | unit + functional | `node ace test unit --files=tests/unit/app_setting_validator.spec.ts && node ace test functional --files=tests/functional/app_settings.spec.ts` | ✅ extend | ⬜ pending |
+| 06-03-T1 | 1 | PAGE-04 | T3,T9 | unit + functional | `node ace test unit --files=tests/unit/safe_url.spec.ts && node ace test functional --files=tests/functional/video_embed.spec.ts` | ✅ / ❌ created | ⬜ pending |
+| 06-03-T2 | 1 | PAGE-07 | — | build + grep | `bun run build && grep .ed-callout-tip inertia/css/app.css` | n/a | ⬜ pending |
+| 06-04-T1 | 1 | PAGE-01/03 | T-06-SC | human (blocking) | `owner answer in 06-04-SUMMARY.md` | n/a | ⬜ pending |
+| 06-04-T2 | 1 | PAGE-01/03 | T-06-SC | lockfile + smoke | `grep @img/sharp-linux-x64 package-lock.json && sharp webp smoke` | n/a | ⬜ pending |
+| 06-05-T1 | 2 | PAGE-03 | T7,T8,T9 | functional | `node ace test functional --files=tests/functional/files_download.spec.ts` | ✅ regression | ⬜ pending |
+| 06-05-T2 | 2 | PAGE-03 | T5,T7,T8,T12 | functional | `node ace test functional --files=tests/functional/page_images.spec.ts` | ❌ created by task | ⬜ pending |
+| 06-06-T1 | 2 | PAGE-03/06 | T4 | functional | `node ace test functional --files=tests/functional/page_image_attach.spec.ts` | ❌ created by task | ⬜ pending |
+| 06-06-T2 | 2 | PAGE-03 (D-16) | T13 | functional | `node ace test functional --files=tests/functional/image_purge.spec.ts` | ❌ created by task | ⬜ pending |
+| 06-07-T1..T3 | 2 | PAGE-01/02/05/08 | T1,T2 | lint + build | `bun run lint && bun run build (behaviour in 06-12/06-13 browser)` | n/a | ⬜ pending |
+| 06-08-T1 | 3 | D-05 | T11 | unit | `node ace test unit --files=tests/unit/unsaved_guard.spec.ts` | ❌ created by task | ⬜ pending |
+| 06-08-T2..T3 | 3 | PAGE-02/03/04 | T1,T3,T12 | typecheck + build | `bun run typecheck && bun run build (behaviour in 06-13 browser)` | n/a | ⬜ pending |
+| 06-09-T1 | 3 | PAGE-01/06/08 | T1,T4,T10 | functional | `node ace test functional --files=tests/functional/page_content_save.spec.ts` | ❌ created by task | ⬜ pending |
+| 06-09-T2 | 3 | PAGE-06/07/08 (SC6 save, Pitfall 1) | T1,T10,T11 | functional | `same file + learn_sanitize, edit_mode, builder_bulk` | ❌ / ✅ | ⬜ pending |
+| 06-10-T1 | 4 | PAGE-01 (D-06) | — | unit + functional | `node ace test unit --files=tests/unit/builder_tree.spec.ts && node ace test functional --files=tests/functional/courses_show.spec.ts` | ✅ extend | ⬜ pending |
+| 06-10-T2 | 4 | PAGE-01 (D-01, D-03) | — | build | `bun run build` | n/a | ⬜ pending |
+| 06-10-T3 | 4 | PAGE-01 (S11) | — | browser | `node ace test browser --files=tests/browser/builder.spec.ts` | ✅ update | ⬜ pending |
+| 06-11-T1..T2 | 4 | PAGE-01 (D-02) | T11 | browser | `node ace test browser --files=tests/browser/page_form.spec.ts` | ❌ created by task | ⬜ pending |
+| 06-12-T1 | 4 | EDITPAGE-03 amended | — | functional | `node ace test functional --files=tests/functional/edit_mode.spec.ts` | ✅ extend | ⬜ pending |
+| 06-12-T2..T3 | 4 | PAGE-01/07/08 (D-04, D-05, D-18) | T1,T11 | browser | `node ace test browser --files=tests/browser/page_editor.spec.ts --files=tests/browser/header.spec.ts` | ❌ / ✅ extend | ⬜ pending |
+| 06-13-T1 | 5 | D-22, D-26 | — | seed x2 + grep | `node ace db:seed (twice) && grep trash:purge docs/PAGE_CONTENT.md` | n/a | ⬜ pending |
+| 06-13-T2 | 5 | PAGE-01..08 (SC6 render, round trip, a11y) | T1,T2 | browser | `node ace test browser --files=tests/browser/page_content.spec.ts --files=tests/browser/page_content_a11y.spec.ts` | ❌ created by task | ⬜ pending |
+| 06-14-T1..T2 | 6 | PAGE-06 (rich description, drop 4) | T1 | functional | `node ace test functional --files=tests/functional/page_description.spec.ts` | ❌ created by task | ⬜ pending |
+| 06-15-T1..T2 | 7 | D-14 course cap (drop 3) | T7 | functional | `node ace test functional --files=tests/functional/course_image_cap.spec.ts` | ❌ created by task | ⬜ pending |
+| 06-16-T1..T2 | 8 | D-19 colouring (drop 2) | T1 | unit | `node ace test unit --files=tests/unit/code_highlight.spec.ts` | ❌ created by task | ⬜ pending |
+| 06-17-T1 | 9 | PAGE-03 copy-from-URL (drop 1) | T6,T7 | functional | `node ace test functional --files=tests/functional/safe_fetch.spec.ts` | ❌ created by task | ⬜ pending |
+| 06-17-T2 | 9 | PAGE-03 copy-from-URL (drop 1) | T6,T8 | functional | `node ace test functional --files=tests/functional/page_images_import.spec.ts` | ❌ created by task | ⬜ pending |
+| 06-18-T1 | 10 | all | — | full gate | `lint, typecheck, check:debt, build, unit+functional, seeded browser suite` | n/a | ⬜ pending |
+| 06-18-T2 | 10 | all | — | human (blocking) | `owner walkthrough answer in 06-18-SUMMARY.md` | n/a | ⬜ pending |
+
+Requirement → test map:
 
 | Requirement | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |-------------|-----------------|-----------|-------------------|-------------|--------|

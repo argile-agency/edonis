@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v0.1
 milestone_name: milestone
 status: executing
-stopped_at: Phase 6 UI-SPEC approved (2026-11-24)
+stopped_at: Phase 6 planned (18 plans, 10 waves, checker passed 2026-11-24)
 last_updated: "2026-11-24T12:00:00.000Z"
 last_activity: 2026-11-24
 progress:
   total_phases: 21
   completed_phases: 8
-  total_plans: 67
+  total_plans: 82
   completed_plans: 61
   percent: 38
 ---
@@ -36,10 +36,10 @@ See: .planning/PROJECT.md (updated 2026-02-03)
 
 Phase: 6 (page content) — context gathered, not planned
 Plan: —
-Status: Phase 6 context + UI-SPEC approved (06-UI-SPEC.md, 6/6, 3 non-blocking flags); needs research + plan
+Status: Phase 6 planned: 18 plans in 10 waves (06-04 and 06-18 human checkpoints); D-25 drop plans 06-14..06-17 in their own late waves
 Last activity: 2026-11-24
 
-Next recommended run: `/gsd-plan-phase 6`. Resume file: `.planning/phases/06-page-content/06-UI-SPEC.md`. UI-SPEC amends EDITPAGE-03 (edit mode on /learn with a page shown stays on /learn and opens the editor; REQUIREMENTS text to amend at planning), replaces the no-op `prose` with `.ed-content` CSS, adds an admin « Fichiers » settings tab. Scope grew in discussion (type chooser, Moodle-like page form, image pipeline with copy-from-URL, WebP optimisation, orphan purge, platform + course size caps, Vimeo, README docs): re-estimate against 2026-12-20. Both pending content todos are folded into Phase 6.
+Next recommended run: `/gsd-execute-phase 6`. 06-04 stops for a human check of the new npm packages (tiptap 3.x, sharp, highlight.js/lowlight) before install. Drop order if late (D-25): 06-17 copy-from-URL, 06-16 code colouring, 06-15 per-course cap, 06-14 rich description. Plan amends EDITPAGE-01/03 (06-12).
 
 Phase 5.4 complete on 2026-11-21: owner walkthrough « approuvé », verification passed 6/6 (+TRASH-04), gate lint/typecheck/check:debt/build green, unit+functional 548/548, full seeded browser suite 81/81 (local chromium, SQLite). Review WR-01 (stale untracked props during saves) and WR-02 (draft titles linked to a 404) fixed after the gate; regression 548/548 + browser 33/33. Open: no browser test for WR-01; review IN-01..06 deferred; CI on PostgreSQL/MySQL and e2e not run. Post-deploy: no migration, no dependency, no seed.
 

@@ -481,13 +481,28 @@ Plans:
   5. Student can view rendered Page content in course view
   6. Teacher can switch to a source view to edit HTML and code blocks; a payload containing `<script>`, an `onerror=` handler and a `javascript:` URL is stripped on save and never executes on render (functional test on the saved content, browser test on the render)
 
-**Plans**: TBD
+**Plans**: 18 plans in 10 waves (planned 2026-11-24; the roadmap's 3 plans grew with D-01..D-26). D-25 drop order if late: 06-17, then 06-16, 06-15, 06-14 (each in its own late wave, depending on base plans only).
 
 Plans:
 
-- [ ] 06-01: TipTap editor integration
-- [ ] 06-02: Media embedding (images, videos)
-- [ ] 06-03: Sanitization and student view
+- [ ] 06-01-PLAN.md — One HTML allow-list (save/render profiles, removal report); /learn renders through it
+- [ ] 06-02-PLAN.md — Schema (show_description, image staging, MySQL MEDIUMTEXT) and platform image cap in admin « Fichiers »
+- [ ] 06-03-PLAN.md — Learner render: .ed-content CSS, Vimeo/YouTube embeds, CSP frame-src, « Vidéo » fix
+- [ ] 06-04-PLAN.md — Dependencies (tiptap, sharp, lowlight, highlight.js) behind a human legitimacy check
+- [ ] 06-05-PLAN.md — Image upload: sharp WebP pipeline, staging, access-checked serving route
+- [ ] 06-06-PLAN.md — Image attach on save (IDOR check) and 48 h orphan purge in trash:purge
+- [ ] 06-07-PLAN.md — Editor core: extensions emitting the contract, toolbar, source mode
+- [ ] 06-08-PLAN.md — Editor dialogs (link, image upload, video), code language picker, leave guard
+- [ ] 06-09-PLAN.md — Page save backend: form endpoints, sanitized in-place save, drafts on /learn for editors
+- [ ] 06-10-PLAN.md — Type chooser, page row actions, D-06 description in the outline
+- [ ] 06-11-PLAN.md — Page form (create and settings)
+- [ ] 06-12-PLAN.md — In-place editor on /learn; EDITPAGE-03/01 amendments
+- [ ] 06-13-PLAN.md — Demo data, docs, end-to-end XSS/round-trip/axe proofs
+- [ ] 06-14-PLAN.md — Rich page description (drop item 4)
+- [ ] 06-15-PLAN.md — Per-course image cap (drop item 3)
+- [ ] 06-16-PLAN.md — Code syntax colouring (drop item 2)
+- [ ] 06-17-PLAN.md — Image import from an address with SSRF guard (drop item 1)
+- [ ] 06-18-PLAN.md — Full gate and owner walkthrough (light + dark)
 
 ### Phase 7: File Content
 
