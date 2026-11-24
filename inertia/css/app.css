@@ -648,3 +648,356 @@ html [data-sonner-toaster][data-sonner-theme='light'] {
   clip: auto;
   white-space: normal;
 }
+
+/*
+|--------------------------------------------------------------------------
+| Page content (.ed-content) - UI-SPEC S8
+|--------------------------------------------------------------------------
+| Hand-written: stored page HTML is never scanned by Tailwind. Styles the
+| learner render and the editor surface. Palette/callout pairs were checked
+| for 4.5:1 text and 3:1 borders/icons in both modes.
+*/
+
+:root {
+  --ed-emphasis: 15 75% 35%;
+  --ed-emphasis-bg: 15 80% 90%;
+  --ed-info: 210 85% 35%;
+  --ed-info-bg: 210 80% 90%;
+  --ed-success: 152 60% 24%;
+  --ed-success-bg: 152 80% 90%;
+  --ed-warning: 28 92% 28%;
+  --ed-warning-bg: 31 80% 90%;
+  --ed-danger: 0 70% 40%;
+  --ed-danger-bg: 0 80% 90%;
+  --ed-subtle: 20 10% 35%;
+  --ed-subtle-bg: 40 15% 88%;
+
+  --ed-callout-key: 174 60% 24%;
+  --ed-callout-key-bg: 174 60% 96%;
+  --ed-callout-warning-bg: 31 60% 96%;
+  --ed-callout-example-bg: 210 60% 96%;
+  --ed-callout-tip-bg: 152 60% 96%;
+}
+
+.dark {
+  --ed-emphasis: 15 85% 76%;
+  --ed-emphasis-bg: 15 40% 19%;
+  --ed-info: 210 85% 78%;
+  --ed-info-bg: 210 40% 19%;
+  --ed-success: 152 50% 66%;
+  --ed-success-bg: 152 40% 19%;
+  --ed-warning: 38 90% 64%;
+  --ed-warning-bg: 31 40% 19%;
+  --ed-danger: 0 85% 80%;
+  --ed-danger-bg: 0 40% 19%;
+  --ed-subtle: 40 15% 72%;
+  --ed-subtle-bg: 20 10% 21%;
+
+  --ed-callout-key: 174 55% 62%;
+  --ed-callout-key-bg: 174 30% 15%;
+  --ed-callout-warning-bg: 31 30% 15%;
+  --ed-callout-example-bg: 210 30% 15%;
+  --ed-callout-tip-bg: 152 30% 15%;
+}
+
+/* Components layer: beats Tailwind preflight (base), loses to utilities (e.g. text-sm on S9 descriptions). */
+@layer components {
+  .ed-content {
+    font-size: 16px;
+    line-height: 1.75;
+    color: hsl(var(--foreground));
+    overflow-wrap: anywhere;
+  }
+
+  .ed-content :where(p, ul, ol, blockquote, pre, table, .ed-table, .ed-video, .ed-callout),
+  .ed-content > :where(img) {
+    margin: 0 0 16px;
+  }
+
+  .ed-content > :first-child {
+    margin-top: 0;
+  }
+
+  .ed-content
+    :where(p, ul, ol, blockquote, pre, table, .ed-table, img, .ed-video, .ed-callout):last-child {
+    margin-bottom: 0;
+  }
+
+  .ed-content h2 {
+    font-size: 24px;
+    line-height: 1.33;
+    font-weight: 700;
+    margin: 32px 0 16px;
+  }
+
+  .ed-content h3 {
+    font-size: 20px;
+    line-height: 1.4;
+    font-weight: 700;
+    margin: 24px 0 8px;
+  }
+
+  .ed-content h4 {
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 700;
+    margin: 24px 0 8px;
+  }
+
+  .ed-content :is(ul, ol) {
+    padding-left: 24px;
+  }
+
+  .ed-content ul {
+    list-style: disc;
+  }
+
+  .ed-content ol {
+    list-style: decimal;
+  }
+
+  .ed-content :is(ul, ol) ul {
+    list-style: circle;
+  }
+
+  .ed-content :is(ul, ol) ol {
+    list-style: lower-alpha;
+  }
+
+  .ed-content li + li,
+  .ed-content li > :is(ul, ol) {
+    margin-top: 4px;
+  }
+
+  /* Editors wrap list item text in <p>: no block margin inside items. */
+  .ed-content li > p,
+  .ed-content li > :is(ul, ol) {
+    margin-bottom: 0;
+  }
+
+  .ed-content a {
+    color: hsl(var(--primary));
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .ed-content a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* --primary on highlight tints is below AA. */
+  .ed-content mark a {
+    color: inherit;
+  }
+
+  .ed-content strong {
+    font-weight: 700;
+  }
+
+  .ed-content em {
+    font-style: italic;
+  }
+
+  .ed-content u {
+    text-decoration: underline;
+  }
+
+  .ed-content s {
+    text-decoration: line-through;
+  }
+
+  .ed-content blockquote {
+    border-left: 4px solid hsl(var(--border));
+    padding-left: 16px;
+    color: hsl(var(--foreground));
+    font-style: normal;
+  }
+
+  .ed-content hr {
+    border: 0;
+    border-top: 1px solid hsl(var(--border));
+    margin: 32px 0;
+  }
+
+  .ed-content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    background: hsl(var(--muted));
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+
+  .ed-content pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: hsl(var(--muted));
+    border-radius: var(--radius);
+    padding: 16px;
+    overflow-x: auto;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .ed-content pre code {
+    background: none;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .ed-content .ed-table {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .ed-content table {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+  }
+
+  .ed-content :is(th, td) {
+    border: 1px solid hsl(var(--border));
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .ed-content th {
+    font-weight: 700;
+    background: hsl(var(--muted));
+  }
+
+  .ed-content img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+
+  .ed-video {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .ed-video iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  /* Alignment comes from the stored inline style (text-align: center|right on p, h2-h4, enforced by the sanitizer). */
+
+  /* Palette (D-07, D-08) */
+  .ed-content .ed-color-emphasis {
+    color: hsl(var(--ed-emphasis));
+  }
+  .ed-content .ed-color-info {
+    color: hsl(var(--ed-info));
+  }
+  .ed-content .ed-color-success {
+    color: hsl(var(--ed-success));
+  }
+  .ed-content .ed-color-warning {
+    color: hsl(var(--ed-warning));
+  }
+  .ed-content .ed-color-danger {
+    color: hsl(var(--ed-danger));
+  }
+  .ed-content .ed-color-subtle {
+    color: hsl(var(--ed-subtle));
+  }
+
+  .ed-content
+    :is(
+      .ed-mark-emphasis,
+      .ed-mark-info,
+      .ed-mark-success,
+      .ed-mark-warning,
+      .ed-mark-danger,
+      .ed-mark-subtle
+    ) {
+    color: hsl(var(--foreground));
+  }
+  .ed-content .ed-mark-emphasis {
+    background-color: hsl(var(--ed-emphasis-bg));
+  }
+  .ed-content .ed-mark-info {
+    background-color: hsl(var(--ed-info-bg));
+  }
+  .ed-content .ed-mark-success {
+    background-color: hsl(var(--ed-success-bg));
+  }
+  .ed-content .ed-mark-warning {
+    background-color: hsl(var(--ed-warning-bg));
+  }
+  .ed-content .ed-mark-danger {
+    background-color: hsl(var(--ed-danger-bg));
+  }
+  .ed-content .ed-mark-subtle {
+    background-color: hsl(var(--ed-subtle-bg));
+  }
+
+  /* Callouts (D-09): title via ::before, lucide icon via ::after mask. Accessible name is the stored aria-label. */
+  .ed-content .ed-callout {
+    position: relative;
+    border-left: 4px solid hsl(var(--ed-c));
+    background: hsl(var(--ed-c-bg));
+    border-radius: var(--radius);
+    padding: 16px 16px 16px 48px;
+  }
+
+  .ed-content .ed-callout::before {
+    content: var(--ed-c-title);
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: hsl(var(--ed-c));
+  }
+
+  .ed-content .ed-callout::after {
+    content: '';
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    width: 20px;
+    height: 20px;
+    background-color: hsl(var(--ed-c));
+    -webkit-mask: var(--ed-c-icon) center / contain no-repeat;
+    mask: var(--ed-c-icon) center / contain no-repeat;
+  }
+
+  .ed-content .ed-callout-key {
+    --ed-c: var(--ed-callout-key);
+    --ed-c-bg: var(--ed-callout-key-bg);
+    --ed-c-title: 'À retenir';
+    --ed-c-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z'/%3E%3C/svg%3E");
+  }
+
+  .ed-content .ed-callout-warning {
+    --ed-c: var(--ed-warning);
+    --ed-c-bg: var(--ed-callout-warning-bg);
+    --ed-c-title: 'Attention';
+    --ed-c-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
+  }
+
+  .ed-content .ed-callout-example {
+    --ed-c: var(--ed-info);
+    --ed-c-bg: var(--ed-callout-example-bg);
+    --ed-c-title: 'Exemple';
+    --ed-c-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v14'/%3E%3Cpath d='M16 12h2'/%3E%3Cpath d='M16 8h2'/%3E%3Cpath d='M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3Cpath d='M6 12h2'/%3E%3Cpath d='M6 8h2'/%3E%3C/svg%3E");
+  }
+
+  .ed-content .ed-callout-tip {
+    --ed-c: var(--ed-success);
+    --ed-c-bg: var(--ed-callout-tip-bg);
+    --ed-c-title: 'Conseil';
+    --ed-c-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5'/%3E%3Cpath d='M9 18h6'/%3E%3Cpath d='M10 22h4'/%3E%3C/svg%3E");
+  }
+
+  .ed-content .ed-callout > :last-child {
+    margin-bottom: 0;
+  }
+}

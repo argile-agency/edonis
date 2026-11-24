@@ -353,12 +353,17 @@ export default function LearnCourse({
               </div>
             ) : (
               <div className="p-8 max-w-4xl mx-auto">
-                {currentContent.contentType === 'page' && currentContent.content && (
-                  <div
-                    className="prose dark:prose-invert max-w-none"
-                    dangerouslySetInnerHTML={{ __html: currentContent.content }}
-                  />
-                )}
+                {currentContent.contentType === 'page' &&
+                  (currentContent.content?.trim() ? (
+                    <div
+                      className="ed-content"
+                      dangerouslySetInnerHTML={{ __html: currentContent.content }}
+                    />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      Cette page est vide pour le moment.
+                    </p>
+                  ))}
 
                 {currentContent.contentType === 'video' && currentContent.externalUrl && (
                   <VideoContent url={currentContent.externalUrl} title={currentContent.title} />
@@ -435,7 +440,10 @@ export default function LearnCourse({
 function VideoContent({ url, title }: { url: string; title: string }) {
   const embed = videoEmbed(url)
   if (embed) {
-    const src = embed.provider === 'vimeo' ? `${embed.src}${embed.src.includes('?') ? '&' : '?'}dnt=1` : embed.src
+    const src =
+      embed.provider === 'vimeo'
+        ? `${embed.src}${embed.src.includes('?') ? '&' : '?'}dnt=1`
+        : embed.src
     return (
       <div className="ed-video">
         <iframe
