@@ -6,12 +6,13 @@ import type { FieldContext } from '@vinejs/vine/types'
  * Fields absent from these schemas are dropped by VineJS (D-10).
  * Every validator needs `{ meta: { appHost: request.host() ?? '' } }`.
  */
-export const SETTINGS_TABS = ['appearance', 'home', 'access', 'contact', 'trash'] as const
+export const SETTINGS_TABS = ['appearance', 'home', 'access', 'contact', 'trash', 'files'] as const
 export type SettingsTab = (typeof SETTINGS_TABS)[number]
 
 export const COLOR_MESSAGE = 'Saisissez une couleur au format #RRGGBB (ex. #5046E5).'
 export const LINK_URL_MESSAGE = 'Saisissez une adresse commençant par https:// ou http://.'
 export const RETENTION_MESSAGE = 'Saisissez un nombre entier de jours entre 1 et 365.'
+export const IMAGE_CAP_MESSAGE = 'Saisissez un nombre entier entre 1 et 20.'
 export const IMAGE_URL_MESSAGE =
   "Saisissez un chemin commençant par / ou une adresse de ce site. Les images d'un autre domaine sont bloquées."
 
@@ -62,6 +63,10 @@ const messagesProvider = new SimpleMessagesProvider({
   'trashRetentionDays.number': RETENTION_MESSAGE,
   'trashRetentionDays.withoutDecimals': RETENTION_MESSAGE,
   'trashRetentionDays.range': RETENTION_MESSAGE,
+  'pageImageMaxMb.required': IMAGE_CAP_MESSAGE,
+  'pageImageMaxMb.number': IMAGE_CAP_MESSAGE,
+  'pageImageMaxMb.withoutDecimals': IMAGE_CAP_MESSAGE,
+  'pageImageMaxMb.range': IMAGE_CAP_MESSAGE,
 })
 
 const compile = vine.withMetaData<{ appHost: string }>().compile
@@ -133,11 +138,21 @@ const trash = compile(
   })
 )
 
-for (const validator of [appearance, home, access, contact, trash]) {
+const files = compile(
+  vine.object({
+    pageImageMaxMb: vine.number().withoutDecimals().range([1, 20]),
+  })
+)
+
+for (const validator of [appearance, home, access, contact, trash, files]) {
   validator.messagesProvider = messagesProvider
 }
 
-export const appSettingValidators = { appearance, home, access, contact, trash } satisfies Record<
-  SettingsTab,
-  unknown
->
+export const appSettingValidators = {
+  appearance,
+  home,
+  access,
+  contact,
+  trash,
+  files,
+} satisfies Record<SettingsTab, unknown>

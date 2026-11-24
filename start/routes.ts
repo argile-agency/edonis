@@ -225,7 +225,7 @@ router
 router
   .put('/admin/settings/:tab', [AppSettingsController, 'update'])
   .as('admin.settings.update')
-  .where('tab', /^(appearance|home|access|contact|trash)$/)
+  .where('tab', /^(appearance|home|access|contact|trash|files)$/)
   .use(middleware.auth())
   .use(middleware.role({ roles: ['admin'] }))
 
