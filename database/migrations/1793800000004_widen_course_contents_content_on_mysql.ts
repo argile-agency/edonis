@@ -7,7 +7,8 @@ import { BaseSchema } from '@adonisjs/lucid/schema'
  * rebuild cascades deletes), so both are no-ops there.
  *
  * The rollback is GUARDED: narrowing back to TEXT would truncate or reject
- * bodies longer than 65535 characters, so `down()` refuses if any exist.
+ * bodies over 65535 bytes (TEXT limit; LENGTH counts bytes on MySQL), so
+ * `down()` refuses if any exist.
  */
 export default class extends BaseSchema {
   protected tableName = 'course_contents'
@@ -28,14 +29,14 @@ export default class extends BaseSchema {
     this.defer(async (db) => {
       const row = await db
         .from(this.tableName)
-        .whereRaw('CHAR_LENGTH(content) > 65535')
+        .whereRaw('LENGTH(content) > 65535')
         .count('* as total')
         .first()
       const total = Number(row?.total ?? 0)
       if (total > 0) {
         throw new Error(
           'Refusing to roll back widen_course_contents_content_on_mysql: ' +
-            `${total} course_contents row(s) hold a body longer than 65535 characters; ` +
+            `${total} course_contents row(s) hold a body larger than 65535 bytes; ` +
             'narrowing the column to TEXT would truncate them.'
         )
       }
