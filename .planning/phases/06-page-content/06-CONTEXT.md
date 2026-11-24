@@ -53,6 +53,12 @@ Out of the phase: autosave and revisions (EDITOR-V11-01, v1.1), file/video uploa
 ### Documentation
 - **D-22:** Document in the **README first**, then `docs/` where needed: the two-level size cap, image optimisation (resize, WebP, metadata stripping), copy-from-URL, the 48 h orphan purge and its cron, the allowed formatting. The owner wants the media handling put forward as an LMS selling point.
 
+### Owner answers after research (2026-11-24)
+- **D-23:** Platform image cap range 1–20 Mo, default 5 (multipart limit stays 20 MB).
+- **D-24:** The builder details panel shows a page description read-only with a link to « Paramètres »; it never overwrites rich text with plain text.
+- **D-25:** Plan the full scope; if late, drop in this order: copy-from-URL, code colouring, per-course cap, rich description.
+- **D-26:** Legacy page images (`/uploads/`, external URLs) may disappear at render: only demo data exists. Document it.
+
 ### Claude's Discretion
 - Local draft recovery in the browser (offer to restore after a crash) — nice to have, cheap; include if it stays small.
 - Exact palette names and colours, callout icons, toolbar layout and order, chooser card copy (UI-SPEC settles them).

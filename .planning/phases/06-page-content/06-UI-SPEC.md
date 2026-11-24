@@ -645,7 +645,7 @@ Any other token keeps `--foreground`. The class names (e.g. `hljs-keyword`) depe
 | Element | Copy |
 |---|---|
 | Label | Taille maximale d'une image (obligatoire) |
-| Range | integer 1–50, default 5 |
+| Range | integer 1–20, default 5 (owner 2026-11-24: the multipart limit is 20 MB) |
 | Help | « Poids maximal du fichier envoyé, avant optimisation. Chaque image est ensuite redimensionnée à 2000 px au plus, convertie en WebP et débarrassée de ses métadonnées (EXIF, GPS). Un cours peut fixer une limite plus basse, jamais plus haute. » |
 | Error | « Saisissez un nombre entier entre 1 et 50. » |
 | Submit | « Enregistrer la taille maximale » |
@@ -845,7 +845,7 @@ The editor and highlighter packages are npm dependencies chosen in research, not
 8. The description editor is a reduced variant: no image, video, table, code block or callout.
 9. `/learn` keeps showing the description for every content type. The D-06 flag governs the course outline only.
 10. Video embeds take an optional title with a default, rather than a required one.
-11. The platform cap lives in a new « Fichiers » tab of the admin settings, range 1–50 Mo.
+11. The platform cap lives in a new « Fichiers » tab of the admin settings, range 1–20 Mo (owner 2026-11-24).
 12. No language label on rendered code blocks.
 13. Free colours in old content are dropped, not mapped to the nearest palette entry.
 14. **Local draft recovery is not built in v0.1.** The explicit save, undo, « Annuler les modifications » and the leave guard cover the stated needs. A localStorage draft with a « Restaurer » banner is the first add-on if a crash loses work.
