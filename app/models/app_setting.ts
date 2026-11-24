@@ -23,6 +23,7 @@ export default class AppSetting extends BaseModel {
     showPublicCourses: true,
     showStats: true,
     trashRetentionDays: 30,
+    pageImageMaxMb: 5,
     isActive: true,
   }
 
@@ -95,6 +96,10 @@ export default class AppSetting extends BaseModel {
   // Days a trashed course section/content stays restorable before the purge
   @column()
   declare trashRetentionDays: number
+
+  // Platform cap (Mo) for one image added to a course page
+  @column()
+  declare pageImageMaxMb: number
 
   @column(booleanColumn)
   declare isActive: boolean
