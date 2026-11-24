@@ -68,7 +68,10 @@ Four reversible cross-engine migrations (show_description flag, page_image_max_m
 **2. [Rule 1 - Lint] no-await-expression-member**
 - `image_cap.ts` and `page_schema.spec.ts` used `(await x).prop`, which the project ESLint config forbids. I rewrote both. Commit f648d75.
 
-**3. Submit button font-bold**
+**3. [Rule 1 - Bug] Rollback guard measured characters, not bytes**
+- The plan asked for `CHAR_LENGTH(content) > 65535`. MySQL TEXT holds 65,535 **bytes**, so a utf8mb4 body with accented characters could pass that check and still be truncated, or make the ALTER fail, when the column is narrowed. The guard now uses `LENGTH`, which counts bytes on MySQL, as `widen_users_pii_columns` already does. Commit c33c1de. This has not been run on MySQL, since that run is still manual.
+
+**4. Submit button font-bold**
 - `SubmitRow` gained an optional `className` prop so that only « Enregistrer la taille maximale » is `font-bold`, as the plan asks. The other tabs are unchanged.
 
 ## Verification environment
@@ -78,4 +81,5 @@ Four reversible cross-engine migrations (show_description flag, page_image_max_m
 
 ## Self-Check: PASSED
 
-- All created files exist; commits 38c0045, f648d75, a3f129a are in `git log`.
+- All created files exist; commits 38c0045, f648d75, a3f129a, c33c1de are in `git log`.
+- Full suites on a private SQLite DB: unit 139/139, functional 427/427.
