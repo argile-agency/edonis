@@ -75,8 +75,20 @@ Render mode adds `loading="lazy"` on img/iframe, `referrerpolicy` + `allow` on i
 
 - `renderPasses` is intentionally empty; 06-16 adds code highlighting.
 
+## Notes for downstream plans
+
+- **06-07 (editor video node):** the fixture stores `allowfullscreen="true"`. sanitize-html keeps that value, but serializes `allowfullscreen=""` and a bare `allowfullscreen` as bare `allowfullscreen`. To keep the browser round trip byte-identical, emit `="true"` or compare against the bare form.
+- The plan's artifact line names `isAllowedVideoSrc`, but no later plan imports it. Use `VIDEO_SRC.test(src)` instead.
+- Other `/learn` functional specs (trash_visibility, authorization_contents, edit_mode) still pass: 58/58. The seeders contain no class, style or `/uploads` page markup.
+- Tests: the shared `better-sqlite3` needs Node 24. Every `node ace test` suite boots Vite and logs « Port 24678 is already in use » when another run holds it; this is harmless.
+
 ## Self-Check: PASSED
 
+- Acceptance greps:
+  - `sanitizeHtml.defaults` (non-comment lines): 0
+  - `allowProtocolRelative: false`: 1
+  - 5-export grep: 5
+  - each of `ed-callout-tip`, `player.vimeo.com/video/`, `language-javascript`, `scope="col"` and `ed-mark-subtle` found once in the fixture
+- `test ! -f app/helpers/sanitize_html.ts`: OK. No remaining `sanitizeRichText`/`sanitize_html` reference in app, tests, start or inertia.
 - FOUND: app/helpers/rich_html.ts, tests/fixtures/rich_html_contract.html, tests/unit/rich_html.spec.ts
-- MISSING (intended): app/helpers/sanitize_html.ts
 - FOUND commits: da53132, ba7d06e, 827cea0
