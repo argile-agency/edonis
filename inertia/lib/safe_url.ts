@@ -44,3 +44,29 @@ export function youtubeEmbedUrl(url: string | null | undefined): string | null {
       : (searchParams.get('v') ?? pathname.match(/^\/(?:embed|shorts)\/([^/]+)/)?.[1])
   return id && /^[\w-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null
 }
+
+const VIMEO_HOSTS = new Set(['vimeo.com', 'www.vimeo.com', 'player.vimeo.com'])
+
+// Player URL for a Vimeo link, or null. Hosts compared exactly, https only. Keeps the
+// unlisted-video hash (/{id}/{hash} or ?h=): without it the player answers 404.
+export function vimeoEmbedUrl(url: string | null | undefined): string | null {
+  if (!isExternalUrl(url)) return null
+  const { protocol, hostname, pathname, searchParams } = new URL(url)
+  if (protocol !== 'https:' || !VIMEO_HOSTS.has(hostname)) return null
+  const match = pathname.match(
+    hostname === 'player.vimeo.com' ? /^\/video\/(\d+)\/?$/ : /^\/(\d+)(?:\/([0-9a-f]+))?\/?$/
+  )
+  if (!match) return null
+  const hash = match[2] ?? searchParams.get('h')
+  if (hash && !/^[0-9a-f]+$/.test(hash)) return null
+  return `https://player.vimeo.com/video/${match[1]}${hash ? `?h=${hash}` : ''}`
+}
+
+export function videoEmbed(
+  url: string | null | undefined
+): { provider: 'youtube' | 'vimeo'; src: string } | null {
+  const youtube = youtubeEmbedUrl(url)
+  if (youtube) return { provider: 'youtube', src: youtube }
+  const vimeo = vimeoEmbedUrl(url)
+  return vimeo ? { provider: 'vimeo', src: vimeo } : null
+}
