@@ -35,8 +35,12 @@ test.group('Phase 6 schema', (group) => {
     const shown = await CourseContent.create({ ...base, showDescription: true })
     const hidden = await CourseContent.create({ ...base, order: 2 })
 
-    assert.strictEqual((await CourseContent.findOrFail(shown.id)).showDescription, true)
-    assert.strictEqual((await CourseContent.findOrFail(hidden.id)).showDescription, false)
+    const [shownRow, hiddenRow] = await Promise.all([
+      CourseContent.findOrFail(shown.id),
+      CourseContent.findOrFail(hidden.id),
+    ])
+    assert.strictEqual(shownRow.showDescription, true)
+    assert.strictEqual(hiddenRow.showDescription, false)
   })
 
   test('a fresh install caps page images at 5 Mo', async ({ assert }) => {

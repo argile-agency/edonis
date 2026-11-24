@@ -9,5 +9,6 @@ export const IMAGE_CAP_RANGE = { min: 1, max: 20 } as const
  */
 // The course argument lets 06-15 (per-course cap) return min(course, platform) without touching callers.
 export async function imageMaxMb(_course: Course): Promise<number> {
-  return Number((await AppSetting.getOrCreateActive()).pageImageMaxMb)
+  const settings = await AppSetting.getOrCreateActive()
+  return Number(settings.pageImageMaxMb)
 }
