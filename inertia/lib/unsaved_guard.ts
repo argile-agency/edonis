@@ -1,26 +1,13 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { router } from '@inertiajs/react'
+import { shouldGuardVisit } from './leave_guard'
+
+// GETs to another URL and POST /edit-mode (Pitfall 8), see leave_guard.ts.
+export { shouldGuardVisit }
 
 // UI-SPEC S4: a new string, LEAVE_PROMPT (builder_save_queue) is about pending saves.
 export const UNSAVED_PROMPT =
   'Vous avez des modifications non enregistrées. Quitter sans enregistrer ?'
-
-/**
- * Whether an Inertia visit leaves the page while edits are unsaved. Same rule as the
- * useSaveQueue guard: GETs to another URL, plus POST /edit-mode, which unmounts the
- * editor (research Pitfall 8). Prefetches and other posts (saves use fetch) pass.
- */
-export function shouldGuardVisit(
-  visit: { method: string; url: string | URL; prefetch?: boolean },
-  currentUrl: string,
-  dirty: boolean
-): boolean {
-  if (!dirty || visit.prefetch) return false
-  const url = new URL(visit.url, 'http://x')
-  if (visit.method.toLowerCase() !== 'get') return url.pathname === '/edit-mode'
-  const current = new URL(currentUrl, 'http://x')
-  return url.pathname + url.search !== current.pathname + current.search
-}
 
 /**
  * Asks before leaving with unsaved edits (Inertia visits and tab close/reload).

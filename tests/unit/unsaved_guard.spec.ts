@@ -1,5 +1,6 @@
 import { test } from '@japa/runner'
-import { shouldGuardVisit, UNSAVED_PROMPT } from '../../inertia/lib/unsaved_guard.js'
+// The pure rule only: unsaved_guard.ts pulls in React and Inertia (browser types).
+import { shouldGuardVisit } from '../../inertia/lib/leave_guard.js'
 
 const here = '/courses/1/learn?content=2'
 
@@ -30,12 +31,5 @@ test.group('shouldGuardVisit', () => {
     assert.isFalse(shouldGuardVisit({ method: 'post', url: '/edit-mode' }, here, false))
     assert.isFalse(shouldGuardVisit({ method: 'post', url: '/courses/1/contents' }, here, true))
     assert.isFalse(shouldGuardVisit({ method: 'put', url: '/courses/1/contents/2' }, here, true))
-  })
-
-  test('prompt copy', ({ assert }) => {
-    assert.equal(
-      UNSAVED_PROMPT,
-      'Vous avez des modifications non enregistrées. Quitter sans enregistrer ?'
-    )
   })
 })
