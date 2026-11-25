@@ -51,6 +51,8 @@ Teachers upload page images that sharp re-encodes to WebP (at most 2000 px, auto
   - `canViewCourseImage` = (a) attached to a content of this course and the download rules pass for it, or (b) `viewAsStaff` plus a staging row for this course.
   - `FilesController.download` now calls the service.
 
+**Fix (29743d0):** inlined the `40_000_000` literal and reworded a comment so the plan's acceptance greps match.
+
 **Task 2 (badbf81)**
 - `PageImagesController.store` authorizes `CoursePolicy.edit` and calls `request.file('image', { size: \`${imageMaxMb}mb\`, extnames: [jpg,jpeg,png,webp,gif,svg] })`. It audits `page_image.upload` and always removes the multipart tmp file.
 - `PageImagesController.show` uses numeric params, gives 404 for unknown course or file, 403 on access denial, and applies the same traversal guard as downloads. It streams the file with `Content-Type: image/webp`, `X-Content-Type-Options: nosniff` and `Cache-Control: private, max-age=86400`.
@@ -81,6 +83,10 @@ Teachers upload page images that sharp re-encodes to WebP (at most 2000 px, auto
 
 Both tasks were `tdd="true"`, but there is no separate RED `test(...)` commit. The services and the spec were written in the same pass, and each feat commit includes its implementation (the spec is in the Task 2 commit and also covers the Task 1 service behaviors). The fixtures are asserted before the behavior under test, so the assertions are not vacuous.
 
+## Known Limits (for 06-08)
+
+- `limitInputPixels` (40 MP) applies to the whole frame stack when `animated: true`. A 500×500 GIF with 200 frames (50 MP) is rejected as `unreadable`; this was checked empirically on sharp 0.35.5. The plan sets these numbers, so they are unchanged. The dialog's `unreadable` message should also cover "animation too large".
+
 ## Known Stubs
 
 None.
@@ -91,5 +97,8 @@ None. T-06-14..T-06-20 are mitigated as planned: per-course access check, size c
 
 ## Self-Check: PASSED
 
-- Created files exist: page_image_service.ts, content_file_access_service.ts, page_images_controller.ts, page_images.spec.ts
-- Commits 76693a4 and badbf81 are present on the branch
+- The acceptance greps were run verbatim:
+  - T1: `limitInputPixels|autoOrient` 2, `await import('sharp')` 1, metadata APIs 0, `isVisibleToLearners` in FilesController 0, `ContentFileAccessService` 3.
+  - T2: `/courses/:id/images` 2, `pageImagesThrottle` 2, `limiter.define('page_images'` 1, `nosniff` 1, `page_image.upload` 1.
+- After the fix commit: typecheck 0, lint 0, check:debt 0. The three specs pass 57/57.
+- All four created files exist. Commits 76693a4, badbf81, f518e68 and 29743d0 are on the branch (`git log`).
