@@ -2,6 +2,8 @@ import { test } from '@japa/runner'
 import testUtils from '@adonisjs/core/services/test_utils'
 import type { ApiClient, ApiRequest } from '@japa/api-client'
 import type User from '#models/user'
+import CourseContent from '#models/course_content'
+import CourseModule from '#models/course_module'
 import {
   assertNotCsrfRejected,
   createCourse,
@@ -228,6 +230,119 @@ test.group('edit mode | endpoint', (group) => {
       .redirects(0)
 
     response.assertSessionMissing('editMode')
+  })
+})
+
+async function content(courseId: number, contentType: 'page' | 'video' = 'page') {
+  const section = await CourseModule.create({
+    courseId,
+    title: 'Section',
+    order: 1,
+    isPublished: true,
+  })
+  return CourseContent.create({
+    moduleId: section.id,
+    contentType,
+    title: 'Contenu',
+    content: '<p>Corps</p>',
+    order: 1,
+    isPublished: true,
+  })
+}
+
+test.group('edit mode | stay on /learn with a page (Phase 6)', (group) => {
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+
+  test('on from learn with a page of the course stays on that page', async ({
+    client,
+    route,
+    assert,
+  }) => {
+    const { owner, course } = await fixture()
+    const page = await content(course.id)
+    const response = await toggle(
+      client,
+      { enabled: true, courseId: course.id, from: 'learn', contentId: page.id },
+      { as: owner }
+    )
+
+    response.assertStatus(302)
+    assertNotCsrfRejected(assert, response)
+    assert.equal(
+      response.header('location'),
+      route('courses.learn', { id: course.id }, { qs: { content: page.id } })
+    )
+    response.assertSession('editMode', { userId: owner.id })
+  })
+
+  test('off from learn with a page stays on that page', async ({ client, route, assert }) => {
+    const { owner, course } = await fixture()
+    const page = await content(course.id)
+    const response = await toggle(
+      client,
+      { enabled: false, courseId: course.id, from: 'learn', contentId: page.id },
+      { as: owner, session: { editMode: { userId: owner.id } } }
+    )
+
+    assertNotCsrfRejected(assert, response)
+    assert.equal(
+      response.header('location'),
+      route('courses.learn', { id: course.id }, { qs: { content: page.id } })
+    )
+    response.assertSessionMissing('editMode')
+  })
+
+  test('a non-page content, a page of another course or no content lands on the course page', async ({
+    client,
+    route,
+    assert,
+  }) => {
+    const { owner, course } = await fixture()
+    const video = await content(course.id, 'video')
+    const other = await createCourse(owner)
+    const foreign = await content(other.id)
+
+    for (const contentId of [video.id, foreign.id, undefined]) {
+      const response = await toggle(
+        client,
+        { enabled: true, courseId: course.id, from: 'learn', contentId },
+        { as: owner }
+      )
+      assertNotCsrfRejected(assert, response)
+      assert.equal(
+        response.header('location'),
+        route('courses.show', { id: course.id }),
+        String(contentId)
+      )
+    }
+  })
+
+  test('contentId from show is ignored', async ({ client, route, assert }) => {
+    const { owner, course } = await fixture()
+    const page = await content(course.id)
+    const response = await toggle(
+      client,
+      { enabled: true, courseId: course.id, from: 'show', contentId: page.id },
+      { as: owner }
+    )
+    assert.equal(response.header('location'), route('courses.show', { id: course.id }))
+  })
+
+  test('an invalid contentId is rejected without touching the session', async ({
+    client,
+    assert,
+  }) => {
+    const { owner, course } = await fixture()
+    for (const contentId of [0, 'x', 1.5, -3]) {
+      const response = await toggle(
+        client,
+        { enabled: true, courseId: course.id, from: 'learn', contentId },
+        { as: owner }
+      )
+      assert.isFalse(response.status() >= 200 && response.status() < 300, String(contentId))
+      assert.notInclude(String(response.header('location') ?? ''), 'content=')
+      response.assertSessionMissing('editMode')
+    }
   })
 })
 
