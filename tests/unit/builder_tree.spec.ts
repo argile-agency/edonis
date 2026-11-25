@@ -65,6 +65,7 @@ function content(id: number, moduleId: number, order: number): BuilderContent {
     contentType: 'page',
     title: `c${id}`,
     description: null,
+    showDescription: false,
     order,
     isPublished: true,
     availableFrom: null,
@@ -757,6 +758,7 @@ test.group('learnerOutline', () => {
         contentType: 'video',
         title: 'c1',
         description: null,
+        showDescription: false,
         order: 4,
         isPublished: true,
         availableFrom: null,
@@ -764,6 +766,28 @@ test.group('learnerOutline', () => {
         updatedAt: null,
       },
     ])
+  })
+
+  test('a flagged content keeps its description, dates and section descriptions stay blank', ({
+    assert,
+  }) => {
+    const s = { ...section(1, null, 1, 'S1'), description: 'section secret' }
+    const flagged = {
+      ...content(1, 1, 1),
+      description: 'visible',
+      showDescription: true,
+      availableFrom: '2026-01-01',
+      availableUntil: '2026-02-01',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    }
+    const unflagged = { ...content(2, 1, 2), description: 'secret' }
+    const out = learnerOutline({ sections: [s], contents: [flagged, unflagged] })
+    assert.isNull(out.sections[0].description)
+    assert.equal(out.contents[0].description, 'visible')
+    assert.isNull(out.contents[0].availableFrom)
+    assert.isNull(out.contents[0].availableUntil)
+    assert.isNull(out.contents[0].updatedAt)
+    assert.isNull(out.contents[1].description)
   })
 
   test('input arrays are not mutated', ({ assert }) => {
