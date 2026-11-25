@@ -43,6 +43,7 @@ interface Course {
   language: string
   estimatedHours: number | null
   tags: string[] | null
+  imageMaxMb: number | null
 }
 
 interface Category {
@@ -56,9 +57,17 @@ interface Props {
   menus: any
   course: Course
   categories: Category[]
+  platformImageMaxMb: number
 }
 
-export default function EditCourse({ course, categories = [], auth, appSettings, menus }: Props) {
+export default function EditCourse({
+  course,
+  categories = [],
+  platformImageMaxMb,
+  auth,
+  appSettings,
+  menus,
+}: Props) {
   const { data, setData, put, transform, processing, errors } = useForm({
     code: course.code || '',
     title: course.title || '',
@@ -75,6 +84,7 @@ export default function EditCourse({ course, categories = [], auth, appSettings,
     language: course.language || 'fr',
     estimatedHours: course.estimatedHours?.toString() || '',
     tags: course.tags?.join(', ') || '',
+    imageMaxMb: course.imageMaxMb?.toString() || '',
   })
 
   const handleSubmit = (e: FormEvent) => {
@@ -86,6 +96,7 @@ export default function EditCourse({ course, categories = [], auth, appSettings,
       maxStudents: formData.maxStudents ? Number(formData.maxStudents) : undefined,
       estimatedHours: formData.estimatedHours ? Number(formData.estimatedHours) : undefined,
       categoryId: formData.categoryId === '' ? null : Number(formData.categoryId),
+      imageMaxMb: formData.imageMaxMb === '' ? null : Number(formData.imageMaxMb),
       tags: formData.tags
         ? formData.tags
             .split(',')
@@ -321,6 +332,35 @@ export default function EditCourse({ course, categories = [], auth, appSettings,
                       onChange={(e) => setData('endDate', e.target.value)}
                     />
                   </div>
+                </div>
+              </div>
+
+              {/* Image cap (D-14): can only lower the platform cap */}
+              <div className="space-y-4 pt-6 border-t">
+                <div className="space-y-2">
+                  <Label htmlFor="imageMaxMb">Taille maximale des images (Mo)</Label>
+                  <Input
+                    id="imageMaxMb"
+                    type="number"
+                    className="w-24"
+                    min={1}
+                    max={platformImageMaxMb}
+                    value={data.imageMaxMb}
+                    onChange={(e) => setData('imageMaxMb', e.target.value)}
+                    aria-invalid={errors.imageMaxMb ? true : undefined}
+                    aria-describedby={
+                      errors.imageMaxMb ? 'imageMaxMb-help imageMaxMb-error' : 'imageMaxMb-help'
+                    }
+                  />
+                  <p id="imageMaxMb-help" className="text-sm text-muted-foreground">
+                    Laissez vide pour appliquer la limite de la plateforme ({platformImageMaxMb}{' '}
+                    Mo). Une valeur plus basse s'applique aux images de ce cours.
+                  </p>
+                  {errors.imageMaxMb && (
+                    <p id="imageMaxMb-error" className="text-sm text-red-500">
+                      {errors.imageMaxMb}
+                    </p>
+                  )}
                 </div>
               </div>
 

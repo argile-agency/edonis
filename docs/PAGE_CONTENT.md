@@ -49,6 +49,8 @@ JPG, PNG, WebP and GIF (animated GIFs are kept). SVG is refused, because an SVG 
 
 An administrator sets the largest image a teacher can add, between 1 and 20 Mo (default 5 Mo), in `/admin/settings` → « Fichiers ». The cap applies to the file as uploaded, before optimisation.
 
+The cap has two levels, as in Moodle. A course editor can set a lower cap for one course in the course settings (`/courses/:id/edit`, « Taille maximale des images (Mo) »); empty means the platform cap, and a value above the platform cap is refused. The cap that applies is the lower of the two: if an administrator later lowers the platform cap below a course value, the platform cap applies to that course without the course setting being rewritten.
+
 ### Optimisation
 
 Every uploaded image is re-encoded on the server:
