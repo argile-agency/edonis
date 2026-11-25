@@ -56,6 +56,8 @@ export default function LinkDialog({ editor, onClose }: { editor: Editor; onClos
           text: text.trim() || value,
           marks: [{ type: 'link', attrs: { href: value } }],
         })
+        // The link mark is inclusive (autolink): text typed next must not extend it.
+        .unsetMark('link')
         .run()
     } else {
       chain.setLink({ href: value }).run()

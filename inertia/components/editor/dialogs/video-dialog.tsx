@@ -32,11 +32,16 @@ export default function VideoDialog({ editor, onClose }: { editor: Editor; onClo
     if (embed) {
       editor.commands.insertEdVideo({ src: embed.src, title: title.trim() || null })
     } else if (isSafeLink(value)) {
-      editor.commands.insertContent({
-        type: 'text',
-        text: value,
-        marks: [{ type: 'link', attrs: { href: value } }],
-      })
+      editor
+        .chain()
+        .insertContent({
+          type: 'text',
+          text: value,
+          marks: [{ type: 'link', attrs: { href: value } }],
+        })
+        // The link mark is inclusive (autolink): text typed next must not extend it.
+        .unsetMark('link')
+        .run()
     } else {
       setError('Adresse non valide. Saisissez une adresse qui commence par https://.')
       document.getElementById('video-url')?.focus()
