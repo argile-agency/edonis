@@ -83,6 +83,7 @@ Extension commands: `setEdColor(key)/unsetEdColor()`, `setEdMark(key)/unsetEdMar
 | 1 Extensions | f3b20f2 | palette, callout, video (+ React NodeView with click overlay), buildExtensions |
 | 2 RichEditor, source mode, skeleton, CSS | 92aafa2 | editor chrome CSS appended after the 06-03 block (untouched) |
 | 3 Toolbar | a798484 | also fixes two Task 2 effects and the pretty-printer (see deviations) |
+| Review fixes | dd5f97e | source-mode save baseline, Office paste, iframe tabindex |
 
 ## Verification
 
@@ -118,7 +119,31 @@ Extension commands: `setEdColor(key)/unsetEdColor()`, `setEdMark(key)/unsetEdMar
 - **Fix:** `<template>`-based top-level split, with an exact inverse for the dirty check.
 - **Commit:** a798484
 
-**4. Plan text vs. environment:** verification ran from the worktree on Node 24, not the plan's `cd` to the main checkout with fnm Node 22, as the orchestrator instructed.
+**4. [Rule 1 - Bug] Source-mode save path reported dirty after a clean save**
+- **Found during:** final review
+- **Issue:**
+  - `setHTML()` in source mode updated the textarea state asynchronously, so a `markSaved()` in the same tick took the pre-cleaning text as its baseline.
+  - Sanitizer output is not schema-stable (`<br />`, `text-align:center`), so switching back to visual after a clean save also reported dirty.
+- **Fix:**
+  - `sourceRef` is now updated synchronously in `setHTML`.
+  - When the textarea was clean at toggle-back, the baseline becomes the schema output.
+- **Commit:** dd5f97e
+
+**5. [Rule 1 - Bug] Office paste opened the image dialog**
+- **Issue:** Excel and Word put a PNG of the selection on the clipboard next to `text/html`. `handlePaste` checked for files first, which broke D-21 table paste.
+- **Fix:** the image dialog opens only when the pasted HTML has no text.
+- **Commit:** dd5f97e
+
+**6. [Rule 2 - a11y] Editor iframe `tabIndex={-1}` removed**
+- axe `frame-focusable-content` (serious) flags an iframe with `tabindex=-1` that has focusable content.
+- **Commit:** dd5f97e
+
+Browser re-check, all PASS:
+- **Source-mode save:** source edit, then `setHTML` + `markSaved` in the same tick, ends `dirty:false`, and the editor stays clean back in visual mode.
+- **Video NodeView:** the `.ed-video-overlay` click selects the node (`.ProseMirror-selectednode`), and Delete removes it.
+- **Office paste:** HTML plus a PNG file pastes the table.
+
+**7. Plan text vs. environment:** verification ran from the worktree on Node 24, not the plan's `cd` to the main checkout with fnm Node 22, as the orchestrator instructed.
 
 ## Notes for downstream plans
 
@@ -138,4 +163,4 @@ Extension commands: `setEdColor(key)/unsetEdColor()`, `setEdMark(key)/unsetEdMar
 ## Self-Check: PASSED
 
 - All 9 created files exist; app.css modified.
-- Commits f3b20f2, 92aafa2, a798484 present on the worktree branch.
+- Commits f3b20f2, 92aafa2, a798484, 7d36fee, dd5f97e present on the worktree branch.
