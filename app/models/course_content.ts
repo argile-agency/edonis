@@ -42,6 +42,10 @@ export default class CourseContent extends BaseModel {
   @column()
   declare content: string | null
 
+  // D-06: show the description above the page body
+  @column(booleanColumn)
+  declare showDescription: boolean
+
   @column()
   declare fileUrl: string | null
 

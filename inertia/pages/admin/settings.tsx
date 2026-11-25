@@ -1,7 +1,7 @@
 import { Head, router, useForm } from '@inertiajs/react'
 import { FormEvent, ReactNode, useState } from 'react'
 import { toast } from 'sonner'
-import { House, KeyRound, LifeBuoy, Palette, Trash2 } from 'lucide-react'
+import { House, Image, KeyRound, LifeBuoy, Palette, Trash2 } from 'lucide-react'
 import AppLayout from '~/components/layout/app-layout'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
@@ -11,7 +11,7 @@ import { Switch } from '~/components/ui/switch'
 import { Textarea } from '~/components/ui/textarea'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs'
 
-type Tab = 'appearance' | 'home' | 'access' | 'contact' | 'trash'
+type Tab = 'appearance' | 'home' | 'access' | 'contact' | 'trash' | 'files'
 
 interface Settings {
   appName: string
@@ -32,6 +32,7 @@ interface Settings {
     github: string | null
   }
   trashRetentionDays: number
+  pageImageMaxMb: number
 }
 
 interface Props {
@@ -91,10 +92,23 @@ function Field({
   )
 }
 
-function SubmitRow({ processing, label }: { processing: boolean; label: string }) {
+function SubmitRow({
+  processing,
+  label,
+  className,
+}: {
+  processing: boolean
+  label: string
+  className?: string
+}) {
   return (
     <div className="flex justify-end mt-6">
-      <Button type="submit" disabled={processing} aria-busy={processing ? 'true' : undefined}>
+      <Button
+        type="submit"
+        className={className}
+        disabled={processing}
+        aria-busy={processing ? 'true' : undefined}
+      >
         {processing ? 'Enregistrement…' : label}
       </Button>
     </div>
@@ -122,6 +136,8 @@ const HELP = {
     'Lien « Aide et support » du pied de page. Adresse complète commençant par https:// ou http://, ou chemin commençant par /.',
   trashRetentionDays:
     "Nombre de jours, entre 1 et 365, pendant lesquels les éléments supprimés restent dans la corbeille de chaque cours avant leur suppression définitive. Une baisse s'applique aussi aux éléments déjà dans la corbeille : ceux qui dépassent la nouvelle durée seront supprimés à la prochaine purge. La purge a lieu chaque nuit si l'hébergement exécute la tâche planifiée prévue ; sans elle, seulement à l'ouverture de la corbeille du cours concerné.",
+  pageImageMaxMb:
+    'Poids maximal du fichier envoyé, avant optimisation. Chaque image est ensuite redimensionnée à 2000 px au plus, convertie en WebP et débarrassée de ses métadonnées (EXIF, GPS). Un cours peut fixer une limite plus basse, jamais plus haute.',
 }
 
 const SOCIAL_FIELDS = [
@@ -146,7 +162,7 @@ export default function AdminSettings({ settings, activeTab, auth, appSettings, 
 
   // Declared at page level: Radix unmounts inactive TabsContent, so edits survive a tab switch.
   // They do not survive a save: a successful save of any tab remounts the page and re-initialises
-  // all five forms from server props, dropping unsaved edits in the other tabs (accepted, WR-03).
+  // all six forms from server props, dropping unsaved edits in the other tabs (accepted, WR-03).
   const appearanceForm = useForm({
     appName: settings.appName ?? '',
     appLogoUrl: settings.appLogoUrl ?? '',
@@ -175,6 +191,9 @@ export default function AdminSettings({ settings, activeTab, auth, appSettings, 
   const trashForm = useForm({
     trashRetentionDays: settings.trashRetentionDays as number | null,
   })
+  const filesForm = useForm({
+    pageImageMaxMb: settings.pageImageMaxMb as number | null,
+  })
 
   const [logoBroken, setLogoBroken] = useState(false)
 
@@ -194,7 +213,7 @@ export default function AdminSettings({ settings, activeTab, auth, appSettings, 
       e.preventDefault()
       form.put(`/admin/settings/${target}`, {
         // 'errors': keep state (tab, input) on validation failure; remount on success so
-        // all five forms re-initialise from fresh props (other tabs' unsaved edits are lost)
+        // all six forms re-initialise from fresh props (other tabs' unsaved edits are lost)
         // and the flash toast fires again.
         preserveState: 'errors',
         preserveScroll: true,
@@ -217,8 +236,8 @@ export default function AdminSettings({ settings, activeTab, auth, appSettings, 
         <div className="mb-8">
           <h1 className="text-3xl font-bold">Réglages de la plateforme</h1>
           <p className="text-muted-foreground mt-1">
-            Modifiez l'apparence, la page d'accueil, l'accès, les coordonnées et la corbeille de la
-            plateforme. Chaque onglet s'enregistre séparément.
+            Modifiez l'apparence, la page d'accueil, l'accès, les coordonnées, la corbeille et les
+            fichiers de la plateforme. Chaque onglet s'enregistre séparément.
           </p>
         </div>
 
@@ -243,6 +262,10 @@ export default function AdminSettings({ settings, activeTab, auth, appSettings, 
             <TabsTrigger value="trash" className="gap-2">
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               Corbeille
+            </TabsTrigger>
+            <TabsTrigger value="files" className="gap-2">
+              <Image className="h-4 w-4" aria-hidden="true" />
+              Fichiers
             </TabsTrigger>
           </TabsList>
 
@@ -653,6 +676,63 @@ export default function AdminSettings({ settings, activeTab, auth, appSettings, 
               <SubmitRow
                 processing={trashForm.processing}
                 label="Enregistrer la durée de conservation"
+              />
+            </form>
+          </TabsContent>
+
+          {/* Fichiers */}
+          <TabsContent value="files">
+            <form noValidate onSubmit={submit(filesForm, 'files', ['pageImageMaxMb'])}>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Images des pages</CardTitle>
+                  <CardDescription>
+                    Taille des images ajoutées dans les pages de cours.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Rendered label: « Taille maximale d'une image (obligatoire) » */}
+                  <Field
+                    id="pageImageMaxMb"
+                    label="Taille maximale d'une image"
+                    required
+                    help={HELP.pageImageMaxMb}
+                    errorText={filesForm.errors.pageImageMaxMb}
+                  >
+                    <div className="flex items-center gap-2">
+                      <Input
+                        id="pageImageMaxMb"
+                        type="number"
+                        inputMode="numeric"
+                        className="w-24"
+                        min={1}
+                        max={20}
+                        step={1}
+                        value={filesForm.data.pageImageMaxMb ?? ''}
+                        onChange={(e) =>
+                          filesForm.setData(
+                            'pageImageMaxMb',
+                            e.target.value === '' ? null : Number(e.target.value)
+                          )
+                        }
+                        required
+                        aria-required="true"
+                        {...describedBy(
+                          'pageImageMaxMb',
+                          true,
+                          filesForm.errors.pageImageMaxMb,
+                          'pageImageMaxMb-help'
+                        )}
+                      />
+                      <span className="text-sm text-muted-foreground">Mo</span>
+                    </div>
+                  </Field>
+                </CardContent>
+              </Card>
+              <SubmitRow
+                processing={filesForm.processing}
+                label="Enregistrer la taille maximale"
+                className="font-bold"
               />
             </form>
           </TabsContent>

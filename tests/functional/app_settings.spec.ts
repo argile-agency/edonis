@@ -7,6 +7,7 @@ import AuditLog from '#models/audit_log'
 import type User from '#models/user'
 import {
   COLOR_MESSAGE,
+  IMAGE_CAP_MESSAGE,
   IMAGE_URL_MESSAGE,
   LINK_URL_MESSAGE,
   RETENTION_MESSAGE,
@@ -28,6 +29,7 @@ const CONTRACT_KEYS = [
   'supportUrl',
   'socialLinks',
   'trashRetentionDays',
+  'pageImageMaxMb',
 ]
 
 const VALID_APPEARANCE = {
@@ -94,6 +96,16 @@ test.group('admin settings access', (group) => {
     put.assertStatus(403)
     const fresh = await AppSetting.findOrFail(row.id)
     assert.equal(fresh.trashRetentionDays, 30)
+  })
+
+  test('teacher gets 403 on PUT files', async ({ client, assert }) => {
+    const teacher = await createUser({ roles: ['teacher'] })
+    const row = await AppSetting.create({ ...AppSetting.DEFAULTS })
+    const req = client.put('/admin/settings/files').withCsrfToken()
+    const put = await req.json({ pageImageMaxMb: 8 }).loginAs(teacher).redirects(0)
+    put.assertStatus(403)
+    const fresh = await AppSetting.findOrFail(row.id)
+    assert.equal(fresh.pageImageMaxMb, 5)
   })
 
   test('PlatformSettingsPolicy.manage is admin only', async ({ assert }) => {
@@ -260,6 +272,13 @@ const INVALID_CASES: Array<{
     field: 'trashRetentionDays',
     message: RETENTION_MESSAGE,
   },
+  ...[0, 21, 2.5].map((mb) => ({
+    name: `${mb} Mo image cap`,
+    tab: 'files',
+    body: { pageImageMaxMb: mb },
+    field: 'pageImageMaxMb',
+    message: IMAGE_CAP_MESSAGE,
+  })),
   {
     name: '281-character announcement',
     tab: 'home',
@@ -425,6 +444,23 @@ test.group('admin settings save', (group) => {
     const again = await putTab(client, admin, 'trash', { trashRetentionDays: 14 }, assert)
     assert.equal(again.flashMessage('success'), 'Aucune modification à enregistrer.')
     assert.lengthOf(await auditRows(), 1)
+  })
+
+  test('files save stores the image cap and audits it', async ({ client, assert }) => {
+    const admin = await createUser({ roles: ['admin'] })
+    const row = await AppSetting.create({ ...AppSetting.DEFAULTS })
+
+    const response = await putTab(client, admin, 'files', { pageImageMaxMb: 8 }, assert)
+    response.assertStatus(302)
+    response.assertHeader('location', '/admin/settings?tab=files')
+    const fresh = await AppSetting.findOrFail(row.id)
+    assert.strictEqual(fresh.pageImageMaxMb, 8)
+
+    const audits = await auditRows()
+    assert.lengthOf(audits, 1)
+    assert.equal(audits[0].action, 'admin.settings.update')
+    assert.deepEqual(audits[0].metadata!.changedKeys, ['pageImageMaxMb'])
+    assert.equal(audits[0].oldValues!.pageImageMaxMb, 5)
   })
 
   for (const invalid of INVALID_CASES) {

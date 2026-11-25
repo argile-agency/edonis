@@ -50,6 +50,7 @@ function toPageSettings(row: AppSetting) {
     supportUrl: row.supportUrl || null,
     socialLinks: normalizeSocialLinks(row.socialLinks),
     trashRetentionDays: Number(row.trashRetentionDays),
+    pageImageMaxMb: Number(row.pageImageMaxMb),
   }
 }
 

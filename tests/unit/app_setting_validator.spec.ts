@@ -3,6 +3,7 @@ import { errors } from '@vinejs/vine'
 import {
   appSettingValidators,
   COLOR_MESSAGE,
+  IMAGE_CAP_MESSAGE,
   IMAGE_URL_MESSAGE,
   LINK_URL_MESSAGE,
   RETENTION_MESSAGE,
@@ -156,6 +157,22 @@ test.group('app_setting validators', () => {
       assert.strictEqual(out.trashRetentionDays, days)
     })
 
+  test('files: image cap {$self} is refused')
+    .with([0, 21, 2.5, '', null, undefined])
+    .run(async ({ assert }, mb) => {
+      assert.equal(
+        await errorOn('files', { pageImageMaxMb: mb }, 'pageImageMaxMb'),
+        IMAGE_CAP_MESSAGE
+      )
+    })
+
+  test('files: image cap {$self} passes as a number')
+    .with([1, 5, 20])
+    .run(async ({ assert }, mb) => {
+      const out = await appSettingValidators.files.validate({ pageImageMaxMb: mb }, { meta })
+      assert.strictEqual(out.pageImageMaxMb, mb)
+    })
+
   test('every tab drops headerHtml and isActive', async ({ assert }) => {
     const valid = {
       appearance: validAppearance,
@@ -163,6 +180,7 @@ test.group('app_setting validators', () => {
       access: { allowRegistration: true },
       contact: {},
       trash: { trashRetentionDays: 30 },
+      files: { pageImageMaxMb: 5 },
     }
     for (const [tab, data] of Object.entries(valid)) {
       const out = await appSettingValidators[tab as keyof typeof valid].validate(
