@@ -6,7 +6,9 @@ import TextAlign from '@tiptap/extension-text-align'
 import Image from '@tiptap/extension-image'
 import { Table, TableCell, TableHeader, TableKit } from '@tiptap/extension-table'
 import { Placeholder } from '@tiptap/extensions'
+import { ReactNodeViewRenderer } from '@tiptap/react'
 import { isSafeLink } from '~/lib/safe_url'
+import CodeBlockView from '../code-block-view'
 import { EdColor, EdMark } from './palette'
 import { EdCallout } from './callout'
 import { EdVideo } from './video'
@@ -70,6 +72,10 @@ const EdCodeBlock = CodeBlock.extend({
     const shortcuts = { ...this.parent?.() }
     delete shortcuts['Mod-Alt-c']
     return shortcuts
+  },
+  // Language picker (UI-SPEC S5, D-19).
+  addNodeView() {
+    return ReactNodeViewRenderer(CodeBlockView)
   },
 })
 

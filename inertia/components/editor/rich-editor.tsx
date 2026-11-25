@@ -1,10 +1,13 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { EditorContent, useEditor } from '@tiptap/react'
-import { EditorState } from '@tiptap/pm/state'
+import { EditorState, TextSelection } from '@tiptap/pm/state'
 import { cn } from '~/lib/utils'
 import { buildExtensions, type EditorVariant } from './extensions'
 import SourceMode, { compactHtml, prettyHtml } from './source-mode'
 import Toolbar from './toolbar'
+import LinkDialog from './dialogs/link-dialog'
+import VideoDialog from './dialogs/video-dialog'
+import ImageDialog from './dialogs/image-dialog'
 
 /**
  * Client-only rich editor (UI-SPEC S4–S6). Consumers lazy-load it:
@@ -50,6 +53,7 @@ const imageFileOf = (files: FileList | undefined | null) =>
 
 const RichEditor = forwardRef<RichEditorHandle, RichEditorProps>(function RichEditor(props, ref) {
   const { id, initialHtml, variant, ariaLabel, placeholder, onDirtyChange, onSaveShortcut } = props
+  const { courseId, imageMaxMb } = props
   const minHeightClass =
     props.minHeightClass ?? (variant === 'full' ? 'min-h-[320px]' : 'min-h-[120px]')
 
@@ -64,8 +68,10 @@ const RichEditor = forwardRef<RichEditorHandle, RichEditorProps>(function RichEd
   sourceRef.current = source
 
   const full = variant === 'full'
+  // Uploads need a course: without one, pasted or dropped files fall through to the default.
+  const images = full && courseId !== undefined
   const openImageWith = (file: File | null) => {
-    if (!file) return false
+    if (!images || !file) return false
     setPendingImageFile(file)
     setDialog('image')
     return true
@@ -87,10 +93,19 @@ const RichEditor = forwardRef<RichEditorHandle, RichEditorProps>(function RichEd
       // A pasted or dropped image file opens the image dialog so alt text is still asked (D-13).
       // Office apps put a picture of the selection next to its HTML: text wins over the file.
       handlePaste: (_view, event) =>
-        full &&
         !hasText(event.clipboardData?.getData('text/html')) &&
         openImageWith(imageFileOf(event.clipboardData?.files)),
-      handleDrop: (_view, event) => full && openImageWith(imageFileOf(event.dataTransfer?.files)),
+      handleDrop: (view, event) => {
+        const file = imageFileOf(event.dataTransfer?.files)
+        if (!images || !file) return false
+        // The image lands where it was dropped.
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY })
+        if (at) {
+          const { state } = view
+          view.dispatch(state.tr.setSelection(TextSelection.near(state.doc.resolve(at.pos))))
+        }
+        return openImageWith(file)
+      },
     },
     onCreate: ({ editor: e }) => {
       savedRef.current = e.getHTML()
@@ -124,6 +139,13 @@ const RichEditor = forwardRef<RichEditorHandle, RichEditorProps>(function RichEd
     },
     [editor]
   )
+
+  // S7: on close, focus goes back to the editor at the insertion point (the selection is kept).
+  const closeDialog = () => {
+    setDialog(null)
+    setPendingImageFile(null)
+    requestAnimationFrame(() => editor?.commands.focus())
+  }
 
   const focusToolbar = () =>
     rootRef.current?.querySelector<HTMLElement>('[role="toolbar"] [tabindex="0"]')?.focus()
@@ -200,6 +222,19 @@ const RichEditor = forwardRef<RichEditorHandle, RichEditorProps>(function RichEd
           onToggleSource={toggleSource}
           onOpenDialog={setDialog}
         />
+        {editor && dialog === 'link' && <LinkDialog editor={editor} onClose={closeDialog} />}
+        {editor && images && dialog === 'image' && (
+          <ImageDialog
+            editor={editor}
+            courseId={courseId}
+            imageMaxMb={imageMaxMb}
+            initialFile={pendingImageFile}
+            onClose={closeDialog}
+          />
+        )}
+        {editor && full && dialog === 'video' && (
+          <VideoDialog editor={editor} onClose={closeDialog} />
+        )}
         {source !== null && (
           <SourceMode id={id} value={source} onChange={setSource} minHeightClass={minHeightClass} />
         )}
