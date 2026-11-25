@@ -129,7 +129,7 @@ export function TypeChooser({ open, sectionTitle, onOpenChange, onChoose }: Type
   return (
     <Dialog open={open} onOpenChange={change}>
       <DialogContent
-        className="max-w-3xl"
+        className="max-h-[calc(100vh-2rem)] max-w-3xl overflow-y-auto"
         onOpenAutoFocus={(e) => {
           e.preventDefault()
           pageRadio.current?.focus()
