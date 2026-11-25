@@ -1,5 +1,6 @@
 import { BaseCommand, flags } from '@adonisjs/core/ace'
 import type { CommandOptions } from '@adonisjs/core/types/ace'
+import ImagePurgeService from '#services/image_purge_service'
 import TrashPurgeService from '#services/trash_purge_service'
 
 /**
@@ -8,11 +9,12 @@ import TrashPurgeService from '#services/trash_purge_service'
  * Physically deletes trashed sections and contents older than the retention
  * setting, for every course. Meant for a nightly cron; opening a course's trash
  * page purges that course anyway (D-12). Each purged course is audited as
- * `course.trash.purge`.
+ * `course.trash.purge`. Then deletes page images left unattached for 48 h (D-16).
  */
 export default class TrashPurge extends BaseCommand {
   static commandName = 'trash:purge'
-  static description = 'Purge expired trash items (sections and contents)'
+  static description =
+    'Purge expired trash items (sections and contents) and unattached page images'
 
   static options: CommandOptions = {
     startApp: true,
@@ -35,6 +37,19 @@ export default class TrashPurge extends BaseCommand {
       this.logger.info(
         `course ${report.courseId}: ${report.sectionIds.length} section(s), ${report.contentIds.length} content(s), ${report.fileIds.length} file(s)`
       )
+    }
+
+    try {
+      const images = await ImagePurgeService.purgeOrphans({ dryRun })
+      const n = images.fileIds.length
+      this.logger.info(
+        dryRun
+          ? `${n} image(s) non rattachée(s) à supprimer (dry run, nothing deleted)`
+          : `${n} image(s) non rattachée(s) supprimée(s)`
+      )
+    } catch (error) {
+      failed = true
+      this.logger.error(`images: ${error instanceof Error ? error.message : String(error)}`)
     }
 
     if (failed) this.exitCode = 1
