@@ -274,19 +274,31 @@ test.group('Course builder', (group) => {
   test('details panel saves the description on blur (BUILD-08)', async ({ visit, assert }) => {
     const f = (fixture = await createFixture())
     const page = await openBuilder(visit, f)
-    const details = row(page, `c-${f.c1.id}`).getByRole('button', { name: 'Détails', exact: true })
+    const details = row(page, `s-${f.s1.id}`).getByRole('button', { name: 'Détails', exact: true })
 
     await details.click()
     assert.equal(await details.getAttribute('aria-expanded'), 'true')
-    await page.locator(`#c-${f.c1.id}-description`).fill('Nouvelle description')
-    await page.locator(`#c-${f.c1.id}-description`).blur()
+    await page.locator(`#s-${f.s1.id}-description`).fill('Nouvelle description')
+    await page.locator(`#s-${f.s1.id}-description`).blur()
     await waitSaved(page)
 
     await eventually(() =>
-      CourseContent.query()
-        .where('id', f.c1.id)
-        .where('description', 'Nouvelle description')
-        .first()
+      CourseModule.query().where('id', f.s1.id).where('description', 'Nouvelle description').first()
+    )
+  })
+
+  test('a page description is read-only in the details panel (D-24)', async ({ visit, assert }) => {
+    const f = (fixture = await createFixture())
+    await f.c1.merge({ description: '<p><strong>Riche</strong></p>' }).save()
+    const page = await openBuilder(visit, f)
+    await row(page, `c-${f.c1.id}`).getByRole('button', { name: 'Détails', exact: true }).click()
+
+    const panel = page.locator(`#c-${f.c1.id}-panel`)
+    assert.equal(await panel.locator('strong').textContent(), 'Riche')
+    assert.equal(await page.locator(`#c-${f.c1.id}-description`).count(), 0)
+    assert.equal(
+      await panel.getByRole('link', { name: 'Modifier dans les paramètres' }).getAttribute('href'),
+      `/courses/${f.course.id}/contents/${f.c1.id}/settings`
     )
   })
 

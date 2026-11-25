@@ -477,9 +477,16 @@ export default function LearnCourse({
                     <h1 className="text-xl font-bold">{currentContent.title}</h1>
                     {!currentContent.isPublished && <Badge variant="secondary">Brouillon</Badge>}
                   </div>
-                  {currentContent.description && (
-                    <p className="text-sm text-muted-foreground">{currentContent.description}</p>
-                  )}
+                  {currentContent.description &&
+                    (currentContent.contentType === 'page' ? (
+                      <div
+                        className="ed-content ed-content-compact text-sm text-muted-foreground"
+                        // Server-sanitized with the description render profile (learn())
+                        dangerouslySetInnerHTML={{ __html: currentContent.description }}
+                      />
+                    ) : (
+                      <p className="text-sm text-muted-foreground">{currentContent.description}</p>
+                    ))}
                 </div>
 
                 {editing ? (

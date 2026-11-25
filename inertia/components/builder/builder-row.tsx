@@ -50,10 +50,19 @@ function RowBadges({ row }: { row: Row }) {
   )
 }
 
-/** D-06: the description under a flagged content title, as plain text (06-14 makes it HTML). */
+/** D-06: the description under a flagged content title; a page's is rich HTML (06-14). */
 function RowDescription({ row }: { row: Row }) {
   if (row.kind !== 'content' || !row.content.showDescription || !row.content.description)
     return null
+  if (row.content.contentType === 'page') {
+    return (
+      <div
+        className="ed-content ed-content-compact mt-1 pl-6 text-sm text-muted-foreground"
+        // Server-sanitized with the description render profile (loadBuilderStructure)
+        dangerouslySetInnerHTML={{ __html: row.content.description }}
+      />
+    )
+  }
   return (
     <p className="mt-1 pl-6 text-sm text-muted-foreground whitespace-pre-line">
       {row.content.description}
@@ -263,6 +272,11 @@ export function BuilderRow(props: BuilderRowProps) {
                 availableUntil: item.availableUntil,
               }}
               errorMessage={props.panelError}
+              settingsHref={
+                row.kind === 'content' && row.content.contentType === 'page'
+                  ? `/courses/${props.courseId}/contents/${row.id}/settings`
+                  : undefined
+              }
               onSave={props.onSavePanel}
             />
           </div>

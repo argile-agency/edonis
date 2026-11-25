@@ -1000,6 +1000,28 @@ html [data-sonner-toaster][data-sonner-theme='light'] {
   .ed-content .ed-callout > :last-child {
     margin-bottom: 0;
   }
+
+  /* S9: rich page descriptions in the outline, the /learn header and the details panel. */
+  .ed-content-compact {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* On the children: the text-sm utility on the box sets its own line-height. */
+  .ed-content-compact > * {
+    line-height: 1.5;
+  }
+
+  .ed-content-compact :where(p, ul, ol, blockquote) {
+    margin: 0 0 4px;
+  }
+
+  .ed-content-compact :is(h2, h3, h4) {
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 700;
+    margin: 4px 0;
+  }
 }
 
 /*

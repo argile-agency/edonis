@@ -25,6 +25,10 @@ Page HTML is cleaned twice, with the same rules:
 - **On save**, anything outside the list above is removed (scripts, event attributes such as `onerror`, `javascript:` links, unknown tags, styles, foreign images). The save still succeeds, and the teacher sees what was removed, for example « 3 éléments retirés : balise script, attribut onerror, lien javascript: ». The editor then shows the cleaned version.
 - **On display**, the learner view cleans the stored HTML again. Pages written before this editor existed are not migrated: they are cleaned when displayed, and stored clean the next time a teacher saves them.
 
+## Page descriptions
+
+A page's « Description » (page form, « Généraux ») uses a smaller version of the same editor: headings, text formatting, colours, lists, quotations, links and « Source HTML ». It has no images, videos, tables, code blocks, callouts or horizontal rules, and the server removes them, with scripts, event attributes and `javascript:` links, every time a description is saved. When « Afficher la description sur la page de cours » is on, the description appears formatted under the page title in the course outline; it also appears in the page header on `/learn`. Both are cleaned again on display. The details panel of the course builder shows a page's description read-only: edit it with « Modifier dans les paramètres ». Descriptions written as plain text before this change are kept, but their line breaks now merge into one paragraph. Other content types keep a plain-text description.
+
 ## Videos
 
 A video is added by pasting its address in the « Vidéo » dialog.

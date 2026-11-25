@@ -288,7 +288,7 @@ export function isEmptyRich(html: string): boolean {
 
 /** A page description as stored (PAGE-06): description profile, empty → null, not sent stays undefined. */
 export function saveDescription(text: string | null | undefined): string | null | undefined {
-  if (!text) return text
+  if (text === undefined || text === null) return text
   const html = sanitizeRich(text, 'description', 'save').html
   return isEmptyRich(html) ? null : html
 }

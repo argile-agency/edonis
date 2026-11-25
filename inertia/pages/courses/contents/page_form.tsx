@@ -9,7 +9,6 @@ import { Checkbox } from '~/components/ui/checkbox'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Switch } from '~/components/ui/switch'
-import { Textarea } from '~/components/ui/textarea'
 import { useUnsavedGuard } from '~/lib/unsaved_guard'
 
 // Client-only: learners never download Tiptap, SSR renders the skeleton.
@@ -103,7 +102,8 @@ export default function PageForm({ mode, course, section, imageMaxMb, page, ...s
   const create = mode === 'create'
   const form = useForm({
     title: page?.title ?? '',
-    description: page?.description ?? '',
+    // Filled from the description editor at submit time, like content.
+    description: '',
     showDescription: page?.showDescription ?? false,
     isPublished: page?.isPublished ?? false,
     availableFrom: toDateInput(page?.availableFrom),
@@ -115,27 +115,33 @@ export default function PageForm({ mode, course, section, imageMaxMb, page, ...s
   const { data, setData, errors } = form
 
   const editorRef = useRef<RichEditorHandle>(null)
+  const descriptionRef = useRef<RichEditorHandle>(null)
   const [editorDirty, setEditorDirty] = useState(false)
+  const [descriptionDirty, setDescriptionDirty] = useState(false)
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
 
-  const guard = useUnsavedGuard(form.isDirty || editorDirty)
+  const guard = useUnsavedGuard(form.isDirty || editorDirty || descriptionDirty)
 
   // shortcut: ProseMirror owns the surface attributes and may reset them on its next update;
   // a describedBy prop on RichEditor is the upgrade if this proves flaky.
   useEffect(() => {
-    const surface = document.getElementById('page-content')
-    if (!surface) return
-    surface.setAttribute(
-      'aria-describedby',
-      errors.content ? 'page-content-help page-content-error' : 'page-content-help'
-    )
-    if (errors.content) surface.setAttribute('aria-invalid', 'true')
-    else surface.removeAttribute('aria-invalid')
-  }, [errors.content, mounted])
+    for (const field of ['content', 'description'] as const) {
+      const surface = document.getElementById(`page-${field}`)
+      if (!surface) continue
+      const error = errors[field]
+      surface.setAttribute(
+        'aria-describedby',
+        error ? `page-${field}-help page-${field}-error` : `page-${field}-help`
+      )
+      if (error) surface.setAttribute('aria-invalid', 'true')
+      else surface.removeAttribute('aria-invalid')
+    }
+  }, [errors.content, errors.description, mounted])
 
   const focusField = (field: string) => {
     if (field === 'content') editorRef.current?.focus()
+    else if (field === 'description') descriptionRef.current?.focus()
     else document.getElementById(`page-${field}`)?.focus()
   }
 
@@ -145,6 +151,8 @@ export default function PageForm({ mode, course, section, imageMaxMb, page, ...s
   const submit = (redirectTo: RedirectTo) => {
     form.clearErrors()
     const content = create ? (editorRef.current?.getHTML() ?? '') : ''
+    // Not mounted yet (lazy chunk): keep the stored description rather than wiping it.
+    const description = descriptionRef.current?.getHTML() ?? page?.description ?? ''
     const clientErrors: Partial<Record<'title' | 'content', string>> = {}
     if (data.title.trim() === '') clientErrors.title = TITLE_ERROR
     if (create && isEmptyRich(content)) clientErrors.content = CONTENT_ERROR
@@ -165,12 +173,19 @@ export default function PageForm({ mode, course, section, imageMaxMb, page, ...s
       },
     }
     if (create) {
-      form.transform((values) => ({ ...values, moduleId: section.id, content, redirectTo }))
+      form.transform((values) => ({
+        ...values,
+        moduleId: section.id,
+        content,
+        description,
+        redirectTo,
+      }))
       form.post(`/courses/${course.id}/pages`, options)
     } else {
       // The conflict token comes from the latest props (fresh after a redirect back).
       form.transform(({ content: _content, ...values }) => ({
         ...values,
+        description,
         updatedAt: page?.updatedAt ?? null,
         redirectTo,
       }))
@@ -238,16 +253,24 @@ export default function PageForm({ mode, course, section, imageMaxMb, page, ...s
               <FieldError id="page-title" error={errors.title} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="page-description" className="font-bold">
-                Description
-              </Label>
-              <Textarea
-                id="page-description"
-                value={data.description}
-                rows={3}
-                {...describedBy('page-description', errors.description)}
-                onChange={(e) => setData('description', e.target.value)}
-              />
+              {/* The editor surface is labelled by its own aria-label (no labelable element). */}
+              <p className="text-sm font-bold">Description</p>
+              {mounted ? (
+                <Suspense fallback={<EditorSkeleton variant="description" />}>
+                  <RichEditor
+                    ref={descriptionRef}
+                    id="page-description"
+                    initialHtml={page?.description ?? ''}
+                    variant="description"
+                    minHeightClass="min-h-[120px]"
+                    ariaLabel="Description"
+                    placeholder="Décrivez la page en une ou deux phrases…"
+                    onDirtyChange={setDescriptionDirty}
+                  />
+                </Suspense>
+              ) : (
+                <EditorSkeleton variant="description" />
+              )}
               <FieldError id="page-description" error={errors.description} />
             </div>
             <div className="flex items-center gap-2">

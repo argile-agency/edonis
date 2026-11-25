@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from '@inertiajs/react'
 import { datePatch } from '~/lib/builder_tree'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
@@ -17,6 +18,8 @@ export interface DetailsPanelProps {
   kind: 'section' | 'content'
   values: DetailsValues
   errorMessage?: string | null
+  /** Pages only (D-24): the rich description is edited in the page settings, shown read-only here. */
+  settingsHref?: string
   onSave(patch: Partial<DetailsValues>): void
 }
 
@@ -34,7 +37,13 @@ type Field = 'description' | 'from' | 'until'
  * sent, so a stale untouched field never overwrites a colleague's change.
  * The disclosure button lives in the row (05-06).
  */
-export function DetailsPanel({ idBase, values, errorMessage, onSave }: DetailsPanelProps) {
+export function DetailsPanel({
+  idBase,
+  values,
+  errorMessage,
+  settingsHref,
+  onSave,
+}: DetailsPanelProps) {
   const [description, setDescription] = useState(values.description ?? '')
   const [from, setFrom] = useState(toDateInput(values.availableFrom))
   const [until, setUntil] = useState(toDateInput(values.availableUntil))
@@ -92,20 +101,41 @@ export function DetailsPanel({ idBase, values, errorMessage, onSave }: DetailsPa
 
   return (
     <div id={`${idBase}-panel`} className="space-y-4 rounded-md border bg-muted/30 p-4">
-      <div className="space-y-2">
-        <Label htmlFor={`${idBase}-description`}>Description</Label>
-        <Textarea
-          id={`${idBase}-description`}
-          value={description}
-          rows={3}
-          aria-describedby={errorMessage ? errorId : undefined}
-          onChange={(e) => {
-            touched.current.add('description')
-            setDescription(e.target.value)
-          }}
-          onBlur={commitDescription}
-        />
-      </div>
+      {settingsHref ? (
+        <div className="space-y-2">
+          <p id={`${idBase}-description-label`} className="text-sm font-medium">
+            Description
+          </p>
+          {values.description ? (
+            <div
+              aria-labelledby={`${idBase}-description-label`}
+              className="ed-content ed-content-compact text-sm text-muted-foreground"
+              // Server-sanitized with the description render profile (loadBuilderStructure)
+              dangerouslySetInnerHTML={{ __html: values.description }}
+            />
+          ) : (
+            <p className="text-sm text-muted-foreground">Aucune description.</p>
+          )}
+          <Link href={settingsHref} className="text-sm text-primary underline underline-offset-4">
+            Modifier dans les paramètres
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <Label htmlFor={`${idBase}-description`}>Description</Label>
+          <Textarea
+            id={`${idBase}-description`}
+            value={description}
+            rows={3}
+            aria-describedby={errorMessage ? errorId : undefined}
+            onChange={(e) => {
+              touched.current.add('description')
+              setDescription(e.target.value)
+            }}
+            onBlur={commitDescription}
+          />
+        </div>
+      )}
 
       <div className="flex items-center gap-2">
         <Switch
