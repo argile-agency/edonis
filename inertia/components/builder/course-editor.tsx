@@ -36,16 +36,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '~/components/ui/dialog'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '~/components/ui/select'
 import { Label } from '~/components/ui/label'
 import { Switch } from '~/components/ui/switch'
 import { BuilderRow, type BuilderRowProps } from '~/components/builder/builder-row'
+import { CONTENT_TYPE_NAMES, TypeChooser } from '~/components/builder/type-chooser'
 import type { DetailsValues } from '~/components/builder/details-panel'
 import { SaveStatus } from '~/components/builder/save-status'
 import { BulkActionBar, elements, SelectionControls } from '~/components/builder/bulk-action-bar'
@@ -590,6 +584,7 @@ export function CourseEditor(props: CourseEditorProps) {
 
   const [isModuleDialogOpen, setIsModuleDialogOpen] = useState(false)
   const [isContentDialogOpen, setIsContentDialogOpen] = useState(false)
+  const [isChooserOpen, setIsChooserOpen] = useState(false)
   const [selectedModuleId, setSelectedModuleId] = useState<number | null>(null)
 
   const moduleForm = useForm({
@@ -605,7 +600,6 @@ export function CourseEditor(props: CourseEditorProps) {
     contentType: 'page' as ContentType,
     title: '',
     description: '',
-    content: '',
     externalUrl: '',
     isPublished: true,
   })
@@ -618,9 +612,20 @@ export function CourseEditor(props: CourseEditorProps) {
   const handleCreateContent = (moduleId: number) => {
     setSelectedModuleId(moduleId)
     expand(moduleId)
-    contentForm.setData({ ...contentForm.data, moduleId })
+    setIsChooserOpen(true)
+  }
+
+  // D-01: a page gets its own form; the other types keep the trimmed dialog (D-03).
+  const chooseContentType = (contentType: ContentType) => {
+    setIsChooserOpen(false)
+    if (contentType === 'page') {
+      router.visit(`/courses/${course.id}/pages/create?section=${selectedModuleId}`)
+      return
+    }
+    contentForm.setData({ ...contentForm.data, moduleId: selectedModuleId ?? 0, contentType })
     setIsContentDialogOpen(true)
   }
+  const selectedSectionTitle = sections.find((s) => s.id === selectedModuleId)?.title ?? ''
 
   // preserveState keeps this component mounted, so expansion and the save queue survive.
   const submitModule = (e: React.FormEvent) => {
@@ -1016,36 +1021,25 @@ export function CourseEditor(props: CourseEditorProps) {
         </DialogContent>
       </Dialog>
 
+      <TypeChooser
+        open={isChooserOpen}
+        sectionTitle={selectedSectionTitle}
+        onOpenChange={setIsChooserOpen}
+        onChoose={chooseContentType}
+      />
+
       {/* Create Content Dialog */}
       <Dialog open={isContentDialogOpen} onOpenChange={setIsContentDialogOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Nouveau contenu</DialogTitle>
-            <DialogDescription>Ajoutez du contenu à votre module</DialogDescription>
+            <DialogTitle>
+              Nouveau contenu : {CONTENT_TYPE_NAMES[contentForm.data.contentType]}
+            </DialogTitle>
+            <DialogDescription>Dans la section « {selectedSectionTitle} »</DialogDescription>
           </DialogHeader>
 
           <form onSubmit={submitContent}>
             <div className="space-y-4 py-4">
-              <div className="space-y-2">
-                <Label htmlFor="contentType">Type de contenu *</Label>
-                <Select
-                  value={contentForm.data.contentType}
-                  onValueChange={(value: ContentType) => contentForm.setData('contentType', value)}
-                >
-                  <SelectTrigger id="contentType">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="page">Page de texte</SelectItem>
-                    <SelectItem value="video">Vidéo</SelectItem>
-                    <SelectItem value="file">Fichier</SelectItem>
-                    <SelectItem value="link">Lien externe</SelectItem>
-                    <SelectItem value="assignment">Devoir</SelectItem>
-                    <SelectItem value="quiz">Quiz</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
               <div className="space-y-2">
                 <Label htmlFor="contentTitle">Titre *</Label>
                 <Input
@@ -1065,19 +1059,6 @@ export function CourseEditor(props: CourseEditorProps) {
                   rows={2}
                 />
               </div>
-
-              {contentForm.data.contentType === 'page' && (
-                <div className="space-y-2">
-                  <Label htmlFor="content">Contenu</Label>
-                  <Textarea
-                    id="content"
-                    value={contentForm.data.content}
-                    onChange={(e) => contentForm.setData('content', e.target.value)}
-                    rows={6}
-                    placeholder="Contenu HTML ou texte..."
-                  />
-                </div>
-              )}
 
               {(contentForm.data.contentType === 'video' ||
                 contentForm.data.contentType === 'link') && (
