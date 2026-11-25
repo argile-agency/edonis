@@ -12,12 +12,7 @@ export default function VideoView({ node, selected }: ReactNodeViewProps) {
       className={cn('ed-video relative', selected && 'ProseMirror-selectednode')}
       data-drag-handle=""
     >
-      <iframe
-        src={src}
-        title={node.attrs.title || defaultVideoTitle(src)}
-        allowFullScreen
-        tabIndex={-1}
-      />
+      <iframe src={src} title={node.attrs.title || defaultVideoTitle(src)} allowFullScreen />
       <div className="ed-video-overlay" aria-hidden="true" />
     </NodeViewWrapper>
   )

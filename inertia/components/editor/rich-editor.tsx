@@ -42,6 +42,9 @@ export interface RichEditorProps {
   minHeightClass?: string
 }
 
+const hasText = (html: string | undefined) =>
+  !!html && !!new DOMParser().parseFromString(html, 'text/html').body.textContent?.trim()
+
 const imageFileOf = (files: FileList | undefined | null) =>
   [...(files ?? [])].find((f) => f.type.startsWith('image/')) ?? null
 
@@ -82,7 +85,11 @@ const RichEditor = forwardRef<RichEditorHandle, RichEditorProps>(function RichEd
         'aria-describedby': `${id}-help`,
       },
       // A pasted or dropped image file opens the image dialog so alt text is still asked (D-13).
-      handlePaste: (_view, event) => full && openImageWith(imageFileOf(event.clipboardData?.files)),
+      // Office apps put a picture of the selection next to its HTML: text wins over the file.
+      handlePaste: (_view, event) =>
+        full &&
+        !hasText(event.clipboardData?.getData('text/html')) &&
+        openImageWith(imageFileOf(event.clipboardData?.files)),
       handleDrop: (_view, event) => full && openImageWith(imageFileOf(event.dataTransfer?.files)),
     },
     onCreate: ({ editor: e }) => {
@@ -127,7 +134,10 @@ const RichEditor = forwardRef<RichEditorHandle, RichEditorProps>(function RichEd
       setSource(prettyHtml(editor.getHTML()))
     } else {
       // Back to visual: the textarea goes through the schema; what it cannot hold is dropped (S6).
+      // Sanitizer output is not schema-stable (<br />, text-align spacing): a clean source stays clean.
+      const wasClean = compactHtml(sourceRef.current) === savedRef.current
       setContent(sourceRef.current, false)
+      if (wasClean) savedRef.current = editor.getHTML()
       setSource(null)
       requestAnimationFrame(() => editor.commands.focus())
     }
@@ -139,7 +149,11 @@ const RichEditor = forwardRef<RichEditorHandle, RichEditorProps>(function RichEd
       getHTML: () => sourceRef.current ?? editor?.getHTML() ?? '',
       setHTML: (html, opts) => {
         setContent(html, opts?.clearHistory ?? false)
-        if (sourceRef.current !== null) setSource(prettyHtml(html))
+        if (sourceRef.current !== null) {
+          // Sync now: markSaved() usually follows in the same tick.
+          sourceRef.current = prettyHtml(html)
+          setSource(sourceRef.current)
+        }
         refreshDirty()
       },
       markSaved: () => {
