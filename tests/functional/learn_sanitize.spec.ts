@@ -25,7 +25,7 @@ async function learnWith(contentType: 'page' | 'link', content: string) {
 test.group('Courses - learn page content sanitizing', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
 
-  test('page HTML loses scripts, handlers, frames and unsafe links', async ({
+  test('page HTML loses scripts, handlers, frames, unsafe links and foreign images', async ({
     client,
     route,
     assert,
@@ -45,20 +45,52 @@ test.group('Courses - learn page content sanitizing', (group) => {
     response.assertStatus(200)
     response.assertInertiaComponent('courses/learn')
     const html: string = response.inertiaProps.currentContent.content
-    for (const kept of [
-      '<h2>Titre</h2>',
-      '<strong>gras</strong>',
-      'src="/uploads/a.png"',
-      'lien',
-    ]) {
+    for (const kept of ['<h2>Titre</h2>', '<strong>gras</strong>', 'lien']) {
       assert.include(html, kept)
     }
-    for (const dropped of ['onerror', 'onclick', '<script', 'alert', '<iframe', 'javascript:']) {
+    // D-26: legacy images outside /courses/:id/images/ disappear at render
+    for (const dropped of [
+      '/uploads/a.png',
+      'onerror',
+      'onclick',
+      '<script',
+      'alert',
+      '<iframe',
+      'javascript:',
+    ]) {
       assert.notInclude(html, dropped)
     }
   })
 
-  test('inline formatting is kept, layout escapes and classes are dropped', async ({
+  test('course images keep their place without handlers and gain render attributes', async ({
+    client,
+    route,
+    assert,
+  }) => {
+    const { owner, course } = await learnWith('page', '')
+    const page = await CourseContent.query().where('content_type', 'page').firstOrFail()
+    page.content =
+      `<p><img src="/courses/${course.id}/images/1" alt="" onerror="alert(1)" /></p>` +
+      '<p><span class="fixed inset-0" style="color:red">voile</span></p>' +
+      '<table><tbody><tr><td>cellule</td></tr></tbody></table>'
+    await page.save()
+
+    const response = await client
+      .get(route('courses.learn', { id: course.id }))
+      .withInertia()
+      .loginAs(owner)
+
+    response.assertStatus(200)
+    assert.equal(
+      response.inertiaProps.currentContent.content,
+      `<p><img loading="lazy" src="/courses/${course.id}/images/1" alt="" /></p>` +
+        '<p>voile</p>' +
+        '<div class="ed-table" tabindex="0" role="region" aria-label="Tableau">' +
+        '<table><tbody><tr><td>cellule</td></tr></tbody></table></div>'
+    )
+  })
+
+  test('only centred or right alignment survives; free styles, classes and link attributes go', async ({
     client,
     route,
     assert,
@@ -78,9 +110,7 @@ test.group('Courses - learn page content sanitizing', (group) => {
     response.assertStatus(200)
     assert.equal(
       response.inertiaProps.currentContent.content,
-      '<h2 style="text-align:center;color:#c00">A</h2>' +
-        '<p style="font-size:1.25rem">B</p>' +
-        '<a href="https://x.org" target="_blank" rel="noopener">C</a>'
+      '<h2 style="text-align:center">A</h2><p>B</p><a href="https://x.org">C</a>'
     )
   })
 
