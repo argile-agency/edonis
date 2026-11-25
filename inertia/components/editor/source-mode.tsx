@@ -1,14 +1,28 @@
 import { Info } from 'lucide-react'
 import { cn } from '~/lib/utils'
 
-const BLOCK_END = /(<\/(?:p|h[2-4]|ul|ol|blockquote|pre|table|div)>|<hr>)/g
+// Client-only helpers (called from event handlers, never during SSR).
+const parse = (html: string) => {
+  const t = document.createElement('template')
+  t.innerHTML = html
+  return t
+}
 
-/** One block per line (UI-SPEC S6). Serialized text never holds a raw `<`, so this only splits tags. */
-export const prettyHtml = (html: string) => html.replace(BLOCK_END, '$1\n').trimEnd()
+/** One top-level block per line (UI-SPEC S6). */
+export const prettyHtml = (html: string) => {
+  const t = parse(html)
+  for (const el of [...t.content.children].slice(1)) el.before('\n')
+  return t.innerHTML
+}
 
-/** Inverse of prettyHtml, used for the dirty check while the textarea is shown. */
-export const compactHtml = (html: string) =>
-  html.replace(new RegExp(`${BLOCK_END.source}\n`, 'g'), '$1')
+/** Inverse of prettyHtml for the dirty check: drops whitespace-only top-level text. */
+export const compactHtml = (html: string) => {
+  const t = parse(html)
+  for (const n of [...t.content.childNodes]) {
+    if (n.nodeType === Node.TEXT_NODE && !n.textContent?.trim()) n.remove()
+  }
+  return t.innerHTML
+}
 
 interface SourceModeProps {
   id: string
