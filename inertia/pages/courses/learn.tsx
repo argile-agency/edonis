@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react'
-import { useState, useEffect } from 'react'
+import { lazy, Suspense, useCallback, useState, useEffect, useRef } from 'react'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
 import { Progress } from '~/components/ui/progress'
@@ -20,9 +20,34 @@ import {
   ChevronRight as ChevronRightIcon,
   BookOpen,
   Play,
+  AlertCircle,
+  Save,
+  Settings,
+  TriangleAlert,
+  Undo2,
+  X,
 } from 'lucide-react'
 import AppHeader from '~/components/layout/app-header'
+import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '~/components/ui/alert-dialog'
+import EditorSkeleton from '~/components/editor/editor-skeleton'
+import type { RichEditorHandle } from '~/components/editor/rich-editor'
+import { sendJson } from '~/lib/builder_save_queue'
+import type { SaveError } from '~/lib/save_queue'
+import { useUnsavedGuard } from '~/lib/unsaved_guard'
 import { isSafeLink, videoEmbed } from '~/lib/safe_url'
+
+// Editors only: learners never download Tiptap (06-07).
+const RichEditor = lazy(() => import('~/components/editor/rich-editor'))
 
 interface Course {
   id: number
@@ -48,6 +73,7 @@ interface CourseContent {
   estimatedTime: number | null
   isPublished: boolean
   completionRequired: boolean
+  updatedAt: string | null
 }
 
 interface CourseModule {
@@ -66,6 +92,11 @@ interface Props {
   currentContent: CourseContent | null
   progress: ContentProgress | null
   progressMap: Record<number, ContentProgress>
+  editMode: boolean
+  courseEditing?: { courseId: number; canEdit: boolean }
+  /** Save-profile HTML: sent only to editors in edit mode while a page is shown (06-09). */
+  pageSource?: string
+  imageMaxMb?: number
   auth: {
     user: any
   }
@@ -79,12 +110,43 @@ function xsrfToken(): string {
   return match ? decodeURIComponent(match[1]) : ''
 }
 
+interface SaveResponse {
+  item: { updatedAt: string | null }
+  html: string
+  removed: string[]
+}
+
+type EditStatus =
+  | { kind: 'idle' }
+  | { kind: 'saving' }
+  | { kind: 'saved'; at: Date }
+  | { kind: 'empty' }
+  | { kind: 'error'; message: string }
+  | { kind: 'conflict'; html: string; updatedAt: string | null }
+
+/** Same rule as the server's isEmptyRich: no text and no image, video, rule or table. */
+function isBlankHtml(html: string): boolean {
+  const body = new DOMParser().parseFromString(html, 'text/html').body
+  return !body.textContent?.trim() && !body.querySelector('img, iframe, hr, table')
+}
+
+/** « 3 éléments retirés : a, b, c » (S4: at most 5 labels, then « et {k} autre(s) »). */
+function removedSummary(labels: string[]): string {
+  const n = labels.length
+  const head = `${n} ${n > 1 ? 'éléments retirés' : 'élément retiré'} : ${labels.slice(0, 5).join(', ')}`
+  return n > 5 ? `${head} et ${n - 5} autre(s)` : head
+}
+
 export default function LearnCourse({
   course,
   modules,
   currentContent,
   progress,
   progressMap,
+  editMode,
+  courseEditing,
+  pageSource,
+  imageMaxMb,
   auth,
   appSettings,
   menus,
@@ -92,6 +154,100 @@ export default function LearnCourse({
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)
   const [expandedModules, setExpandedModules] = useState<Set<number>>(new Set())
   const [startTime, setStartTime] = useState<number>(Date.now())
+
+  // S4: the shown page is edited in place; pageSource is the server's go-ahead.
+  const editing =
+    editMode &&
+    courseEditing?.canEdit === true &&
+    currentContent?.contentType === 'page' &&
+    pageSource !== undefined
+  const editorRef = useRef<RichEditorHandle>(null)
+  const [dirty, setDirty] = useState(false)
+  const [status, setStatus] = useState<EditStatus>({ kind: 'idle' })
+  const [removed, setRemoved] = useState<string[]>([])
+  const [discardOpen, setDiscardOpen] = useState(false)
+  const discarded = useRef(false)
+  const tokenRef = useRef<string | null>(null)
+  const savedHtmlRef = useRef('')
+  useUnsavedGuard(editing && dirty)
+
+  // preserveState keeps this state across edit-mode toggles: re-seed it from fresh props.
+  useEffect(() => {
+    tokenRef.current = currentContent?.updatedAt ?? null
+    savedHtmlRef.current = pageSource ?? ''
+    setDirty(false)
+    setStatus({ kind: 'idle' })
+    setRemoved([])
+  }, [editing, currentContent?.id, currentContent?.updatedAt, pageSource])
+
+  const save = async () => {
+    const handle = editorRef.current
+    if (!handle || !currentContent || !dirty) return
+    if (status.kind === 'saving' || status.kind === 'conflict') return
+    const html = handle.getHTML()
+    if (isBlankHtml(html)) {
+      setStatus({ kind: 'empty' })
+      return
+    }
+    setStatus({ kind: 'saving' })
+    try {
+      const res = await sendJson<SaveResponse>('PUT', `/contents/${currentContent.id}`, {
+        content: html,
+        updatedAt: tokenRef.current,
+      })
+      tokenRef.current = res.item.updatedAt
+      savedHtmlRef.current = res.html
+      setRemoved(res.removed)
+      // Typed during the request: keep it, and the editor stays dirty for the next save.
+      if (handle.getHTML() === html) {
+        if (res.removed.length > 0) handle.setHTML(res.html)
+        handle.markSaved()
+      }
+      setStatus({ kind: 'saved', at: new Date() })
+    } catch (e) {
+      const error = e as SaveError
+      const body = error.body as {
+        code?: string
+        html?: string
+        item?: { updatedAt?: string | null }
+      } | null
+      if (error.kind === 'conflict') {
+        setStatus({
+          kind: 'conflict',
+          html: body?.html ?? '',
+          updatedAt: body?.item?.updatedAt ?? null,
+        })
+      } else if (body?.code === 'empty') {
+        setStatus({ kind: 'empty' })
+      } else {
+        setStatus({ kind: 'error', message: error.message })
+      }
+    }
+  }
+  // The editor binds Ctrl/Cmd+S per callback identity: give it a stable one.
+  const saveRef = useRef(save)
+  saveRef.current = save
+  const onSaveShortcut = useCallback(() => {
+    saveRef.current()
+  }, [])
+
+  const loadLatest = () => {
+    if (status.kind !== 'conflict') return
+    tokenRef.current = status.updatedAt
+    savedHtmlRef.current = status.html
+    editorRef.current?.setHTML(status.html, { clearHistory: true })
+    editorRef.current?.markSaved()
+    setRemoved([])
+    setStatus({ kind: 'idle' })
+  }
+
+  const discardChanges = () => {
+    discarded.current = true
+    editorRef.current?.setHTML(savedHtmlRef.current, { clearHistory: true })
+    editorRef.current?.markSaved()
+    // The conflict Alert is not dismissible (S4): only « Charger la dernière version » clears it.
+    setStatus((s) => (s.kind === 'conflict' ? s : { kind: 'idle' }))
+  }
 
   useEffect(() => {
     // Expand module containing current content
@@ -195,19 +351,18 @@ export default function LearnCourse({
     return allContents
   }
 
-  const getNextContent = (): CourseContent | null => {
-    if (!currentContent) return null
-    const allContents = getAllContents()
-    const currentIndex = allContents.findIndex((c) => c.id === currentContent.id)
-    return currentIndex < allContents.length - 1 ? allContents[currentIndex + 1] : null
-  }
+  // A draft shown to an editor is not in the published sidebar: no previous/next (Pitfall 1).
+  const allContents = getAllContents()
+  const currentIndex = currentContent
+    ? allContents.findIndex((c) => c.id === currentContent.id)
+    : -1
+  const inOutline = currentIndex !== -1
 
-  const getPreviousContent = (): CourseContent | null => {
-    if (!currentContent) return null
-    const allContents = getAllContents()
-    const currentIndex = allContents.findIndex((c) => c.id === currentContent.id)
-    return currentIndex > 0 ? allContents[currentIndex - 1] : null
-  }
+  const getNextContent = (): CourseContent | null =>
+    inOutline && currentIndex < allContents.length - 1 ? allContents[currentIndex + 1] : null
+
+  const getPreviousContent = (): CourseContent | null =>
+    inOutline && currentIndex > 0 ? allContents[currentIndex - 1] : null
 
   const renderModule = (module: CourseModule, depth: number = 0) => {
     const isExpanded = expandedModules.has(module.id)
@@ -313,26 +468,69 @@ export default function LearnCourse({
                   <div className="flex items-center gap-2 mb-1">
                     {getContentIcon(currentContent.contentType)}
                     <h1 className="text-xl font-bold">{currentContent.title}</h1>
+                    {!currentContent.isPublished && <Badge variant="secondary">Brouillon</Badge>}
                   </div>
                   {currentContent.description && (
                     <p className="text-sm text-muted-foreground">{currentContent.description}</p>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
-                  {progress?.status !== 'completed' && (
-                    <Button onClick={handleMarkComplete} variant="outline" size="sm">
-                      <CheckCircle className="mr-2 h-4 w-4" />
-                      Marquer comme terminé
+                {editing ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      id="page-save-status"
+                      role="status"
+                      className={
+                        ['empty', 'error', 'conflict'].includes(status.kind)
+                          ? 'text-sm text-destructive'
+                          : 'text-sm text-muted-foreground'
+                      }
+                    >
+                      {statusText(status, dirty)}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="font-normal"
+                      disabled={!dirty || status.kind === 'saving'}
+                      onClick={() => setDiscardOpen(true)}
+                    >
+                      <Undo2 className="mr-2 h-4 w-4" aria-hidden="true" />
+                      Annuler les modifications
                     </Button>
-                  )}
-                  {progress?.status === 'completed' && (
-                    <Badge variant="success">
-                      <CheckCircle className="mr-1 h-3 w-3" />
-                      Terminé
-                    </Badge>
-                  )}
-                </div>
+                    <Button variant="outline" size="sm" className="font-normal" asChild>
+                      <Link href={`/courses/${course.id}/contents/${currentContent.id}/settings`}>
+                        <Settings className="mr-2 h-4 w-4" aria-hidden="true" />
+                        Paramètres
+                      </Link>
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="font-bold"
+                      disabled={!dirty || status.kind === 'saving' || status.kind === 'conflict'}
+                      aria-busy={status.kind === 'saving' || undefined}
+                      onClick={() => save()}
+                    >
+                      <Save className="mr-2 h-4 w-4" aria-hidden="true" />
+                      Enregistrer
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    {progress?.status !== 'completed' && (
+                      <Button onClick={handleMarkComplete} variant="outline" size="sm">
+                        <CheckCircle className="mr-2 h-4 w-4" />
+                        Marquer comme terminé
+                      </Button>
+                    )}
+                    {progress?.status === 'completed' && (
+                      <Badge variant="success">
+                        <CheckCircle className="mr-1 h-3 w-3" />
+                        Terminé
+                      </Badge>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -353,7 +551,93 @@ export default function LearnCourse({
               </div>
             ) : (
               <div className="p-8 max-w-4xl mx-auto">
-                {currentContent.contentType === 'page' &&
+                {editing && (
+                  <>
+                    {removed.length > 0 && (
+                      <Alert showIcon={false} className="mb-4 pr-10">
+                        <TriangleAlert className="h-4 w-4" aria-hidden="true" />
+                        <AlertTitle>Contenu nettoyé à l'enregistrement</AlertTitle>
+                        <AlertDescription>
+                          {removedSummary(removed)}. La version enregistrée est affichée.
+                        </AlertDescription>
+                        <button
+                          type="button"
+                          onClick={() => setRemoved([])}
+                          className="absolute right-2 top-2 rounded-md p-1 opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          aria-label="Fermer le message"
+                        >
+                          <X className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </Alert>
+                    )}
+                    {status.kind === 'conflict' && (
+                      <Alert showIcon={false} className="mb-4 border-[hsl(var(--destructive))]">
+                        <AlertCircle className="h-4 w-4 text-destructive" aria-hidden="true" />
+                        <AlertTitle>Cette page a été modifiée ailleurs</AlertTitle>
+                        <AlertDescription>
+                          <p>
+                            Quelqu'un a enregistré une autre version depuis que vous l'avez ouverte.
+                            Vos modifications ne sont pas enregistrées : copiez-les si besoin, puis
+                            chargez la dernière version.
+                          </p>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="mt-3 font-normal"
+                            onClick={loadLatest}
+                          >
+                            Charger la dernière version
+                          </Button>
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                    <Suspense fallback={<EditorSkeleton variant="full" />}>
+                      <RichEditor
+                        ref={editorRef}
+                        id="page-body"
+                        initialHtml={pageSource ?? ''}
+                        variant="full"
+                        ariaLabel="Contenu de la page"
+                        placeholder="Commencez à rédiger la page…"
+                        courseId={course.id}
+                        imageMaxMb={imageMaxMb}
+                        onDirtyChange={setDirty}
+                        onSaveShortcut={onSaveShortcut}
+                      />
+                    </Suspense>
+                    <AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}>
+                      <AlertDialogContent
+                        onCloseAutoFocus={(e) => {
+                          // The trigger is disabled once clean: focus the editor instead.
+                          if (!discarded.current) return
+                          discarded.current = false
+                          e.preventDefault()
+                          editorRef.current?.focus()
+                        }}
+                      >
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Annuler les modifications ?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Les modifications faites depuis le dernier enregistrement seront
+                            perdues.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Continuer la modification</AlertDialogCancel>
+                          <AlertDialogAction
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            onClick={discardChanges}
+                          >
+                            Annuler les modifications
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </>
+                )}
+
+                {!editing &&
+                  currentContent.contentType === 'page' &&
                   (currentContent.content?.trim() ? (
                     <div
                       className="ed-content"
@@ -418,6 +702,8 @@ export default function LearnCourse({
                     Suivant
                     <ChevronRight className="ml-2 h-4 w-4" />
                   </Button>
+                ) : !inOutline ? (
+                  <div />
                 ) : (
                   <Button variant="default" asChild>
                     <Link href={`/courses/${course.id}`}>
@@ -433,6 +719,24 @@ export default function LearnCourse({
       </div>
     </>
   )
+}
+
+function statusText(status: EditStatus, dirty: boolean): string {
+  switch (status.kind) {
+    case 'saving':
+      return 'Enregistrement…'
+    case 'empty':
+      return 'Saisissez le contenu de la page.'
+    case 'error':
+      return `Échec de l'enregistrement : ${status.message}`
+    case 'conflict':
+      return 'Conflit de version'
+  }
+  if (dirty) return 'Modifications non enregistrées'
+  if (status.kind === 'saved') {
+    return `Enregistré à ${status.at.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`
+  }
+  return ''
 }
 
 // « Vidéo » content: only the two player hosts are framed (CSP frame-src); any other URL

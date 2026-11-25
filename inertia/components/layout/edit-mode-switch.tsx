@@ -13,6 +13,7 @@ export function EditModeSwitch({ id }: { id: string }) {
   const { props, component } = usePage<{
     editMode: boolean
     courseEditing?: { courseId: number; canEdit: boolean }
+    currentContent?: { id: number } | null
   }>()
   const [processing, setProcessing] = useState(false)
   const switchRef = useRef<HTMLButtonElement>(null)
@@ -29,6 +30,8 @@ export function EditModeSwitch({ id }: { id: string }) {
   if (!Object.hasOwn(FROM_BY_COMPONENT, component)) return null
   const from = FROM_BY_COMPONENT[component as keyof typeof FROM_BY_COMPONENT]
   const courseId = props.courseEditing.courseId
+  // On /learn the server keeps the user on the shown page when it is a page of this course.
+  const contentId = from === 'learn' ? props.currentContent?.id : undefined
 
   return (
     <div className="flex items-center gap-2">
@@ -44,7 +47,7 @@ export function EditModeSwitch({ id }: { id: string }) {
         onCheckedChange={(next) =>
           router.post(
             '/edit-mode',
-            { enabled: next, courseId, from },
+            { enabled: next, courseId, from, ...(contentId ? { contentId } : {}) },
             {
               preserveScroll: true,
               // Inertia defaults preserveState to false, which remounts the page: tab, expansion and focus would be lost.
