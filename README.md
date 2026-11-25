@@ -15,13 +15,14 @@ An open-source alternative to the dominant Learning Management Systems, built wi
 Available today:
 
 - **Course builder**: drag-and-drop sections and content, inline editing with autosave, bulk actions (publish, move, duplicate, shift dates)
+- **Page content and media**: a rich page editor, usable directly on the learner view, with headings, tables, callouts, code blocks, a six-colour palette that stays readable in dark mode, and YouTube or Vimeo videos without tracking cookies. Uploaded images are resized, converted to WebP and stripped of their metadata (including GPS position), deduplicated, access-checked per course, and cleaned up automatically when unused. Pasted or hand-written HTML is cleaned on save and on display, and the teacher is told what was removed. See [docs/PAGE_CONTENT.md](docs/PAGE_CONTENT.md).
 - **Assignments, rubrics and grades**: text, file, online text and offline assignments; points, percentage, letter or pass/fail grading; late submissions, multiple attempts, weighted gradebook
 - **Roles and enrollment**: four roles (admin, manager, teacher, student); self, manual, key, on-request and bulk enrollment; cohorts and groups
 - **Security**: MFA/2FA (TOTP), Google and GitHub login, CSP headers, rate limiting, PII encryption, uniform authorization policies
 - **Data sovereignty and GDPR**: self-hosted on PostgreSQL, MySQL, MariaDB or SQLite; audit log, terms consent versioning, data export, account anonymization
 - **Accessibility and sobriety**: installable PWA with offline fallback, self-hosted fonts, automated accessibility checks (axe-core, jsx-a11y). No accessibility certification is claimed.
 
-Planned work (page editor, AI governance, interoperability) is listed in the [Roadmap](#roadmap).
+Planned work (AI governance, interoperability) is listed in the [Roadmap](#roadmap).
 
 ## 🛠️ Tech Stack
 
