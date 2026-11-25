@@ -29,7 +29,7 @@ key-files:
     - tests/browser/builder.spec.ts
 decisions:
   - "The flagged description renders as React text with whitespace-pre-line until 06-14 adds the sanitized HTML"
-  - "Page row links are real <a href> menu items (Inertia Link), so they open in a new tab and tests read the href"
+  - "Page row links are real <a href> menu items (Inertia Link), so they can be opened in a new tab and tests read the href"
   - "The chooser scrolls (max-h calc(100vh-2rem)): it is about 770px tall and was cut off at 720px"
 metrics:
   duration: ~40 min
