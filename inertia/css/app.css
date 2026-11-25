@@ -1001,3 +1001,53 @@ html [data-sonner-toaster][data-sonner-theme='light'] {
     margin-bottom: 0;
   }
 }
+
+/*
+|--------------------------------------------------------------------------
+| Rich editor chrome - UI-SPEC S5/S7
+|--------------------------------------------------------------------------
+| Editor-only states, never part of the stored HTML. Tiptap injects the
+| ProseMirror base rules; these set their colours for both modes.
+*/
+.ProseMirror:focus-visible {
+  outline: var(--focus-ring-width) solid hsl(var(--ring));
+  outline-offset: calc(-1 * var(--focus-ring-width));
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: hsl(var(--muted-foreground));
+}
+
+.ProseMirror img.ProseMirror-selectednode,
+.ProseMirror .ed-video.ProseMirror-selectednode {
+  outline: var(--focus-ring-width) solid hsl(var(--ring));
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* A click selects the embed instead of starting the player. */
+.ed-video-overlay {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.ProseMirror .ProseMirror-gapcursor::after {
+  border-top-color: hsl(var(--foreground));
+}
+
+.ProseMirror :is(td, th) {
+  position: relative;
+}
+
+.ProseMirror .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: hsl(var(--primary) / 0.15);
+}
