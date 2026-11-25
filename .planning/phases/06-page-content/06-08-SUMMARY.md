@@ -76,6 +76,7 @@ It never rejects. A 413 maps to `too_large`. A redirect, or a response that is n
 | 1 fix | 9417afd | pure rule moved to `leave_guard.ts` (see deviation 1) |
 | 2 Link/video dialogs, code-block picker | d3deec0 | |
 | 3 Image dialog, upload helper, paste/drop | 3a0e1a7 | |
+| Review fix | 53aaeec | inclusive link mark (see deviation 3) |
 
 ## Verification
 
@@ -88,7 +89,7 @@ It never rejects. A 413 maps to `too_large`. A redirect, or a response that is n
   - « Texte brut » appears once;
   - the five image errors on 5 lines;
   - no `target=` in the link dialog and no « Depuis une adresse » in the image dialog.
-- **Browser harness:** an esbuild bundle of `RichEditor` plus Playwright with mocked image routes, kept in the git-ignored `.cache/w608` and deleted afterwards. All 34 checks pass:
+- **Browser harness:** an esbuild bundle of `RichEditor` plus Playwright with mocked image routes, kept in the git-ignored `.cache/w608` and deleted afterwards. 33 of 34 routed checks pass, plus 4 of 4 for the CSRF case against a real server:
   - **Link:**
     - Ctrl+K on a selection applies `<a href="/courses/2">monde</a>`;
     - `javascript:` and `//evil.test` are refused;
@@ -127,12 +128,25 @@ It never rejects. A 413 maps to `too_large`. A redirect, or a response that is n
 - `jsx-a11y/no-autofocus`. Radix Dialog already focuses the first field, which is the address input.
 - **Commit:** d3deec0
 
-**3. Plan text vs. environment**
+**3. [Rule 1 - Bug] Inserted links swallowed the text typed after them**
+- **Found during:** final review
+- **Issue:** the Link mark is `inclusive` when `autolink` is on. After the link dialog, or the video dialog's link fallback, inserted text with an empty selection, the next typed characters went inside the `<a>`.
+- **Fix:** `.unsetMark('link')` after `insertContent`.
+- **Verified in the browser:** this produces `<a href="https://example.com">le site</a> suite`.
+- **Commit:** 53aaeec
+
+**4. Plan text vs. environment**
 - Verification ran from the worktree on Node 24 (orchestrator instruction), not with `cd` to the main checkout on fnm Node 22.
 
 ## TDD Gate Compliance
 
 Task 1 is `tdd="true"`, but the spec and the implementation landed together in be7d2f6, with no separate RED commit. The spec was written against the behaviour block and passes; the RED/GREEN split is missing from the git history.
+
+## Notes for downstream plans
+
+- **06-13:** match the image `unreadable` error on the prefix « Ce fichier n'est pas une image lisible ». The full copy extends S7.
+- **Code block:** the NodeView wraps `<pre>` in a `div[data-node-view-wrapper]`. In the editor only, `.ed-content > :first-child { margin-top: 0 }` therefore does not reach a code block that opens the page. Stored HTML is unaffected.
+- **`leave_guard.ts`** is an extra file not listed in `files_modified`.
 
 ## Known Stubs
 
@@ -149,4 +163,4 @@ None. The XHR upload goes to the existing 06-05 endpoint. T-06-27..T-06-30 are m
 ## Self-Check: PASSED
 
 - All 8 created files exist, and the 2 modified files are committed.
-- Commits be7d2f6, 9417afd, d3deec0 and 3a0e1a7 are on the worktree branch.
+- Commits be7d2f6, 9417afd, d3deec0, 3a0e1a7 and 53aaeec are on the worktree branch.
