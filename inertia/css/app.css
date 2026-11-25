@@ -909,6 +909,24 @@ html [data-sonner-toaster][data-sonner-theme='light'] {
     color: hsl(var(--ed-subtle));
   }
 
+  /* Code highlighting (UI-SPEC S8, D-19): render-only hljs spans and editor decorations. */
+  .ed-content :is(.hljs-keyword, .hljs-tag, .hljs-built_in) {
+    color: hsl(var(--ed-emphasis));
+  }
+  .ed-content :is(.hljs-string, .hljs-attribute) {
+    color: hsl(var(--ed-success));
+  }
+  .ed-content :is(.hljs-number, .hljs-literal) {
+    color: hsl(var(--ed-warning));
+  }
+  .ed-content :is(.hljs-title, .hljs-function, .hljs-attr, .hljs-name) {
+    color: hsl(var(--ed-info));
+  }
+  .ed-content .hljs-comment {
+    color: hsl(var(--ed-subtle));
+    font-style: italic;
+  }
+
   .ed-content
     :is(
       .ed-mark-emphasis,

@@ -11,7 +11,7 @@ The editor can only produce the formatting below. The same list is enforced by t
 - **Colours**: a palette of six named colours (emphasis, information, success, warning, danger, subtle) for text, and the same six as highlights. Colours come from the theme, so they stay readable in light and dark mode. Free colours (`style="color: …"`) are not kept.
 - **Lists**: bulleted and numbered, nested.
 - **Blocks**: quotations, horizontal rules, tables with a header row and merged cells, and four callouts (« À retenir », « Attention », « Exemple », « Conseil »), announced to screen readers as notes.
-- **Code blocks** with a language picker (JavaScript, Python, SQL, HTML and others, or « Texte brut »). Code blocks can be reached with the keyboard.
+- **Code blocks** with a language picker (JavaScript, Python, SQL, HTML and others, or « Texte brut »). Code blocks can be reached with the keyboard. Code is coloured by language (keywords, strings, numbers, names, comments) with the same palette colours in light and dark mode; « Texte brut » stays uncoloured. The colours are added in the editor and when the page is displayed, never saved: the stored HTML keeps only the `language-*` class, and learners download no highlighting script.
 - **Links**: `https`, `http`, `mailto` and platform paths (`/courses/…`).
 - **Images** uploaded to the platform (see below).
 - **Videos** from YouTube and Vimeo (see below).

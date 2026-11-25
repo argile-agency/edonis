@@ -1,7 +1,23 @@
 import type { AnyExtension, Attributes } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import Heading from '@tiptap/extension-heading'
-import CodeBlock from '@tiptap/extension-code-block'
+import { CodeBlockLowlight } from '@tiptap/extension-code-block-lowlight'
+import { createLowlight } from 'lowlight'
+import bash from 'highlight.js/lib/languages/bash'
+import c from 'highlight.js/lib/languages/c'
+import cpp from 'highlight.js/lib/languages/cpp'
+import csharp from 'highlight.js/lib/languages/csharp'
+import css from 'highlight.js/lib/languages/css'
+import java from 'highlight.js/lib/languages/java'
+import javascript from 'highlight.js/lib/languages/javascript'
+import json from 'highlight.js/lib/languages/json'
+import markdown from 'highlight.js/lib/languages/markdown'
+import php from 'highlight.js/lib/languages/php'
+import python from 'highlight.js/lib/languages/python'
+import sql from 'highlight.js/lib/languages/sql'
+import typescript from 'highlight.js/lib/languages/typescript'
+import xml from 'highlight.js/lib/languages/xml'
+import yaml from 'highlight.js/lib/languages/yaml'
 import TextAlign from '@tiptap/extension-text-align'
 import Image from '@tiptap/extension-image'
 import { Table, TableCell, TableHeader, TableKit } from '@tiptap/extension-table'
@@ -67,7 +83,29 @@ const EdHeading = Heading.extend({
   addKeyboardShortcuts: () => ({}),
 })
 
-const EdCodeBlock = CodeBlock.extend({
+// Same grammars as the server pass (app/helpers/code_highlight.ts); xml also answers to « html ».
+// Lowlight colours through decorations, which are never serialized: stored HTML is unchanged.
+const grammars = createLowlight({
+  bash,
+  c,
+  cpp,
+  csharp,
+  css,
+  java,
+  javascript,
+  json,
+  markdown,
+  php,
+  python,
+  sql,
+  typescript,
+  xml,
+  yaml,
+})
+// « Texte brut » (no language) stays uncoloured, as on the learner side: no auto-detection.
+const lowlight = { ...grammars, highlightAuto: () => ({ type: 'root' as const, children: [] }) }
+
+const EdCodeBlock = CodeBlockLowlight.extend({
   addKeyboardShortcuts() {
     const shortcuts = { ...this.parent?.() }
     delete shortcuts['Mod-Alt-c']
@@ -142,6 +180,7 @@ export function buildExtensions(variant: EditorVariant, placeholder: string): An
     ...(full
       ? [
           EdCodeBlock.configure({
+            lowlight,
             languageClassPrefix: 'language-',
             defaultLanguage: null,
             HTMLAttributes: {},
