@@ -380,6 +380,10 @@ router
       .as('courses.images.store')
       .use(pageImagesThrottle)
     router
+      .post('/courses/:id/images/import', [PageImagesController, 'import'])
+      .as('courses.images.import')
+      .use(pageImagesThrottle)
+    router
       .get('/courses/:id/images/:fileId', [PageImagesController, 'show'])
       .as('courses.images.show')
   })

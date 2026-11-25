@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react'
 import type { Editor } from '@tiptap/react'
-import { ImagePlus } from 'lucide-react'
+import { Globe, ImagePlus, Upload as UploadIcon } from 'lucide-react'
 import { Button } from '~/components/ui/button'
 import { Checkbox } from '~/components/ui/checkbox'
 import {
@@ -10,10 +10,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from '~/components/ui/dialog'
+import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Progress } from '~/components/ui/progress'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { Textarea } from '~/components/ui/textarea'
-import { formatCap, formatMo, uploadImage, type UploadResult } from '~/lib/upload_image'
+import {
+  formatCap,
+  formatMo,
+  importImage,
+  uploadImage,
+  type UploadResult,
+} from '~/lib/upload_image'
 
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif']
@@ -29,6 +37,7 @@ type Ready = {
 type Upload =
   | { status: 'idle' }
   | { status: 'uploading'; percent: number }
+  | { status: 'importing' }
   | { status: 'error'; failure: Failure; ext: string }
   | ({ status: 'ready' } & Ready)
 
@@ -45,6 +54,18 @@ function errorText({ failure, ext }: { failure: Failure; ext: string }, capMb?: 
       const max = cap === undefined ? 'la taille maximale' : `${formatCap(cap)} maximum`
       return `Image trop lourde : ${size}${max}. Réduisez-la ou compressez-la, puis réessayez.`
     }
+    case 'invalid':
+      return 'Adresse non valide. Saisissez une adresse qui commence par https:// ou http://.'
+    case 'ssrf':
+      return "Cette adresse n'est pas autorisée : elle pointe vers un réseau interne. Utilisez une adresse publique."
+    case 'timeout':
+      return "Le site n'a pas répondu à temps. Réessayez, ou téléchargez l'image puis téléversez-la."
+    case 'not_image':
+      return 'Cette adresse ne renvoie pas une image JPG, PNG, WebP ou GIF.'
+    case 'http':
+      return failure.status
+        ? `Impossible de récupérer l'image (erreur ${failure.status}). Vérifiez l'adresse.`
+        : "Impossible de récupérer l'image. Vérifiez l'adresse."
     case 'unreadable':
       // The server's pixel limit counts every frame, so a long animated GIF lands here too.
       return "Ce fichier n'est pas une image lisible, ou c'est une animation trop longue. Essayez une autre image."
@@ -97,6 +118,8 @@ export default function ImageDialog({
   )
   const [altError, setAltError] = useState(false)
   const [dragging, setDragging] = useState(false)
+  const [tab, setTab] = useState('upload')
+  const [address, setAddress] = useState('')
   const lastFile = useRef<File | null>(null)
   const controller = useRef<AbortController | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -129,6 +152,33 @@ export default function ImageDialog({
             size: result.size,
           }
         : { status: 'error', failure: result, ext }
+    )
+  }
+
+  const startImport = async () => {
+    controller.current?.abort()
+    lastFile.current = null
+    const url = address.trim()
+    if (!/^https?:\/\/\S+$/i.test(url)) {
+      return setUpload({ status: 'error', failure: { ok: false, code: 'invalid' }, ext: '' })
+    }
+    const current = new AbortController()
+    controller.current = current
+    setUpload({ status: 'importing' })
+    const result = await importImage(courseId, url)
+    if (current.signal.aborted) return
+    const name = decodeURIComponent(new URL(url).pathname.split('/').pop() || '') || url
+    setUpload(
+      result.ok
+        ? {
+            status: 'ready',
+            url: result.url,
+            width: result.width,
+            height: result.height,
+            name,
+            size: result.size,
+          }
+        : { status: 'error', failure: result, ext: '' }
     )
   }
 
@@ -172,9 +222,11 @@ export default function ImageDialog({
       ? upload.percent < 100
         ? `Envoi en cours… ${upload.percent} %`
         : "Optimisation de l'image…"
-      : upload.status === 'error'
-        ? errorText(upload, imageMaxMb)
-        : ''
+      : upload.status === 'importing'
+        ? 'Import en cours…'
+        : upload.status === 'error'
+          ? errorText(upload, imageMaxMb)
+          : ''
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -211,48 +263,98 @@ export default function ImageDialog({
             </div>
           </div>
         ) : (
-          <div
-            className={
-              'rounded-lg border-2 border-dashed p-6 text-center' +
-              (dragging ? ' border-primary bg-muted' : '')
-            }
-            onDragOver={(event) => {
-              event.preventDefault()
-              setDragging(true)
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={onDrop}
-          >
-            <ImagePlus className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
-            <Button
-              type="button"
-              variant="outline"
-              className="mt-2 font-normal"
-              disabled={upload.status === 'uploading'}
-              onClick={() => fileInput.current?.click()}
-              aria-describedby="image-file-help"
-            >
-              Choisir une image
-            </Button>
-            <input
-              ref={fileInput}
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              className="hidden"
-              tabIndex={-1}
-              aria-hidden="true"
-              onChange={(event) => {
-                const file = event.target.files?.[0]
-                event.target.value = ''
-                if (file) void start(file)
-              }}
-            />
-            <p id="image-file-help" className="mt-2 text-sm text-muted-foreground">
-              JPG, PNG, WebP ou GIF
-              {imageMaxMb !== undefined && `, ${formatCap(imageMaxMb)} maximum`}. Vous pouvez aussi
-              déposer l'image ici.
-            </p>
-          </div>
+          <Tabs value={tab} onValueChange={setTab}>
+            <TabsList aria-label="Source de l'image">
+              <TabsTrigger value="upload" className="gap-2">
+                <UploadIcon className="h-4 w-4" aria-hidden="true" />
+                Téléverser
+              </TabsTrigger>
+              <TabsTrigger value="url" className="gap-2">
+                <Globe className="h-4 w-4" aria-hidden="true" />
+                Depuis une adresse
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="upload">
+              <div
+                className={
+                  'rounded-lg border-2 border-dashed p-6 text-center' +
+                  (dragging ? ' border-primary bg-muted' : '')
+                }
+                onDragOver={(event) => {
+                  event.preventDefault()
+                  setDragging(true)
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={onDrop}
+              >
+                <ImagePlus className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mt-2 font-normal"
+                  disabled={upload.status === 'uploading'}
+                  onClick={() => fileInput.current?.click()}
+                  aria-describedby="image-file-help"
+                >
+                  Choisir une image
+                </Button>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="hidden"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0]
+                    event.target.value = ''
+                    if (file) void start(file)
+                  }}
+                />
+                <p id="image-file-help" className="mt-2 text-sm text-muted-foreground">
+                  JPG, PNG, WebP ou GIF
+                  {imageMaxMb !== undefined && `, ${formatCap(imageMaxMb)} maximum`}. Vous pouvez
+                  aussi déposer l'image ici.
+                </p>
+              </div>
+            </TabsContent>
+            <TabsContent value="url">
+              <form
+                className="grid gap-2"
+                noValidate
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  // React events cross the portal: never submit an enclosing page form
+                  event.stopPropagation()
+                  void startImport()
+                }}
+              >
+                <Label htmlFor="image-url">Adresse de l'image (obligatoire)</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="image-url"
+                    type="url"
+                    placeholder="https://…"
+                    value={address}
+                    onChange={(event) => setAddress(event.target.value)}
+                    aria-describedby="image-url-help"
+                  />
+                  <Button
+                    type="submit"
+                    variant="outline"
+                    className="font-normal"
+                    disabled={upload.status === 'importing'}
+                  >
+                    Importer
+                  </Button>
+                </div>
+                <p id="image-url-help" className="text-sm text-muted-foreground">
+                  L'image est copiée sur la plateforme : elle reste affichée même si le site
+                  d'origine la retire.
+                </p>
+              </form>
+            </TabsContent>
+          </Tabs>
         )}
 
         {upload.status === 'uploading' && (

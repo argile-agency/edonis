@@ -40,3 +40,8 @@ updatePageSettingsValidator.messagesProvider = messages
 export const createPageQueryValidator = vine.compile(
   vine.object({ section: vine.number().positive() })
 )
+
+/** Copy-from-URL image import (06-17). The scheme, host and port are checked by safeFetchToFile. */
+export const pageImageImportValidator = vine.compile(
+  vine.object({ url: vine.string().trim().minLength(1).maxLength(2000) })
+)

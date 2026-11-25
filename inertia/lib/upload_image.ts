@@ -1,10 +1,24 @@
-import { xsrfToken } from './builder_save_queue'
+import { sendJson, xsrfToken } from './builder_save_queue'
 
 export type UploadResult =
   | { ok: true; fileId: number; url: string; width: number; height: number; size: number }
   | {
       ok: false
-      code: 'too_large' | 'type' | 'svg' | 'unreadable' | 'failed' | 'session'
+      code:
+        | 'too_large'
+        | 'type'
+        | 'svg'
+        | 'unreadable'
+        | 'failed'
+        | 'session'
+        // Import from an address only
+        | 'invalid'
+        | 'ssrf'
+        | 'timeout'
+        | 'not_image'
+        | 'http'
+      /** http: remote status, absent when the site was unreachable */
+      status?: number
       /** too_large: bytes */
       size?: number
       /** too_large: Mo */
@@ -59,6 +73,27 @@ export function uploadImage(
     body.append('image', file)
     xhr.send(body)
   })
+}
+
+const IMPORT_CODES = ['too_large', 'svg', 'invalid', 'ssrf', 'timeout', 'not_image', 'http']
+
+/** POST /courses/:id/images/import: the server copies the image (D-12). */
+export async function importImage(courseId: number, url: string): Promise<UploadResult> {
+  try {
+    const data = await sendJson<Omit<Extract<UploadResult, { ok: true }>, 'ok'>>(
+      'POST',
+      `/courses/${courseId}/images/import`,
+      { url }
+    )
+    return { ok: true, ...data }
+  } catch (error: any) {
+    if (error?.kind === 'session') return { ok: false, code: 'session' }
+    const body = error?.body
+    if (error?.status === 422 && IMPORT_CODES.includes(body?.code)) {
+      return { ok: false, code: body.code, size: body.size, cap: body.cap, status: body.status }
+    }
+    return { ok: false, code: 'failed' }
+  }
 }
 
 const number = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })

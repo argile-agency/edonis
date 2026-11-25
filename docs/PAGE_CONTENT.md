@@ -62,6 +62,10 @@ Every uploaded image is re-encoded on the server:
 
 A phone photo of several megabytes usually ends up at a few hundred kilobytes, and no personal data leaves the teacher's device through the image.
 
+### Images from an address
+
+The « Depuis une adresse » tab of the image dialog copies a public image onto the platform: the server downloads it once, then it goes through the same checks and optimisation as an upload. Pages never point at the original site, so learners' browsers do not contact it (no tracking) and the image stays visible if the site removes it. The download is refused for internal addresses (loopback, private networks, link-local such as the cloud metadata address `169.254.169.254`, and their IPv6 and encoded forms), including through redirects; only `http`/`https` on ports 80 and 443 are accepted, with at most 3 redirects, 10 seconds and the size cap. The server needs outbound HTTP(S) access for this to work; when it has none, imports fail with « Impossible de récupérer l'image » and uploads keep working.
+
 ### Storage and access
 
 Images are stored with the other course files, outside the web root, and deduplicated: the same image uploaded twice is stored once. They are served at `/courses/:id/images/:fileId` only to people who can see the course content that uses them (and to the course staff while editing).
