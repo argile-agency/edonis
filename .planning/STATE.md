@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v0.1
 milestone_name: milestone
 status: executing
-stopped_at: Phase 6 planned (18 plans, 10 waves, checker passed 2026-11-24)
+stopped_at: Phase 6 executing — waves 1-4 merged (12/18 plans), gate green 2026-11-25
 last_updated: "2026-11-24T12:00:00.000Z"
 last_activity: 2026-11-24
 progress:
   total_phases: 21
   completed_phases: 8
   total_plans: 82
-  completed_plans: 61
+  completed_plans: 73
   percent: 38
 ---
 
