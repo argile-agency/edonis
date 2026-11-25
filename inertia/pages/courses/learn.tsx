@@ -245,7 +245,8 @@ export default function LearnCourse({
     discarded.current = true
     editorRef.current?.setHTML(savedHtmlRef.current, { clearHistory: true })
     editorRef.current?.markSaved()
-    setStatus({ kind: 'idle' })
+    // The conflict Alert is not dismissible (S4): only « Charger la dernière version » clears it.
+    setStatus((s) => (s.kind === 'conflict' ? s : { kind: 'idle' }))
   }
 
   useEffect(() => {
