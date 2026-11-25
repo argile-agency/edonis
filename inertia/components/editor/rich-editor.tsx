@@ -5,6 +5,8 @@ import { cn } from '~/lib/utils'
 import { buildExtensions, type EditorVariant } from './extensions'
 import SourceMode, { compactHtml, prettyHtml } from './source-mode'
 import Toolbar from './toolbar'
+import LinkDialog from './dialogs/link-dialog'
+import VideoDialog from './dialogs/video-dialog'
 
 /**
  * Client-only rich editor (UI-SPEC S4–S6). Consumers lazy-load it:
@@ -125,6 +127,13 @@ const RichEditor = forwardRef<RichEditorHandle, RichEditorProps>(function RichEd
     [editor]
   )
 
+  // S7: on close, focus goes back to the editor at the insertion point (the selection is kept).
+  const closeDialog = () => {
+    setDialog(null)
+    setPendingImageFile(null)
+    requestAnimationFrame(() => editor?.commands.focus())
+  }
+
   const focusToolbar = () =>
     rootRef.current?.querySelector<HTMLElement>('[role="toolbar"] [tabindex="0"]')?.focus()
 
@@ -200,6 +209,10 @@ const RichEditor = forwardRef<RichEditorHandle, RichEditorProps>(function RichEd
           onToggleSource={toggleSource}
           onOpenDialog={setDialog}
         />
+        {editor && dialog === 'link' && <LinkDialog editor={editor} onClose={closeDialog} />}
+        {editor && full && dialog === 'video' && (
+          <VideoDialog editor={editor} onClose={closeDialog} />
+        )}
         {source !== null && (
           <SourceMode id={id} value={source} onChange={setSource} minHeightClass={minHeightClass} />
         )}
