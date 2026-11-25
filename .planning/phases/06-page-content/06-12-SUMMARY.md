@@ -66,6 +66,7 @@ Teachers can now edit a page body on `/learn`, where learners read it. Turning o
 - **Status texts** follow the S4 table. « Enregistrer » is disabled when the editor is clean, while saving, and during a conflict. « Annuler les modifications » is disabled when clean and while saving.
 - **Focus after a discard** goes to the editor through `onCloseAutoFocus`, because the trigger button is disabled by then.
 - **Edit-mode toggles use `preserveState`.** Because of this, the token, the last saved HTML, the status and the notices are re-seeded from props whenever `editing`, the content id, `updatedAt` or `pageSource` changes.
+- **Discarding during a conflict keeps the conflict Alert.** S4 says it cannot be dismissed, so only « Charger la dernière version » clears it (fbc1ad1, review fix).
 - **« Paramètres »** links to `/courses/:id/contents/:contentId/settings`. That page component comes from 06-11, built in a parallel worktree, so no test clicks it here.
 
 ## Deviations from Plan
