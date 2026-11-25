@@ -20,7 +20,13 @@ import CourseStructureService, {
 import { syncPageImages } from '#services/page_image_attach_service'
 import { imageMaxMb } from '../helpers/image_cap.js'
 import { inclusiveEnd } from '../helpers/date_shift.js'
-import { formatRemoved, isEmptyRich, mergeRemoved, sanitizeRich } from '../helpers/rich_html.js'
+import {
+  formatRemoved,
+  isEmptyRich,
+  mergeRemoved,
+  sanitizeRich,
+  saveDescription,
+} from '../helpers/rich_html.js'
 
 /** Thrown inside the create transaction to roll it back when only refused images remained. */
 class EmptyPage extends Error {}
@@ -69,6 +75,7 @@ export default class PageContentsController {
       const outcome = await db.transaction(async (trx) => {
         const created = await CourseStructureService.createContent(trx, course.id, moduleId, {
           ...fields,
+          description: saveDescription(fields.description),
           contentType: 'page',
           content: clean.html,
           isPublished: fields.isPublished ?? false,
@@ -142,7 +149,9 @@ export default class PageContentsController {
       return response.redirect().back()
     }
 
-    await page.merge({ ...fields, ...dates }).save()
+    await page
+      .merge({ ...fields, description: saveDescription(fields.description), ...dates })
+      .save()
 
     session.flash('success', 'Paramètres enregistrés.')
     return redirectAfterSave(response, course.id, page.id, redirectTo)

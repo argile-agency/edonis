@@ -30,7 +30,13 @@ import CourseStructureService, {
 } from '#services/course_structure_service'
 import { EDIT_MODE_KEY, isEditModeOn, type EditModeState } from '../helpers/edit_mode.js'
 import { inclusiveEnd } from '../helpers/date_shift.js'
-import { formatRemoved, isEmptyRich, mergeRemoved, sanitizeRich } from '../helpers/rich_html.js'
+import {
+  formatRemoved,
+  isEmptyRich,
+  mergeRemoved,
+  sanitizeRich,
+  saveDescription,
+} from '../helpers/rich_html.js'
 import { imageMaxMb } from '../helpers/image_cap.js'
 import { syncPageImages } from '#services/page_image_attach_service'
 
@@ -153,6 +159,13 @@ export default class CourseContentsController {
     const shownContent = currentContent?.serialize()
     if (shownContent?.contentType === 'page' && shownContent.content) {
       shownContent.content = sanitizeRich(shownContent.content, 'page', 'render').html
+    }
+    if (shownContent?.contentType === 'page' && shownContent.description) {
+      shownContent.description = sanitizeRich(
+        shownContent.description,
+        'description',
+        'render'
+      ).html
     }
 
     // In-place editor source: the save profile, so render-only attributes never reach it
@@ -470,6 +483,9 @@ export default class CourseContentsController {
     const created = await db.transaction(async (trx) => {
       const row = await CourseStructureService.createContent(trx, courseId, moduleId, {
         ...attributes,
+        ...(attributes.contentType === 'page'
+          ? { description: saveDescription(attributes.description) }
+          : {}),
         ...(clean ? { content: clean.html } : {}),
         availableFrom: availableFrom ? DateTime.fromJSDate(availableFrom) : null,
         availableUntil: availableUntil ? inclusiveEnd(DateTime.fromJSDate(availableUntil)) : null,
@@ -552,6 +568,7 @@ export default class CourseContentsController {
       await content
         .merge({
           ...changes,
+          ...(isPage ? { description: saveDescription(changes.description) } : {}),
           ...(html === undefined ? {} : { content: html }),
           ...dates,
           dueDate: dueDate ? DateTime.fromJSDate(dueDate) : undefined,

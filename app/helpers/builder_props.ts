@@ -2,6 +2,7 @@ import type { QueryClientContract } from '@adonisjs/lucid/types/database'
 import db from '@adonisjs/lucid/services/db'
 import CourseModule from '#models/course_module'
 import CourseContent from '#models/course_content'
+import { sanitizeRich } from './rich_html.js'
 import type { BuilderContent, BuilderSection } from '../../inertia/lib/builder_tree.js'
 
 /**
@@ -68,7 +69,11 @@ export async function loadBuilderStructure(
       moduleId: c.moduleId,
       contentType: c.contentType,
       title: c.title,
-      description: c.description,
+      // Page descriptions are rich HTML injected by the outline (06-14)
+      description:
+        c.contentType === 'page' && c.description
+          ? sanitizeRich(c.description, 'description', 'render').html
+          : c.description,
       showDescription: Boolean(c.showDescription),
       order: c.order,
       isPublished: Boolean(c.isPublished),

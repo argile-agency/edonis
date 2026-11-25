@@ -286,6 +286,13 @@ export function isEmptyRich(html: string): boolean {
   return html.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;|\s/g, '') === ''
 }
 
+/** A page description as stored (PAGE-06): description profile, empty → null, not sent stays undefined. */
+export function saveDescription(text: string | null | undefined): string | null | undefined {
+  if (!text) return text
+  const html = sanitizeRich(text, 'description', 'save').html
+  return isEmptyRich(html) ? null : html
+}
+
 /** Merges removal reports, keeping first-occurrence order without duplicates. */
 export function mergeRemoved(...lists: string[][]): string[] {
   return [...new Set(lists.flat())]

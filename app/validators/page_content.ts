@@ -1,6 +1,6 @@
 import vine, { SimpleMessagesProvider } from '@vinejs/vine'
 
-/** Page form (UI-SPEC S3). The description stays plain text until 06-14. */
+/** Page form (UI-SPEC S3). The description is rich HTML, sanitized by the controller (06-14). */
 const settingsFields = {
   title: vine.string().trim().minLength(1).maxLength(255),
   description: vine.string().trim().maxLength(20000).nullable().optional(),
