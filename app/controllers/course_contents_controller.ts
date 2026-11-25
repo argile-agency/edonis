@@ -567,8 +567,8 @@ export default class CourseContentsController {
           : { item: savedItem(content) }
       )
     }
-    const report = removed.length > 0 ? ` ${formatRemoved(removed)}.` : ''
-    session.flash('success', `Contenu mis à jour avec succès.${report}`)
+    const report = removed.length > 0 ? `. ${formatRemoved(removed)}.` : ''
+    session.flash('success', `Contenu mis à jour avec succès${report}`)
     return response.redirect().back()
   }
 
