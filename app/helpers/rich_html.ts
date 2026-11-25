@@ -276,3 +276,17 @@ export function formatRemoved(labels: string[]): string {
   const head = `${n} ${n > 1 ? 'éléments retirés' : 'élément retiré'} : ${labels.slice(0, 5).join(', ')}`
   return n > 5 ? `${head} et ${n - 5} autre(s)` : head
 }
+
+/**
+ * Whether sanitized page HTML shows nothing: no text and no image, video, rule or table.
+ * Only for `sanitizeRich` output, where a tag regex is reliable.
+ */
+export function isEmptyRich(html: string): boolean {
+  if (/<(img|iframe|hr|table)\b/i.test(html)) return false
+  return html.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;|\s/g, '') === ''
+}
+
+/** Merges removal reports, keeping first-occurrence order without duplicates. */
+export function mergeRemoved(...lists: string[][]): string[] {
+  return [...new Set(lists.flat())]
+}

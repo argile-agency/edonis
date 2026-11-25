@@ -49,8 +49,8 @@ export const createContentValidator = vine.compile(
     moduleId: vine.number(),
     contentType: vine.enum(['page', 'file', 'video', 'link', 'assignment', 'quiz']),
     title: vine.string().trim().minLength(1).maxLength(255),
-    description: vine.string().trim().optional(),
-    content: vine.string().optional(),
+    description: vine.string().trim().maxLength(20000).optional(),
+    content: vine.string().maxLength(1_000_000).optional(),
     fileUrl: vine.string().trim().url().maxLength(500).optional(),
     fileName: vine.string().trim().maxLength(255).optional(),
     fileSize: vine.number().optional(),
@@ -75,8 +75,8 @@ export const createContentValidator = vine.compile(
 export const updateContentValidator = vine.compile(
   vine.object({
     title: vine.string().trim().minLength(1).maxLength(255).optional(),
-    description: vine.string().trim().nullable().optional(),
-    content: vine.string().optional(),
+    description: vine.string().trim().maxLength(20000).nullable().optional(),
+    content: vine.string().maxLength(1_000_000).optional(),
     fileUrl: vine.string().trim().url().maxLength(500).optional(),
     fileName: vine.string().trim().maxLength(255).optional(),
     fileSize: vine.number().optional(),

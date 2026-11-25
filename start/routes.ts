@@ -39,6 +39,7 @@ const AuditLogsController = () => import('#controllers/audit_logs_controller')
 const AppSettingsController = () => import('#controllers/app_settings_controller')
 const FilesController = () => import('#controllers/files_controller')
 const PageImagesController = () => import('#controllers/page_images_controller')
+const PageContentsController = () => import('#controllers/page_contents_controller')
 const EditModeController = () => import('#controllers/edit_mode_controller')
 const AdminHubController = () => import('#controllers/admin_hub_controller')
 
@@ -422,6 +423,16 @@ router
     router
       .post('/modules/:moduleId/contents/reorder', [CourseContentsController, 'reorderContents'])
       .as('modules.contents.reorder')
+
+    // Page form (create, settings); the body is saved in place through contents.update
+    router.get('/courses/:id/pages/create', [PageContentsController, 'create']).as('pages.create')
+    router.post('/courses/:id/pages', [PageContentsController, 'store']).as('pages.store')
+    router
+      .get('/courses/:id/contents/:contentId/settings', [PageContentsController, 'settings'])
+      .as('contents.settings')
+    router
+      .put('/courses/:id/contents/:contentId/settings', [PageContentsController, 'updateSettings'])
+      .as('contents.settings.update')
 
     // Bulk actions (JSON, all-or-nothing)
     router
