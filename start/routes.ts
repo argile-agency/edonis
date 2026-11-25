@@ -15,6 +15,7 @@ import {
   passwordThrottle,
   twoFactorThrottle,
   twoFactorResetThrottle,
+  pageImagesThrottle,
 } from './limiter.js'
 
 const UsersController = () => import('#controllers/users_controller')
@@ -37,6 +38,7 @@ const AccountController = () => import('#controllers/account_controller')
 const AuditLogsController = () => import('#controllers/audit_logs_controller')
 const AppSettingsController = () => import('#controllers/app_settings_controller')
 const FilesController = () => import('#controllers/files_controller')
+const PageImagesController = () => import('#controllers/page_images_controller')
 const EditModeController = () => import('#controllers/edit_mode_controller')
 const AdminHubController = () => import('#controllers/admin_hub_controller')
 
@@ -54,6 +56,7 @@ router.where('id', router.matchers.number())
 router.where('courseId', router.matchers.number())
 router.where('moduleId', router.matchers.number())
 router.where('contentId', router.matchers.number())
+router.where('fileId', router.matchers.number())
 router.where('enrollmentId', router.matchers.number())
 router.where('methodId', router.matchers.number())
 router.where('permissionId', router.matchers.number())
@@ -369,6 +372,15 @@ router
 
     // Content file downloads (authorized per course in FilesController)
     router.get('/files/:id/download', [FilesController, 'download']).as('files.download')
+
+    // Page images: upload authorized by CoursePolicy.edit, serving per course in the controller
+    router
+      .post('/courses/:id/images', [PageImagesController, 'store'])
+      .as('courses.images.store')
+      .use(pageImagesThrottle)
+    router
+      .get('/courses/:id/images/:fileId', [PageImagesController, 'show'])
+      .as('courses.images.show')
   })
   .use(middleware.auth())
 

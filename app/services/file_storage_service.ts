@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { createReadStream, existsSync } from 'node:fs'
-import { mkdir, stat, unlink } from 'node:fs/promises'
+import { constants, createReadStream, existsSync } from 'node:fs'
+import { copyFile, mkdir, stat, unlink } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, posix, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { cuid } from '@adonisjs/core/helpers'
@@ -19,6 +19,17 @@ export const PATH_TRAVERSAL_REGEX = /\.\.[\\/]/
  * Only allow a conservative extension charset when building storage names.
  */
 const SAFE_EXTNAME_REGEX = /^[a-z0-9]{1,16}$/i
+
+/**
+ * Bytes to store, whatever their origin (multipart upload or local file).
+ * `move` must fail when the target exists (no overwrite).
+ */
+interface BlobSource {
+  tmpPath: string
+  extname: string | undefined
+  size: number
+  move(dir: string, name: string): Promise<void>
+}
 
 /**
  * Project root used to anchor the content storage directory.
@@ -101,6 +112,34 @@ export default class FileStorageService {
       throw new Error('File has no temporary path')
     }
 
+    return this.storeSource({
+      tmpPath: file.tmpPath,
+      extname: file.extname,
+      size: file.size,
+      move: (dir, name) => file.move(dir, { name, overwrite: false }),
+    })
+  }
+
+  /**
+   * Store a file already on local disk (e.g. a re-encoded image), with the
+   * same dedup and self-heal as store(). The source file is consumed: moved
+   * into the store, or deleted on a dedup hit.
+   */
+  async storeLocalFile(path: string, extname: string): Promise<ContentFile> {
+    const { size } = await stat(path)
+    return this.storeSource({
+      tmpPath: path,
+      extname,
+      size,
+      // copy + unlink instead of rename: no silent overwrite, works across volumes
+      move: async (dir, name) => {
+        await copyFile(path, join(dir, name), constants.COPYFILE_EXCL)
+        await unlink(path).catch(() => {})
+      },
+    })
+  }
+
+  private async storeSource(file: BlobSource): Promise<ContentFile> {
     const checksum = await this.computeChecksum(file.tmpPath)
 
     const existing = await ContentFile.findBy('checksum', checksum)
@@ -109,13 +148,13 @@ export default class FileStorageService {
       return existing
     }
 
-    const storagePath = this.buildStoragePath(checksum, file)
+    const storagePath = this.buildStoragePath(checksum, file.extname)
     const [prefix, storageName] = storagePath.split('/')
     const shardDir = join(this.basePath, prefix)
 
     await mkdir(shardDir, { recursive: true })
     // Throws on failure (including name collision, since overwrite is off)
-    await file.move(shardDir, { name: storageName, overwrite: false })
+    await file.move(shardDir, storageName)
 
     try {
       return await ContentFile.create({ storagePath, size: file.size, checksum })
@@ -138,8 +177,8 @@ export default class FileStorageService {
    * upload. Otherwise move the upload (same bytes, same checksum) into the
    * record's path, or into a fresh path if the stored one is invalid.
    */
-  private async restoreBlobIfMissing(record: ContentFile, file: MultipartFile): Promise<void> {
-    const tmpPath = file.tmpPath!
+  private async restoreBlobIfMissing(record: ContentFile, file: BlobSource): Promise<void> {
+    const tmpPath = file.tmpPath
     let target = this.resolvePath(record.storagePath)
 
     const kind = target ? await this.pathKind(target) : 'missing'
@@ -150,13 +189,13 @@ export default class FileStorageService {
 
     // Invalid stored path, or something other than a file in the way
     if (!target || kind === 'other') {
-      record.storagePath = this.buildStoragePath(record.checksum, file)
+      record.storagePath = this.buildStoragePath(record.checksum, file.extname)
       target = this.resolvePath(record.storagePath)!
     }
 
     await mkdir(dirname(target), { recursive: true })
     try {
-      await file.move(dirname(target), { name: basename(target), overwrite: false })
+      await file.move(dirname(target), basename(target))
     } catch (error) {
       // A concurrent upload of the same bytes may have restored it first
       if ((await this.pathKind(target)) === 'file') {
@@ -174,10 +213,9 @@ export default class FileStorageService {
   /**
    * Build a new relative storage path: {checksum[0:2]}/{cuid}.{ext}
    */
-  private buildStoragePath(checksum: string, file: MultipartFile): string {
-    const extname =
-      file.extname && SAFE_EXTNAME_REGEX.test(file.extname) ? file.extname.toLowerCase() : 'bin'
-    return posix.join(checksum.substring(0, 2), `${cuid()}.${extname}`)
+  private buildStoragePath(checksum: string, extname: string | undefined): string {
+    const ext = extname && SAFE_EXTNAME_REGEX.test(extname) ? extname.toLowerCase() : 'bin'
+    return posix.join(checksum.substring(0, 2), `${cuid()}.${ext}`)
   }
 
   private async pathKind(path: string): Promise<'file' | 'other' | 'missing'> {

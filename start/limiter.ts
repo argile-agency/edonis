@@ -78,3 +78,14 @@ export const twoFactorResetThrottle = limiter.define('two_factor_reset', (ctx) =
     .blockFor('5 minutes')
     .usingKey(`admin_${ctx.auth.user.id}`)
 })
+
+/**
+ * Page image uploads: 30 requests per minute per user (sharp decoding is
+ * CPU-heavy). Falls back to the IP key when there is no authenticated user.
+ */
+export const pageImagesThrottle = limiter.define('page_images', (ctx) => {
+  if (!ctx.auth?.user) {
+    return limiter.allowRequests(30).every('1 minute')
+  }
+  return limiter.allowRequests(30).every('1 minute').usingKey(`user_${ctx.auth.user.id}`)
+})
