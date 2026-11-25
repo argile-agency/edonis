@@ -1,8 +1,11 @@
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import { DateTime } from 'luxon'
+import type { ModelAttributes } from '@adonisjs/lucid/types/model'
+import Course from '#models/course'
 import CourseModule from '#models/course_module'
 import CourseContent from '#models/course_content'
 import { depthOf, subtreeHeight, wouldCreateCycle } from '../helpers/category_tree.js'
+import { inclusiveEnd } from '../helpers/date_shift.js'
 
 /**
  * Structural moves of a course (sections and contents), shared by the builder
@@ -54,7 +57,69 @@ export function sameSecond(stored: DateTime | null, expected: string | null): bo
   return parsed.isValid && parsed.toUnixInteger() === stored.toUnixInteger()
 }
 
+export const DATE_ORDER_ERROR = 'La date de fin doit être postérieure à la date de début.'
+
+type Dated = { availableFrom: DateTime | null; availableUntil: DateTime | null }
+
+/**
+ * Maps incoming availability dates (undefined = untouched, null = cleared) and
+ * checks the resulting range against the stored values. Null when start > end.
+ */
+export function availability(
+  stored: Dated,
+  from: Date | null | undefined,
+  until: Date | null | undefined
+): Partial<Dated> | null {
+  const changes: Partial<Dated> = {}
+  if (from !== undefined) changes.availableFrom = from ? DateTime.fromJSDate(from) : null
+  if (until !== undefined) {
+    changes.availableUntil = until ? inclusiveEnd(DateTime.fromJSDate(until)) : null
+  }
+  const start = from === undefined ? stored.availableFrom : changes.availableFrom
+  const end = until === undefined ? stored.availableUntil : changes.availableUntil
+  return start && end && start > end ? null : changes
+}
+
+/** Attributes of a new content row; `moduleId` and `order` are set by `createContent`. */
+export type NewContent = Partial<Omit<ModelAttributes<CourseContent>, 'moduleId'>>
+
 export default class CourseStructureService {
+  /**
+   * Creates a content at the end of section `moduleId` (or at `attributes.order`).
+   * Locks the course row (same lock as moves and deletes: the section cannot vanish
+   * or go deeper meanwhile) and refuses a section outside the course or too deep.
+   */
+  static async createContent(
+    trx: TransactionClientContract,
+    courseId: number,
+    moduleId: number,
+    attributes: NewContent
+  ): Promise<CourseContent | typeof PARENT_ERROR | typeof DEPTH_ERROR> {
+    await Course.query({ client: trx }).where('id', courseId).forUpdate().first()
+
+    const section = await CourseModule.query({ client: trx })
+      .where('id', moduleId)
+      .where('course_id', courseId)
+      .first()
+    if (!section) return PARENT_ERROR
+
+    // A legacy third-level section is invisible to learners (D-02)
+    if (depthOf(await this.parentMap(trx, courseId), section.id) > MAX_SECTION_DEPTH) {
+      return DEPTH_ERROR
+    }
+
+    const maxOrderResult = await CourseContent.query({ client: trx })
+      .where('module_id', section.id)
+      .pojo<{ maxOrder: number | null }>() // trash-ok: max order over trashed rows only leaves a gap
+      .max('order as maxOrder')
+    const maxOrder = maxOrderResult[0]?.maxOrder ?? null
+
+    return CourseContent.create(
+      { ...attributes, moduleId: section.id, order: attributes.order ?? (maxOrder || 0) + 1 },
+      { client: trx }
+    )
+  }
+
   /**
    * Puts `id` just before `at.before` (null = last) or just after `at.after` in its
    * sibling list, trashed rows included, and writes `order = i + 1` over the whole list.

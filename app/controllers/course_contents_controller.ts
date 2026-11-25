@@ -21,43 +21,21 @@ import AuditService from '#services/audit_service'
 import TrashService from '#services/trash_service'
 import CourseStructureService, {
   CONFLICT_ERROR,
+  DATE_ORDER_ERROR,
   DEPTH_ERROR,
-  MAX_SECTION_DEPTH,
   PARENT_ERROR,
+  availability,
   sameSecond,
 } from '#services/course_structure_service'
-import { depthOf } from '../helpers/category_tree.js'
 import { EDIT_MODE_KEY, type EditModeState } from '../helpers/edit_mode.js'
 import { inclusiveEnd } from '../helpers/date_shift.js'
 import { sanitizeRich } from '../helpers/rich_html.js'
 
-const DATE_ORDER_ERROR = 'La date de fin doit être postérieure à la date de début.'
 const DATE_ORDER_BODY = { errors: [{ field: 'availableUntil', message: DATE_ORDER_ERROR }] }
 
 /** Same negotiation as the exception handler: Inertia and no Accept header resolve to html. */
 function wantsJson(request: HttpContext['request']): boolean {
   return request.accepts(['html', 'json']) === 'json'
-}
-
-type Dated = { availableFrom: DateTime | null; availableUntil: DateTime | null }
-
-/**
- * Maps incoming availability dates (undefined = untouched, null = cleared) and
- * checks the resulting range against the stored values. Null when start > end.
- */
-function availability(
-  stored: Dated,
-  from: Date | null | undefined,
-  until: Date | null | undefined
-): Partial<Dated> | null {
-  const changes: Partial<Dated> = {}
-  if (from !== undefined) changes.availableFrom = from ? DateTime.fromJSDate(from) : null
-  if (until !== undefined) {
-    changes.availableUntil = until ? inclusiveEnd(DateTime.fromJSDate(until)) : null
-  }
-  const start = from === undefined ? stored.availableFrom : changes.availableFrom
-  const end = until === undefined ? stored.availableUntil : changes.availableUntil
-  return start && end && start > end ? null : changes
 }
 
 /** 409 body; attributes only, so preloaded relations are not sent back. */
@@ -468,47 +446,18 @@ export default class CourseContentsController {
     await bouncer.with('CoursePolicy').authorize('edit', module.course)
     const courseId = module.course.id
 
-    // Same lock as moves and deletes: the section cannot vanish or go deeper meanwhile
-    const error = await db.transaction(async (trx) => {
-      await Course.query({ client: trx }).where('id', courseId).forUpdate().first()
+    const { moduleId, availableFrom, availableUntil, dueDate, ...attributes } = payload
+    const created = await db.transaction((trx) =>
+      CourseStructureService.createContent(trx, courseId, moduleId, {
+        ...attributes,
+        availableFrom: availableFrom ? DateTime.fromJSDate(availableFrom) : null,
+        availableUntil: availableUntil ? inclusiveEnd(DateTime.fromJSDate(availableUntil)) : null,
+        dueDate: dueDate ? DateTime.fromJSDate(dueDate) : null,
+      })
+    )
 
-      const section = await CourseModule.query({ client: trx })
-        .where('id', module.id)
-        .where('course_id', courseId)
-        .first()
-      if (!section) return PARENT_ERROR
-
-      // A legacy third-level section is invisible to learners (D-02)
-      const rows = await CourseModule.query({ client: trx })
-        .where('course_id', courseId)
-        .select('id', 'parent_id')
-      const parentById = new Map(rows.map((row) => [row.id, row.parentId]))
-      if (depthOf(parentById, section.id) > MAX_SECTION_DEPTH) return DEPTH_ERROR
-
-      const maxOrderResult = await CourseContent.query({ client: trx })
-        .where('module_id', section.id)
-        .pojo<{ maxOrder: number | null }>() // trash-ok: max order over trashed rows only leaves a gap
-        .max('order as maxOrder')
-      const maxOrder = maxOrderResult[0]?.maxOrder ?? null
-      const order = payload.order ?? (maxOrder || 0) + 1
-
-      await CourseContent.create(
-        {
-          ...payload,
-          availableFrom: payload.availableFrom ? DateTime.fromJSDate(payload.availableFrom) : null,
-          availableUntil: payload.availableUntil
-            ? inclusiveEnd(DateTime.fromJSDate(payload.availableUntil))
-            : null,
-          dueDate: payload.dueDate ? DateTime.fromJSDate(payload.dueDate) : null,
-          order,
-        },
-        { client: trx }
-      )
-      return null
-    })
-
-    if (error) {
-      session.flash('error', error)
+    if (typeof created === 'string') {
+      session.flash('error', created)
       return response.redirect().back()
     }
     session.flash('success', 'Contenu créé avec succès')
