@@ -78,6 +78,16 @@ test.group('Page description | write paths', (group) => {
     await page.refresh()
     assertClean(assert, page.description)
 
+    const kept = page.description
+    await client
+      .put(route('contents.settings.update', { id: course.id, contentId: page.id }))
+      .withCsrfToken()
+      .form({ title: 'Desc page', redirectTo: 'course', updatedAt: page.updatedAt!.toISO() })
+      .loginAs(owner)
+      .redirects(0)
+    await page.refresh()
+    assert.equal(page.description, kept)
+
     const emptied = await client
       .put(route('contents.settings.update', { id: course.id, contentId: page.id }))
       .withCsrfToken()
@@ -127,6 +137,19 @@ test.group('Page description | write paths', (group) => {
     await page.refresh()
     assert.include(page.description!, '<strong>b</strong>')
     assert.notInclude(page.description!, 'onclick')
+
+    // A body save or a panel patch never sends description: it must stay as stored
+    for (const body of [{ content: '<p>x</p>' }, { isPublished: true }]) {
+      const other = await client
+        .put(`/contents/${page.id}`)
+        .withCsrfToken()
+        .header('accept', 'application/json')
+        .json(body)
+        .loginAs(owner)
+      other.assertStatus(200)
+      await page.refresh()
+      assert.equal(page.description, '<strong>b</strong>')
+    }
 
     // Other types keep their plain-text description untouched
     const link = await CourseContent.create({

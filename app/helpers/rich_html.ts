@@ -286,10 +286,8 @@ export function isEmptyRich(html: string): boolean {
   return html.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;|\s/g, '') === ''
 }
 
-/** A page description as stored (PAGE-06): description profile, empty → null, not sent stays undefined. */
-export function saveDescription(text: string | null | undefined): string | null | undefined {
-  if (text === undefined || text === null) return text
-  const html = sanitizeRich(text, 'description', 'save').html
+/** Empty after cleaning (e.g. `<p></p>`) is stored as no value. */
+export function nullIfEmpty(html: string): string | null {
   return isEmptyRich(html) ? null : html
 }
 

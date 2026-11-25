@@ -35,7 +35,7 @@ import {
   isEmptyRich,
   mergeRemoved,
   sanitizeRich,
-  saveDescription,
+  nullIfEmpty,
 } from '../helpers/rich_html.js'
 import { imageMaxMb } from '../helpers/image_cap.js'
 import { syncPageImages } from '#services/page_image_attach_service'
@@ -483,8 +483,12 @@ export default class CourseContentsController {
     const created = await db.transaction(async (trx) => {
       const row = await CourseStructureService.createContent(trx, courseId, moduleId, {
         ...attributes,
-        ...(attributes.contentType === 'page'
-          ? { description: saveDescription(attributes.description) }
+        ...(attributes.contentType === 'page' && attributes.description
+          ? {
+              description: nullIfEmpty(
+                sanitizeRich(attributes.description, 'description', 'save').html
+              ),
+            }
           : {}),
         ...(clean ? { content: clean.html } : {}),
         availableFrom: availableFrom ? DateTime.fromJSDate(availableFrom) : null,
@@ -568,7 +572,14 @@ export default class CourseContentsController {
       await content
         .merge({
           ...changes,
-          ...(isPage ? { description: saveDescription(changes.description) } : {}),
+          // Only when sent: a body or panel save must not touch the description
+          ...(isPage && changes.description
+            ? {
+                description: nullIfEmpty(
+                  sanitizeRich(changes.description, 'description', 'save').html
+                ),
+              }
+            : {}),
           ...(html === undefined ? {} : { content: html }),
           ...dates,
           dueDate: dueDate ? DateTime.fromJSDate(dueDate) : undefined,

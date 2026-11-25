@@ -25,7 +25,7 @@ import {
   isEmptyRich,
   mergeRemoved,
   sanitizeRich,
-  saveDescription,
+  nullIfEmpty,
 } from '../helpers/rich_html.js'
 
 /** Thrown inside the create transaction to roll it back when only refused images remained. */
@@ -75,7 +75,9 @@ export default class PageContentsController {
       const outcome = await db.transaction(async (trx) => {
         const created = await CourseStructureService.createContent(trx, course.id, moduleId, {
           ...fields,
-          description: saveDescription(fields.description),
+          description: fields.description
+            ? nullIfEmpty(sanitizeRich(fields.description, 'description', 'save').html)
+            : null,
           contentType: 'page',
           content: clean.html,
           isPublished: fields.isPublished ?? false,
@@ -149,9 +151,16 @@ export default class PageContentsController {
       return response.redirect().back()
     }
 
-    await page
-      .merge({ ...fields, description: saveDescription(fields.description), ...dates })
-      .save()
+    // Not sent → left as is; sent → description profile (PAGE-06)
+    const description =
+      fields.description === undefined
+        ? {}
+        : {
+            description: fields.description
+              ? nullIfEmpty(sanitizeRich(fields.description, 'description', 'save').html)
+              : null,
+          }
+    await page.merge({ ...fields, ...description, ...dates }).save()
 
     session.flash('success', 'Paramètres enregistrés.')
     return redirectAfterSave(response, course.id, page.id, redirectTo)
