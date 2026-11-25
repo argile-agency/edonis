@@ -3,6 +3,7 @@ import limiter from '@adonisjs/limiter/services/main'
 import type { Page } from 'playwright'
 import User from '#models/user'
 import CourseModule from '#models/course_module'
+import CourseContent from '#models/course_content'
 import { createCourse } from '#tests/functional/helpers/factories'
 
 const DESKTOP = { width: 1440, height: 900 }
@@ -252,6 +253,47 @@ test.group('Header (Phase 5.3)', (group) => {
         editSwitch.click(),
       ])
       await page.locator('#edit-mode-switch[aria-checked="true"]').waitFor()
+    } finally {
+      await course.delete()
+    }
+  })
+
+  test('turning edit mode on from /learn with a page shown stays there and opens the editor (Phase 6)', async ({
+    visit,
+    assert,
+  }) => {
+    const teacher = await User.findByOrFail('email', 'teacher@edonis.test')
+    const course = await createCourse(teacher, { title: `Page en place ${Date.now()}` })
+    const section = await CourseModule.create({
+      courseId: course.id,
+      title: 'S1',
+      order: 1,
+      isPublished: true,
+    })
+    const pageContent = await CourseContent.create({
+      moduleId: section.id,
+      contentType: 'page',
+      title: 'Page A',
+      content: '<p>Corps</p>',
+      order: 1,
+      isPublished: true,
+    })
+    try {
+      const page = await visit('/')
+      await page.setViewportSize(DESKTOP)
+      await login(page, 'teacher@edonis.test')
+
+      const url = `/courses/${course.id}/learn?content=${pageContent.id}`
+      await page.goto(url)
+      const editSwitch = page.locator('#edit-mode-switch')
+      await editSwitch.waitFor()
+      assert.equal(await editSwitch.getAttribute('aria-checked'), 'false')
+
+      await editSwitch.click()
+      await page.locator('#edit-mode-switch[aria-checked="true"]').waitFor()
+      await page.getByRole('toolbar', { name: 'Mise en forme' }).waitFor()
+      const now = new URL(page.url())
+      assert.equal(now.pathname + now.search, url)
     } finally {
       await course.delete()
     }
