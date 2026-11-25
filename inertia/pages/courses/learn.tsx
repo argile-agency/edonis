@@ -396,7 +396,9 @@ export default function LearnCourse({
                 key={content.id}
                 onClick={() => handleContentClick(content.id)}
                 className={`w-full flex items-center gap-2 p-2 hover:bg-accent rounded-md text-left ${
-                  currentContent?.id === content.id ? 'bg-accent' : ''
+                  currentContent?.id === content.id
+                    ? 'bg-accent text-foreground [.dark_&]:text-[hsl(var(--background))]'
+                    : ''
                 }`}
                 style={{ paddingLeft: `${(depth + 1) * 12 + 8}px` }}
               >
@@ -404,7 +406,12 @@ export default function LearnCourse({
                 {getContentIcon(content.contentType)}
                 <span className="flex-1 text-sm">{content.title}</span>
                 {content.estimatedTime && (
-                  <span className="text-xs text-muted-foreground flex items-center gap-1">
+                  // Muted grey fails contrast on the orange bg-accent of the current item (light and dark)
+                  <span
+                    className={`text-xs flex items-center gap-1 ${
+                      currentContent?.id === content.id ? '' : 'text-muted-foreground'
+                    }`}
+                  >
                     <Clock className="h-3 w-3" />
                     {content.estimatedTime}min
                   </span>
