@@ -431,9 +431,9 @@ test.group('Course builder', (group) => {
     assert.isAbove(before, 0)
 
     await subRow.getByRole('button', { name: 'Contenu', exact: true }).click()
-    const dialog = page.getByRole('dialog')
-    await dialog.locator('#contentType').click()
-    await page.getByRole('option', { name: 'Vidéo' }).click()
+    await page.getByText('Vidéo', { exact: true }).click()
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: 'Nouveau contenu : Vidéo' })
     await dialog.locator('#contentTitle').fill('Contenu créé')
     await dialog.locator('#externalUrl').fill('https://example.com/video')
     await dialog.getByRole('button', { name: 'Créer', exact: true }).click()
@@ -448,6 +448,52 @@ test.group('Course builder', (group) => {
     )
     assert.equal(created.contentType, 'video')
     assert.equal(created.moduleId, sub.id)
+  })
+
+  test('the chooser sends a page to its own form (D-01)', async ({ visit, assert }) => {
+    const f = (fixture = await createFixture())
+    const page = await openBuilder(visit, f)
+
+    await row(page, `s-${f.s1.id}`).getByRole('button', { name: 'Contenu', exact: true }).click()
+    const chooser = page.getByRole('dialog', { name: 'Ajouter une activité ou ressource' })
+    await chooser.waitFor()
+    assert.include(await chooser.textContent(), 'Dans la section « S1 »')
+    const add = chooser.getByRole('button', { name: 'Ajouter', exact: true })
+    assert.isTrue(await add.isDisabled())
+    assert.equal(await chooser.getByRole('radio').count(), 6)
+    // String expression: the backend tsconfig has no DOM lib.
+    assert.equal(await page.evaluate('document.activeElement?.getAttribute("value")'), 'page')
+
+    await chooser.getByText('Page', { exact: true }).click()
+    assert.isTrue(await chooser.getByRole('radio', { name: /Page/ }).isChecked())
+    // page_form.tsx comes with 06-11: only the request is asserted here (full path: 06-13).
+    const [request] = await Promise.all([
+      page.waitForRequest((r) =>
+        r.url().includes(`/courses/${f.course.id}/pages/create?section=${f.s1.id}`)
+      ),
+      add.click(),
+    ])
+    assert.equal(request.method(), 'GET')
+  })
+
+  test('a page row menu links to the page editor and its settings (S11)', async ({
+    visit,
+    assert,
+  }) => {
+    const f = (fixture = await createFixture())
+    const page = await openBuilder(visit, f)
+
+    await openActions(page, 'Contenu A')
+    const items = page.getByRole('menuitem')
+    assert.equal(await items.first().textContent(), 'Modifier la page')
+    assert.equal(
+      await page.getByRole('menuitem', { name: 'Modifier la page' }).getAttribute('href'),
+      `/courses/${f.course.id}/learn?content=${f.c1.id}`
+    )
+    assert.equal(
+      await page.getByRole('menuitem', { name: 'Paramètres' }).getAttribute('href'),
+      `/courses/${f.course.id}/contents/${f.c1.id}/settings`
+    )
   })
 
   test('keyboard drag reorders a content within its section (BUILD-01)', async ({

@@ -793,6 +793,7 @@ export function CourseEditor(props: CourseEditorProps) {
           : []
     return {
       row,
+      courseId: course.id,
       location:
         row.kind === 'content'
           ? `dans la section « ${parentTitle} »`

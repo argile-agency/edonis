@@ -63,6 +63,7 @@ function RowDescription({ row }: { row: Row }) {
 
 export interface BuilderRowProps {
   row: Row
+  courseId: number
   /** Section and level, for screen readers: the flat list shows them only by indentation. */
   location: string
   expanded?: boolean
@@ -238,6 +239,14 @@ export function BuilderRow(props: BuilderRowProps) {
             onDelete={props.onDelete}
             loadLearnerImpact={props.loadLearnerImpact}
             onCloseFocusTarget={props.onCloseFocusTarget}
+            pageLinks={
+              row.kind === 'content' && row.content.contentType === 'page'
+                ? {
+                    edit: `/courses/${props.courseId}/learn?content=${row.id}`,
+                    settings: `/courses/${props.courseId}/contents/${row.id}/settings`,
+                  }
+                : undefined
+            }
           />
         </div>
         <RowDescription row={row} />

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { MoreVertical } from 'lucide-react'
+import { Link } from '@inertiajs/react'
+import { MoreVertical, PencilLine, Settings } from 'lucide-react'
 import { Button } from '~/components/ui/button'
 import {
   DropdownMenu,
@@ -46,6 +47,8 @@ export interface ItemActionsMenuProps {
   /** Learners with progress on the deleted contents; absent when no content is deleted. */
   loadLearnerImpact?: () => Promise<number>
   onCloseFocusTarget?: () => HTMLElement | null
+  /** Page contents (S11): in-place editor and settings form, listed first. */
+  pageLinks?: { edit: string; settings: string }
 }
 
 /**
@@ -68,6 +71,7 @@ export function ItemActionsMenu({
   onDelete,
   loadLearnerImpact,
   onCloseFocusTarget,
+  pageLinks,
 }: ItemActionsMenuProps) {
   const [moveOpen, setMoveOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -115,6 +119,23 @@ export function ItemActionsMenu({
             restoreFocus(e)
           }}
         >
+          {pageLinks && (
+            <>
+              <DropdownMenuItem asChild>
+                <Link href={pageLinks.edit}>
+                  <PencilLine aria-hidden="true" />
+                  Modifier la page
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href={pageLinks.settings}>
+                  <Settings aria-hidden="true" />
+                  Paramètres
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          )}
           <DropdownMenuItem disabled={!canMoveUp} onSelect={onMoveUp}>
             Monter
           </DropdownMenuItem>
