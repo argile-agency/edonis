@@ -22,7 +22,7 @@ import {
   Play,
 } from 'lucide-react'
 import AppHeader from '~/components/layout/app-header'
-import { youtubeEmbedUrl } from '~/lib/safe_url'
+import { isSafeLink, videoEmbed } from '~/lib/safe_url'
 
 interface Course {
   id: number
@@ -353,32 +353,20 @@ export default function LearnCourse({
               </div>
             ) : (
               <div className="p-8 max-w-4xl mx-auto">
-                {currentContent.contentType === 'page' && currentContent.content && (
-                  <div
-                    className="prose dark:prose-invert max-w-none"
-                    dangerouslySetInnerHTML={{ __html: currentContent.content }}
-                  />
-                )}
+                {currentContent.contentType === 'page' &&
+                  (currentContent.content?.trim() ? (
+                    <div
+                      className="ed-content"
+                      dangerouslySetInnerHTML={{ __html: currentContent.content }}
+                    />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      Cette page est vide pour le moment.
+                    </p>
+                  ))}
 
                 {currentContent.contentType === 'video' && currentContent.externalUrl && (
-                  <div className="aspect-video">
-                    {youtubeEmbedUrl(currentContent.externalUrl) ? (
-                      <iframe
-                        src={youtubeEmbedUrl(currentContent.externalUrl)!}
-                        title={currentContent.title}
-                        className="w-full h-full rounded-lg"
-                        allowFullScreen
-                      />
-                    ) : (
-                      <video
-                        src={currentContent.externalUrl}
-                        controls
-                        className="w-full h-full rounded-lg"
-                      >
-                        <track kind="captions" />
-                      </video>
-                    )}
-                  </div>
+                  <VideoContent url={currentContent.externalUrl} title={currentContent.title} />
                 )}
 
                 {currentContent.contentType === 'file' && currentContent.fileUrl && (
@@ -444,5 +432,44 @@ export default function LearnCourse({
         </div>
       </div>
     </>
+  )
+}
+
+// « Vidéo » content: only the two player hosts are framed (CSP frame-src); any other URL
+// opens in a new tab, never in a raw <video> tag.
+function VideoContent({ url, title }: { url: string; title: string }) {
+  const embed = videoEmbed(url)
+  if (embed) {
+    const src =
+      embed.provider === 'vimeo'
+        ? `${embed.src}${embed.src.includes('?') ? '&' : '?'}dnt=1`
+        : embed.src
+    return (
+      <div className="ed-video">
+        <iframe
+          src={src}
+          title={title}
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allow="fullscreen; picture-in-picture"
+          allowFullScreen
+        />
+      </div>
+    )
+  }
+  return (
+    <Card>
+      <CardContent className="p-6 text-center">
+        <LinkIcon className="mx-auto h-12 w-12 text-muted-foreground mb-4" aria-hidden="true" />
+        <p className="mb-4">Cette vidéo s'ouvre sur un autre site.</p>
+        {isSafeLink(url) && (
+          <Button asChild>
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              Ouvrir la vidéo
+            </a>
+          </Button>
+        )}
+      </CardContent>
+    </Card>
   )
 }
