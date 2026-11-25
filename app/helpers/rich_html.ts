@@ -1,4 +1,5 @@
 import sanitizeHtml from 'sanitize-html'
+import { highlightCodeBlocks } from './code_highlight.js'
 
 /**
  * Teacher-authored page HTML (UI-SPEC S8 « Stored HTML contract », D-11). One allow-list serves
@@ -40,8 +41,8 @@ export const PAGE_IMAGE_SRC = /^\/courses\/(\d+)\/images\/(\d+)$/
 export const VIDEO_SRC =
   /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}$|^https:\/\/player\.vimeo\.com\/video\/\d+(\?h=[0-9a-f]+)?$/
 
-/** Render-only passes applied after sanitizing, in order (06-16 appends code highlighting). */
-export const renderPasses: Array<(html: string) => string> = []
+/** Render-only passes applied after sanitizing, in order. */
+export const renderPasses: Array<(html: string) => string> = [highlightCodeBlocks]
 
 const PALETTE = PALETTE_KEYS.join('|')
 const CALLOUT_KIND = /(?:^|\s)ed-callout-(key|warning|example|tip)(?:\s|$)/
