@@ -50,8 +50,20 @@ function RowBadges({ row }: { row: Row }) {
   )
 }
 
+/** D-06: the description under a flagged content title, as plain text (06-14 makes it HTML). */
+function RowDescription({ row }: { row: Row }) {
+  if (row.kind !== 'content' || !row.content.showDescription || !row.content.description)
+    return null
+  return (
+    <p className="mt-1 pl-6 text-sm text-muted-foreground whitespace-pre-line">
+      {row.content.description}
+    </p>
+  )
+}
+
 export interface BuilderRowProps {
   row: Row
+  courseId: number
   /** Section and level, for screen readers: the flat list shows them only by indentation. */
   location: string
   expanded?: boolean
@@ -227,8 +239,17 @@ export function BuilderRow(props: BuilderRowProps) {
             onDelete={props.onDelete}
             loadLearnerImpact={props.loadLearnerImpact}
             onCloseFocusTarget={props.onCloseFocusTarget}
+            pageLinks={
+              row.kind === 'content' && row.content.contentType === 'page'
+                ? {
+                    edit: `/courses/${props.courseId}/learn?content=${row.id}`,
+                    settings: `/courses/${props.courseId}/contents/${row.id}/settings`,
+                  }
+                : undefined
+            }
           />
         </div>
+        <RowDescription row={row} />
 
         {props.panelOpen && !isDragging && (
           <div className="mt-3">
@@ -311,6 +332,7 @@ export function OutlineRow({
           )}
           <RowBadges row={row} />
         </div>
+        <RowDescription row={row} />
       </div>
     </li>
   )

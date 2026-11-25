@@ -160,6 +160,58 @@ test.group('Courses - show page (CR-03)', (group) => {
     }
   })
 
+  test('a flagged content description reaches learners, an unflagged one does not (D-06)', async ({
+    client,
+    route,
+    assert,
+  }) => {
+    const f = await treeFixture()
+    const module = await CourseModule.create({
+      courseId: f.course.id,
+      title: 'Flags',
+      isPublished: true,
+    })
+    const s = uniqueSuffix()
+    const shown = await CourseContent.create({
+      moduleId: module.id,
+      contentType: 'page',
+      title: 'Shown',
+      description: `SHOWN-${s}`,
+      showDescription: true,
+      isPublished: true,
+    })
+    const kept = await CourseContent.create({
+      moduleId: module.id,
+      contentType: 'page',
+      title: 'Kept',
+      description: `KEPT-${s}`,
+      isPublished: true,
+    })
+    const student = await createUser({ roles: ['student'] })
+    await enrollUser(f.course, student)
+
+    const learner = await client
+      .get(route('courses.show', { id: f.course.id }))
+      .withInertia()
+      .loginAs(student)
+    const rows = (learner.inertiaProps as Props).contents
+    const row = (id: number) => rows.find((r) => r.id === id)!
+    assert.equal(row(shown.id).description, `SHOWN-${s}`)
+    assert.isNull(row(shown.id).availableFrom)
+    assert.isNull(row(kept.id).description)
+    assert.notInclude(JSON.stringify(learner.inertiaProps), `KEPT-${s}`)
+
+    const editor = await client
+      .get(route('courses.show', { id: f.course.id }))
+      .withInertia()
+      .loginAs(f.owner)
+    const all = (editor.inertiaProps as Props).contents
+    const edited = (id: number) => all.find((r) => r.id === id)!
+    assert.equal(edited(kept.id).description, `KEPT-${s}`)
+    assert.isFalse(edited(kept.id).showDescription)
+    assert.isTrue(edited(shown.id).showDescription)
+  })
+
   test('owner, edit co-instructor and admin get the full flat tree', async ({
     client,
     route,

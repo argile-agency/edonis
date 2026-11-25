@@ -25,6 +25,8 @@ export interface BuilderContent {
   contentType: ContentType
   title: string
   description: string | null
+  /** D-06: the description shows under the title in the course outline. */
+  showDescription: boolean
   order: number
   isPublished: boolean
   availableFrom: string | null
@@ -142,7 +144,8 @@ export function sectionSubtreeHeight(sections: ReadonlyArray<BuilderSection>, id
 /**
  * Learner view (AS3): published sections reachable from a published root within
  * 2 levels, and their published contents. Description and dates are nulled
- * because learners get title, type and order only.
+ * because learners get title, type and order only, except a content description
+ * flagged « showDescription » (D-06).
  */
 export function learnerOutline(structure: {
   sections: ReadonlyArray<BuilderSection>
@@ -160,7 +163,7 @@ export function learnerOutline(structure: {
     sections: structure.sections.filter((s) => visible.has(s.id)).map((s) => ({ ...s, ...blank })),
     contents: structure.contents
       .filter((c) => c.isPublished && visible.has(c.moduleId))
-      .map((c) => ({ ...c, ...blank })),
+      .map((c) => ({ ...c, ...blank, description: c.showDescription ? c.description : null })),
   }
 }
 
