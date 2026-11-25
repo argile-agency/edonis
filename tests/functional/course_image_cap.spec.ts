@@ -40,10 +40,10 @@ test.group('Course image cap (D-14 second level)', (group) => {
     const course = await createCourse(owner)
     await setPlatformCap(5)
 
-    const put = (imageMaxMb: unknown) =>
+    const put = (cap: unknown) =>
       client
         .put(`/courses/${course.id}`)
-        .json({ imageMaxMb })
+        .json({ imageMaxMb: cap })
         .withCsrfToken()
         .redirects(0)
         .loginAs(owner)
@@ -60,11 +60,13 @@ test.group('Course image cap (D-14 second level)', (group) => {
     await course.refresh()
     assert.isNull(course.imageMaxMb)
 
-    ;(await put(3)).assertStatus(302)
+    const saved = await put(3)
+    saved.assertStatus(302)
     await course.refresh()
     assert.equal(course.imageMaxMb, 3)
 
-    ;(await put(null)).assertStatus(302)
+    const cleared = await put(null)
+    cleared.assertStatus(302)
     await course.refresh()
     assert.isNull(course.imageMaxMb)
   })
