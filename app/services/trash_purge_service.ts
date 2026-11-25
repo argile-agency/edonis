@@ -7,6 +7,7 @@ import AppSetting from '#models/app_setting'
 import Course from '#models/course'
 import AuditService from '#services/audit_service'
 import FileStorageService from '#services/file_storage_service'
+import { stagingCutoff } from '#services/image_purge_service'
 
 export type Roots = { sectionIds: number[]; contentIds: number[] }
 
@@ -51,7 +52,8 @@ export default class TrashPurgeService {
   static async forceDelete(
     trx: TransactionClientContract,
     courseId: number,
-    roots: Roots
+    roots: Roots,
+    now: DateTime = DateTime.now()
   ): Promise<PurgeResult> {
     const modules: { id: number; parent_id: number | null; deleted_at: unknown }[] = await trx
       .from('course_modules')
@@ -127,16 +129,29 @@ export default class TrashPurgeService {
       q
         .from('content_content_files')
         .whereColumn('content_content_files.content_file_id', 'content_files.id')
+    // A page image staged in the last 48 h (e.g. a dedup re-upload of the same bytes) stays
+    const cutoff = stagingCutoff(trx, now)
+    const recentlyStaged = (q: any) =>
+      q
+        .from('course_image_uploads')
+        .whereColumn('course_image_uploads.content_file_id', 'content_files.id')
+        .where('course_image_uploads.created_at', '>=', cutoff)
     const orphans: { id: number; storage_path: string }[] = await chunked(candidates, (part) =>
       trx
         .from('content_files')
         .whereIn('id', part)
         .whereNotExists(unreferenced)
+        .whereNotExists(recentlyStaged)
         .select('id', 'storage_path')
     )
     const fileIds = sorted(orphans.map((o) => Number(o.id)))
     await chunked(fileIds, async (part) => {
-      await trx.from('content_files').whereIn('id', part).whereNotExists(unreferenced).delete()
+      await trx
+        .from('content_files')
+        .whereIn('id', part)
+        .whereNotExists(unreferenced)
+        .whereNotExists(recentlyStaged)
+        .delete()
       return []
     })
 
@@ -274,7 +289,7 @@ export default class TrashPurgeService {
     try {
       await Course.query({ client: trx }).where('id', courseId).forUpdate().first()
       const roots = await this.expiredRoots(trx, courseId, retentionDays, now)
-      result = await this.forceDelete(trx, courseId, roots)
+      result = await this.forceDelete(trx, courseId, roots, now)
 
       // A dry run deletes inside the transaction and rolls back: the report includes cascades
       if (options.dryRun) {

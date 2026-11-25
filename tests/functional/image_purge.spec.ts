@@ -49,8 +49,10 @@ async function stage(courseId: number, fileId: number, at: DateTime) {
 }
 
 const exists = async (id: number) => (await ContentFile.find(id)) !== null
-const stagingRows = async (fileId: number) =>
-  (await db.from('course_image_uploads').where('content_file_id', fileId)).length
+async function stagingRows(fileId: number) {
+  const rows = await db.from('course_image_uploads').where('content_file_id', fileId)
+  return rows.length
+}
 
 test.group('page images | 48 h purge', (group) => {
   let root: string
@@ -84,9 +86,7 @@ test.group('page images | 48 h purge', (group) => {
     }
   })
 
-  test('deletes an image staged 49 h ago and never attached, with its blob', async ({
-    assert,
-  }) => {
+  test('deletes an image staged 49 h ago and never attached, with its blob', async ({ assert }) => {
     const { file, absolute } = await image()
     await stage(course.id, file.id, NOW.minus({ hours: 49 }))
 
@@ -124,9 +124,7 @@ test.group('page images | 48 h purge', (group) => {
     assert.equal(await stagingRows(file.id), 0)
   })
 
-  test('attach, housekeep, detach, then purge 49 h later deletes the image', async ({
-    assert,
-  }) => {
+  test('attach, housekeep, detach, then purge 49 h later deletes the image', async ({ assert }) => {
     const { file, absolute } = await image()
     const p = await page(course)
     const html = `<img src="/courses/${course.id}/images/${file.id}" alt="" />`
@@ -140,7 +138,8 @@ test.group('page images | 48 h purge', (group) => {
 
     const t = NOW.minus({ days: 5 })
     await db.transaction((trx) => syncPageImages(trx, p, course.id, '<p>gone</p>', t))
-    assert.notInclude((await purge(t.plus({ hours: 47 }))).fileIds, file.id)
+    const early = await purge(t.plus({ hours: 47 }))
+    assert.notInclude(early.fileIds, file.id)
 
     const result = await purge(t.plus({ hours: 49 }))
     assert.include(result.fileIds, file.id)
