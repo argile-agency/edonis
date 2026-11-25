@@ -13,6 +13,7 @@ import {
 import CourseStructureService, {
   CONFLICT_ERROR,
   DATE_ORDER_ERROR,
+  EMPTY_PAGE_ERROR,
   availability,
   sameSecond,
 } from '#services/course_structure_service'
@@ -20,8 +21,6 @@ import { syncPageImages } from '#services/page_image_attach_service'
 import { imageMaxMb } from '../helpers/image_cap.js'
 import { inclusiveEnd } from '../helpers/date_shift.js'
 import { formatRemoved, isEmptyRich, mergeRemoved, sanitizeRich } from '../helpers/rich_html.js'
-
-export const EMPTY_PAGE_ERROR = 'Saisissez le contenu de la page.'
 
 /** Thrown inside the create transaction to roll it back when only refused images remained. */
 class EmptyPage extends Error {}

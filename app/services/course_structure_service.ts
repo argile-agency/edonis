@@ -57,6 +57,9 @@ export function sameSecond(stored: DateTime | null, expected: string | null): bo
   return parsed.isValid && parsed.toUnixInteger() === stored.toUnixInteger()
 }
 
+/** A page body that is empty once cleaned (UI-SPEC S3). */
+export const EMPTY_PAGE_ERROR = 'Saisissez le contenu de la page.'
+
 export const DATE_ORDER_ERROR = 'La date de fin doit être postérieure à la date de début.'
 
 type Dated = { availableFrom: DateTime | null; availableUntil: DateTime | null }

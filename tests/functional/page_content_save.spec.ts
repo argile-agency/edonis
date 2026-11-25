@@ -8,10 +8,12 @@ import type Course from '#models/course'
 import CourseContent from '#models/course_content'
 import CourseModule from '#models/course_module'
 import type User from '#models/user'
+import type { ApiClient } from '@japa/api-client'
 import {
   assertNotCsrfRejected,
   createCourse,
   createUser,
+  enrollUser,
   uniqueSuffix,
 } from '#tests/functional/helpers/factories'
 
@@ -291,5 +293,205 @@ test.group('Page form | settings', (group) => {
     assert.isTrue(p.isPublished)
     assert.equal(p.completionType, 'view')
     assert.equal(p.content, '<p>Corps</p>')
+  })
+})
+
+function putJson(client: ApiClient, contentId: number, user: User, body: Record<string, unknown>) {
+  return client
+    .put(`/contents/${contentId}`)
+    .withCsrfToken()
+    .header('accept', 'application/json')
+    .json(body)
+    .loginAs(user)
+}
+
+test.group('Page body | in-place save (PUT /contents/:id)', (group) => {
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+
+  test('JSON save sanitizes and returns item, html and removed (SC6)', async ({
+    client,
+    assert,
+  }) => {
+    const { owner, section } = await setup()
+    const p = await page(section)
+
+    const response = await putJson(client, p.id, owner, {
+      content: '<p>a</p><script>x</script><img src=x onerror=y><a href="javascript:z">l</a>',
+      updatedAt: p.updatedAt!.toISO(),
+    })
+
+    response.assertStatus(200)
+    const body = response.body()
+    assert.equal(body.item.id, p.id)
+    assert.isString(body.item.updatedAt)
+    for (const label of ['balise script', 'attribut onerror', 'lien javascript:']) {
+      assert.include(body.removed, label)
+    }
+    await p.refresh()
+    assert.equal(p.content, body.html)
+    for (const bad of ['<script', 'onerror', 'javascript:']) assert.notInclude(p.content!, bad)
+  })
+
+  test('images attach on save and detach on the next one', async ({ client, assert }) => {
+    const { owner, course, section } = await setup()
+    const p = await page(section)
+    const image = await stagedImage(course)
+
+    const first = await putJson(client, p.id, owner, {
+      content: `<p>a</p><img src="/courses/${course.id}/images/${image.id}" alt="">`,
+    })
+    first.assertStatus(200)
+    assert.deepEqual(first.body().removed, [])
+    assert.deepEqual(await pivotIds(p.id), [image.id])
+
+    await db.from('course_image_uploads').where('content_file_id', image.id).delete()
+    const second = await putJson(client, p.id, owner, { content: '<p>a</p>' })
+    second.assertStatus(200)
+    assert.deepEqual(await pivotIds(p.id), [])
+    const staged = await db
+      .from('course_image_uploads')
+      .where('course_id', course.id)
+      .where('content_file_id', image.id)
+    assert.lengthOf(staged, 1)
+  })
+
+  test('empty after cleaning is 422 code empty', async ({ client, assert }) => {
+    const { owner, section } = await setup()
+    const p = await page(section)
+    const response = await putJson(client, p.id, owner, { content: '<script>x</script><p> </p>' })
+    response.assertStatus(422)
+    assert.deepEqual(response.body(), {
+      code: 'empty',
+      message: 'Saisissez le contenu de la page.',
+    })
+    await p.refresh()
+    assert.equal(p.content, '<p>Corps</p>')
+  })
+
+  test('stale token is 409 with the save-profile html of the stored page', async ({
+    client,
+    assert,
+  }) => {
+    const { owner, section } = await setup()
+    const p = await page(section, {
+      content: '<p onclick="x()">Corps</p><pre><code>c</code></pre>',
+    })
+    const response = await putJson(client, p.id, owner, {
+      content: '<p>b</p>',
+      updatedAt: '2000-01-01T00:00:00.000Z',
+    })
+    response.assertStatus(409)
+    const body = response.body()
+    assert.equal(body.code, 'E_CONFLICT')
+    assert.equal(body.item.id, p.id)
+    assert.equal(body.html, '<p>Corps</p><pre><code>c</code></pre>')
+  })
+
+  test('content above 1 MB and description above 20 000 characters are 422', async ({ client }) => {
+    const { owner, section } = await setup()
+    const p = await page(section)
+    const big = await putJson(client, p.id, owner, { content: `<p>${'a'.repeat(1_000_000)}</p>` })
+    big.assertStatus(422)
+    const longDesc = await putJson(client, p.id, owner, { description: 'd'.repeat(20_001) })
+    longDesc.assertStatus(422)
+  })
+
+  test('a non-page content is sanitized too, on update and on create', async ({
+    client,
+    route,
+    assert,
+  }) => {
+    const { owner, section } = await setup()
+    const link = await CourseContent.create({
+      moduleId: section.id,
+      contentType: 'link',
+      title: 'L',
+      externalUrl: 'https://example.org',
+      order: 2,
+    })
+    const updated = await putJson(client, link.id, owner, {
+      content: '<p>t</p><script>x</script>',
+    })
+    updated.assertStatus(200)
+    await link.refresh()
+    assert.equal(link.content, '<p>t</p>')
+
+    const created = await client
+      .post(route('modules.contents.create', { moduleId: section.id }))
+      .withCsrfToken()
+      .form({
+        moduleId: section.id,
+        contentType: 'page',
+        title: 'API page',
+        content: '<p>ok</p><img src="x" onerror="y()"><a href="javascript:z">l</a>',
+      })
+      .loginAs(owner)
+      .redirects(0)
+    assertNotCsrfRejected(assert, created)
+    const row = await CourseContent.query().where('title', 'API page').firstOrFail()
+    for (const bad of ['onerror', 'javascript:', '<img']) assert.notInclude(row.content!, bad)
+    assert.include(row.content!, '<p>ok</p>')
+  })
+})
+
+test.group('Page body | drafts and editor props on /learn', (group) => {
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+
+  const RICH =
+    '<p>Corps</p><pre><code>c</code></pre><table><tbody><tr><td>t</td></tr></tbody></table>' +
+    '<p><img src="/courses/COURSE/images/1" alt=""></p>'
+
+  test('editor opens a draft and gets pageSource in edit mode; learner 404', async ({
+    client,
+    route,
+    assert,
+  }) => {
+    const { owner, course, section } = await setup()
+    const draft = await page(section, { content: RICH.replace('COURSE', String(course.id)) })
+    const url = route('courses.learn', { id: course.id }, { qs: { content: draft.id } })
+
+    const plain = await client.get(url).withInertia().loginAs(owner)
+    plain.assertStatus(200)
+    assert.isFalse(plain.inertiaProps.currentContent.isPublished)
+    assert.notProperty(plain.inertiaProps, 'pageSource')
+
+    const editing = await client
+      .get(url)
+      .withInertia()
+      .withSession({ editMode: { userId: owner.id } })
+      .loginAs(owner)
+    editing.assertStatus(200)
+    const props = editing.inertiaProps
+    assert.isNumber(props.imageMaxMb)
+    assert.include(props.pageSource, '<table>')
+    for (const renderOnly of ['tabindex', 'ed-table', 'loading']) {
+      assert.include(props.currentContent.content, renderOnly)
+      assert.notInclude(props.pageSource, renderOnly)
+    }
+
+    const student = await createUser({ roles: ['student'] })
+    await enrollUser(course, student)
+    const denied = await client.get(url).withInertia().loginAs(student)
+    denied.assertStatus(404)
+  })
+
+  test('a learner on a published page gets neither pageSource nor imageMaxMb', async ({
+    client,
+    route,
+    assert,
+  }) => {
+    const { course, section } = await setup()
+    const published = await page(section, { isPublished: true })
+    const student = await createUser({ roles: ['student'] })
+    await enrollUser(course, student)
+
+    const response = await client
+      .get(route('courses.learn', { id: course.id }, { qs: { content: published.id } }))
+      .withInertia()
+      .withSession({ editMode: { userId: student.id } })
+      .loginAs(student)
+    response.assertStatus(200)
+    assert.notProperty(response.inertiaProps, 'pageSource')
+    assert.notProperty(response.inertiaProps, 'imageMaxMb')
   })
 })

@@ -23,13 +23,16 @@ import CourseStructureService, {
   CONFLICT_ERROR,
   DATE_ORDER_ERROR,
   DEPTH_ERROR,
+  EMPTY_PAGE_ERROR,
   PARENT_ERROR,
   availability,
   sameSecond,
 } from '#services/course_structure_service'
-import { EDIT_MODE_KEY, type EditModeState } from '../helpers/edit_mode.js'
+import { EDIT_MODE_KEY, isEditModeOn, type EditModeState } from '../helpers/edit_mode.js'
 import { inclusiveEnd } from '../helpers/date_shift.js'
-import { sanitizeRich } from '../helpers/rich_html.js'
+import { formatRemoved, isEmptyRich, mergeRemoved, sanitizeRich } from '../helpers/rich_html.js'
+import { imageMaxMb } from '../helpers/image_cap.js'
+import { syncPageImages } from '#services/page_image_attach_service'
 
 const DATE_ORDER_BODY = { errors: [{ field: 'availableUntil', message: DATE_ORDER_ERROR }] }
 
@@ -64,7 +67,8 @@ export default class CourseContentsController {
   /**
    * Display course player/viewer for students
    */
-  async learn({ inertia, params, auth, response, request, bouncer }: HttpContext) {
+  async learn(ctx: HttpContext) {
+    const { inertia, params, auth, response, request, bouncer } = ctx
     const user = auth.user!
     const { content: contentId } = await request.validateUsing(learnQueryValidator)
 
@@ -94,15 +98,18 @@ export default class CourseContentsController {
       return response.redirect().toRoute('courses.show', { id: course.id })
     }
 
+    // Editors open drafts too (« Enregistrer et afficher » on a new page); the outline stays published-only
+    const canEditCourse = await bouncer.with('CoursePolicy').allows('edit', course)
+
     // Get current content or first available content
     let currentContent: CourseContent | null = null
     if (contentId) {
       // Scoped to this course: another course's content id is a 404
-      currentContent = await CourseContent.query()
+      const query = CourseContent.query()
         .where('id', contentId)
-        .where('is_published', true)
         .whereHas('module', (moduleQuery) => moduleQuery.where('course_id', course.id))
-        .firstOrFail()
+      if (!canEditCourse) query.where('is_published', true)
+      currentContent = await query.firstOrFail()
     } else {
       // Find first available content
       for (const module of course.modules) {
@@ -148,7 +155,17 @@ export default class CourseContentsController {
       shownContent.content = sanitizeRich(shownContent.content, 'page', 'render').html
     }
 
+    // In-place editor source: the save profile, so render-only attributes never reach it
+    const editing =
+      canEditCourse && isEditModeOn(ctx) && currentContent?.contentType === 'page'
+        ? {
+            pageSource: sanitizeRich(currentContent.content ?? '', 'page', 'save').html,
+            imageMaxMb: await imageMaxMb(course),
+          }
+        : {}
+
     return inertia.render('courses/learn', {
+      ...editing,
       course: course.serialize(),
       modules: course.modules.map((m) => m.serialize()),
       currentContent: shownContent,
@@ -447,14 +464,25 @@ export default class CourseContentsController {
     const courseId = module.course.id
 
     const { moduleId, availableFrom, availableUntil, dueDate, ...attributes } = payload
-    const created = await db.transaction((trx) =>
-      CourseStructureService.createContent(trx, courseId, moduleId, {
+    // No write path stores unsanitized HTML (PAGE-06)
+    const clean =
+      attributes.content === undefined ? null : sanitizeRich(attributes.content, 'page', 'save')
+    const created = await db.transaction(async (trx) => {
+      const row = await CourseStructureService.createContent(trx, courseId, moduleId, {
         ...attributes,
+        ...(clean ? { content: clean.html } : {}),
         availableFrom: availableFrom ? DateTime.fromJSDate(availableFrom) : null,
         availableUntil: availableUntil ? inclusiveEnd(DateTime.fromJSDate(availableUntil)) : null,
         dueDate: dueDate ? DateTime.fromJSDate(dueDate) : null,
       })
-    )
+      if (typeof row === 'string' || !clean || row.contentType !== 'page') return row
+      const synced = await syncPageImages(trx, row, courseId, clean.html)
+      if (synced.html !== clean.html) {
+        row.useTransaction(trx)
+        await row.merge({ content: synced.html }).save()
+      }
+      return row
+    })
 
     if (typeof created === 'string') {
       session.flash('error', created)
@@ -479,10 +507,18 @@ export default class CourseContentsController {
     const { updatedAt: expected, availableFrom, availableUntil, dueDate, ...changes } = payload
     const json = wantsJson(request)
 
+    const isPage = content.contentType === 'page'
+
     if (expected !== undefined && !sameSecond(content.updatedAt, expected)) {
-      if (json) return response.status(409).json(conflictBody(content))
-      session.flash('error', CONFLICT_ERROR)
-      return response.redirect().back()
+      if (!json) {
+        session.flash('error', CONFLICT_ERROR)
+        return response.redirect().back()
+      }
+      // The editor reloads this; the raw stored HTML must not reach it as is
+      const latest = isPage
+        ? { html: sanitizeRich(content.content ?? '', 'page', 'save').html }
+        : {}
+      return response.status(409).json({ ...conflictBody(content), ...latest })
     }
 
     const dates = availability(content, availableFrom, availableUntil)
@@ -492,16 +528,47 @@ export default class CourseContentsController {
       return response.redirect().back()
     }
 
-    await content
-      .merge({
-        ...changes,
-        ...dates,
-        dueDate: dueDate ? DateTime.fromJSDate(dueDate) : undefined,
-      })
-      .save()
+    // No write path stores unsanitized HTML (PAGE-06)
+    const clean =
+      changes.content === undefined ? null : sanitizeRich(changes.content, 'page', 'save')
+    if (clean && isPage && isEmptyRich(clean.html)) {
+      if (json) return response.status(422).json({ code: 'empty', message: EMPTY_PAGE_ERROR })
+      session.flash('error', EMPTY_PAGE_ERROR)
+      return response.redirect().back()
+    }
 
-    if (json) return response.json({ item: savedItem(content) })
-    session.flash('success', 'Contenu mis à jour avec succès')
+    const removed = await db.transaction(async (trx) => {
+      let html = clean?.html
+      let imageRemoved: string[] = []
+      if (clean && isPage) {
+        ;({ html, removed: imageRemoved } = await syncPageImages(
+          trx,
+          content,
+          content.module.course.id,
+          clean.html
+        ))
+      }
+      content.useTransaction(trx)
+      await content
+        .merge({
+          ...changes,
+          ...(html === undefined ? {} : { content: html }),
+          ...dates,
+          dueDate: dueDate ? DateTime.fromJSDate(dueDate) : undefined,
+        })
+        .save()
+      return clean ? mergeRemoved(clean.removed, imageRemoved) : []
+    })
+
+    if (json) {
+      return response.json(
+        clean
+          ? { item: savedItem(content), html: content.content, removed }
+          : { item: savedItem(content) }
+      )
+    }
+    const report = removed.length > 0 ? ` ${formatRemoved(removed)}.` : ''
+    session.flash('success', `Contenu mis à jour avec succès.${report}`)
     return response.redirect().back()
   }
 
