@@ -167,9 +167,9 @@ test.group('page images | attach on save', (group) => {
     const p = await page(a)
     const { html } = sanitizeRich(
       '<div class="ed-callout ed-callout-tip" role="note" aria-label="Conseil"><p style="text-align:center">Tip &amp; <strong>bold</strong></p></div>' +
-      '<table><thead><tr><th scope="col">H</th></tr></thead><tbody><tr><td colspan="2">1 &lt; 2</td></tr></tbody></table>' +
-      '<div class="ed-video"><iframe src="https://www.youtube-nocookie.com/embed/abcdefghijk" title="v" allowfullscreen></iframe></div>' +
-      '<pre><code class="language-javascript">a &amp;&amp; b</code></pre><p>a<br />b</p><hr />',
+        '<table><thead><tr><th scope="col">H</th></tr></thead><tbody><tr><td colspan="2">1 &lt; 2</td></tr></tbody></table>' +
+        '<div class="ed-video"><iframe src="https://www.youtube-nocookie.com/embed/abcdefghijk" title="v" allowfullscreen></iframe></div>' +
+        '<pre><code class="language-javascript">a &amp;&amp; b</code></pre><p>a<br />b</p><hr />',
       'page',
       'save'
     )
