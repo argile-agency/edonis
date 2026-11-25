@@ -17,7 +17,6 @@ export class PageImageError extends Error {
 }
 
 const ACCEPTED_FORMATS = new Set(['jpeg', 'png', 'webp', 'gif'])
-const MAX_INPUT_PIXELS = 40_000_000
 const MAX_FRAMES = 300
 const MAX_SIDE = 2000
 
@@ -57,7 +56,7 @@ export default class PageImageService {
 
     try {
       const image = sharp(tmpPath, {
-        limitInputPixels: MAX_INPUT_PIXELS,
+        limitInputPixels: 40_000_000,
         animated: true,
         failOn: 'error',
         autoOrient: true,
@@ -69,7 +68,7 @@ export default class PageImageService {
       }
       if ((meta.pages ?? 1) > MAX_FRAMES) throw new PageImageError('unreadable')
 
-      // No withMetadata/keepExif: sharp drops EXIF (incl. GPS) by default
+      // sharp drops EXIF (incl. GPS) unless explicitly told to keep it
       const info = await image
         .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: 'inside', withoutEnlargement: true })
         .webp({ quality: 80, effort: 4 })
