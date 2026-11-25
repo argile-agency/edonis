@@ -160,13 +160,9 @@ export default class CourseContentsController {
     if (shownContent?.contentType === 'page' && shownContent.content) {
       shownContent.content = sanitizeRich(shownContent.content, 'page', 'render').html
     }
-    if (shownContent?.contentType === 'page' && shownContent.description) {
-      shownContent.description = sanitizeRich(
-        shownContent.description,
-        'description',
-        'render'
-      ).html
-    }
+    const description = shownContent?.contentType === 'page' && shownContent.description
+    if (description)
+      shownContent.description = sanitizeRich(description, 'description', 'render').html
 
     // In-place editor source: the save profile, so render-only attributes never reach it
     const editing =
