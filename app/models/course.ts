@@ -84,6 +84,10 @@ export default class Course extends BaseModel {
   })
   declare tags: string[] | null
 
+  // Image cap (Mo) for this course's pages; null = platform cap (see helpers/image_cap.ts)
+  @column()
+  declare imageMaxMb: number | null
+
   // Statistics
   @column()
   declare enrolledCount: number

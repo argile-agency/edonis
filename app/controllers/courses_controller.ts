@@ -217,9 +217,12 @@ export default class CoursesController {
 
     const categories = await CourseCategory.query().orderBy('name', 'asc')
 
+    const settings = await AppSetting.getOrCreateActive()
+
     return inertia.render('courses/edit', {
       course: course.serialize(),
       categories: categories.map((cat) => ({ id: cat.id, name: cat.name })),
+      platformImageMaxMb: Number(settings.pageImageMaxMb),
     })
   }
 
@@ -231,7 +234,9 @@ export default class CoursesController {
 
     await bouncer.with('CoursePolicy').authorize('edit', course)
 
-    const payload = await request.validateUsing(updateCourseValidator)
+    const payload = await request.validateUsing(updateCourseValidator, {
+      meta: { platformMax: Number((await AppSetting.getOrCreateActive()).pageImageMaxMb) },
+    })
     await course
       .merge({
         ...payload,
@@ -756,7 +761,9 @@ export default class CoursesController {
 
     const course = await Course.findOrFail(params.id)
     // The settings form splits its comma-separated tags into an array before submit
-    const payload = await request.validateUsing(updateCourseValidator)
+    const payload = await request.validateUsing(updateCourseValidator, {
+      meta: { platformMax: Number((await AppSetting.getOrCreateActive()).pageImageMaxMb) },
+    })
 
     const data = {
       ...payload,

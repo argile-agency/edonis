@@ -5,10 +5,11 @@ import type Course from '#models/course'
 export const IMAGE_CAP_RANGE = { min: 1, max: 20 } as const
 
 /**
- * Effective cap (Mo) for one image added to a page of `course`.
+ * Effective cap (Mo) for one image added to a page of `course`: the lower of the
+ * course cap and the platform cap, so lowering the platform cap never needs a rewrite.
  */
-// The course argument lets 06-15 (per-course cap) return min(course, platform) without touching callers.
-export async function imageMaxMb(_course: Course): Promise<number> {
+export async function imageMaxMb(course: Course): Promise<number> {
   const settings = await AppSetting.getOrCreateActive()
-  return Number(settings.pageImageMaxMb)
+  const platform = Number(settings.pageImageMaxMb)
+  return Math.min(course.imageMaxMb ?? platform, platform)
 }

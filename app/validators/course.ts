@@ -1,4 +1,18 @@
-import vine from '@vinejs/vine'
+import vine, { SimpleMessagesProvider } from '@vinejs/vine'
+import type { FieldContext } from '@vinejs/vine/types'
+
+export const courseImageCapMessage = (platformMax: number) =>
+  `La limite ne peut pas dépasser ${platformMax} Mo, celle de la plateforme.`
+
+/** A course can only lower the platform image cap (D-14). */
+const belowPlatformCap = vine.createRule(
+  (value: unknown, _options: undefined, field: FieldContext) => {
+    if (typeof value !== 'number') return
+    if (value > field.meta.platformMax) {
+      field.report(courseImageCapMessage(field.meta.platformMax), 'belowPlatformCap', field)
+    }
+  }
+)
 
 /**
  * Validator for creating a new course
@@ -29,7 +43,7 @@ export const createCourseValidator = vine.compile(
 /**
  * Validator for updating an existing course
  */
-export const updateCourseValidator = vine.compile(
+export const updateCourseValidator = vine.withMetaData<{ platformMax: number }>().compile(
   vine.object({
     code: vine.string().trim().minLength(2).maxLength(20).optional(),
     title: vine.string().trim().minLength(3).maxLength(255).optional(),
@@ -49,8 +63,20 @@ export const updateCourseValidator = vine.compile(
     language: vine.string().trim().minLength(2).maxLength(10).optional(),
     estimatedHours: vine.number().positive().optional(),
     tags: vine.array(vine.string().trim()).optional(),
+    imageMaxMb: vine
+      .number()
+      .withoutDecimals()
+      .min(1)
+      .use(belowPlatformCap())
+      .nullable()
+      .optional(),
   })
 )
+updateCourseValidator.messagesProvider = new SimpleMessagesProvider({
+  'imageMaxMb.number': 'Saisissez un nombre entier de Mo, au moins 1.',
+  'imageMaxMb.withoutDecimals': 'Saisissez un nombre entier de Mo, au moins 1.',
+  'imageMaxMb.min': 'Saisissez un nombre entier de Mo, au moins 1.',
+})
 
 /**
  * Validator for adding course permissions
