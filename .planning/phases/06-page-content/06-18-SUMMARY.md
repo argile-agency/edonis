@@ -4,10 +4,10 @@ plan: 18
 subsystem: phase-gate
 tags: [gate, walkthrough]
 status: partial
-completed: pending
+completed: 2026-11-26
 ---
 
-# Phase 6 Plan 18: Gate and owner walkthrough (partial)
+# Phase 6 Plan 18: Gate and owner walkthrough
 
 ## Task 1 — full gate (2026-11-26, Node 24, SQLite)
 - lint, typecheck, check:debt, build: exit 0
@@ -19,4 +19,4 @@ completed: pending
 - VALIDATION.md signed off (commit « docs(06): validation sign-off »).
 
 ## Task 2 — owner walkthrough
-Pending: steps presented to the owner on 2026-11-26.
+Steps presented to the owner on 2026-11-26. Owner answer (verbatim): « approuvé »

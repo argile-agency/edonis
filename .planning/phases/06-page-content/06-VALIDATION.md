@@ -129,6 +129,6 @@ Requirement → test map:
 - [x] Feedback latency < 120s
 - [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** automated gate approved 2026-11-26 (owner walkthrough pending in 06-18 Task 2)
+**Approval:** automated gate and owner walkthrough approved 2026-11-26
 
 Gate run 2026-11-26 (Node 24, SQLite): lint, typecheck, check:debt, build exit 0; unit + functional 664/664; full seeded browser suite 106/108 — the 2 failures were timeouts under load (`accessibility.spec.ts` loginAs waitForURL 5 s, `course_page.spec.ts` 5.3 CR-01 test timeout), both files re-run alone 18/18 green. All 18 plans shipped (no D-25 cut). Migrations: 1793800000001..05. Packages: the 14 of 06-04.
