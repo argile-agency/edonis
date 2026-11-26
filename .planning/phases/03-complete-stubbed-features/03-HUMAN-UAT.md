@@ -17,12 +17,17 @@ updated: 2026-11-26T18:40:00Z
 expected: Per-IP limits behind the Infomaniak proxy: in production run `SELECT DISTINCT ip_address FROM audit_logs WHERE action LIKE 'user.login%'`. If all rows show one private IP, the login, register and contact limits are site-wide; open a follow-up to set `trustProxy` to the ingress CIDR.
 result: [pending]
 
+### 2. Production e-mail (03-04)
+
+expected: Production e-mail: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM_ADDRESS` on Infomaniak and check the contact e-mail in `/admin/settings`, tab « Contact et support » (seeded `contact@edonis.org`; it receives the notifications); check the Node version there is >= 20; submit the contact form and confirm the message arrives with the visitor in Reply-To and `notified_at` set on the row.
+result: [pending]
+
 ## Summary
 
-total: 1
+total: 2
 passed: 0
 issues: 0
-pending: 1
+pending: 2
 skipped: 0
 blocked: 0
 
