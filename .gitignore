@@ -39,10 +39,9 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 public/uploads/*
 !public/uploads/avatars/.gitkeep
 
-# SQLite database files
-tmp/*.sqlite3
-tmp/*.sqlite3-wal
-tmp/*.sqlite3-shm
+# Scratch files: test databases, test storage, image processing
+tmp/*
+!tmp/.gitkeep
 
 # Course content file storage (outside webroot; keep directory via .gitkeep)
 storage/content_files/*
