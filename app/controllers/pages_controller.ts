@@ -1,5 +1,9 @@
 import type { HttpContext } from '@adonisjs/core/http'
+import logger from '@adonisjs/core/services/logger'
+import { DateTime } from 'luxon'
+import AppSetting from '#models/app_setting'
 import ContactMessage from '#models/contact_message'
+import MailService from '#services/mail_service'
 import { contactValidator } from '#validators/contact'
 
 const CONTACT_SUCCESS = 'Merci, votre message a bien été reçu. Nous vous répondrons rapidement.'
@@ -31,7 +35,7 @@ export default class PagesController {
       return response.redirect().back()
     }
 
-    await ContactMessage.create({
+    const message = await ContactMessage.create({
       name: payload.name,
       email: payload.email,
       subject: payload.subject,
@@ -39,6 +43,35 @@ export default class PagesController {
       userId: auth.user?.id ?? null,
       ipAddress: request.ip(),
     })
+
+    // Persisted first: a missing config or failed send never loses the message nor reaches the visitor.
+    // Logs carry the row id only, never the visitor's name, e-mail or text.
+    try {
+      const settings = await AppSetting.getActiveSettings()
+      const to = settings?.contactEmail
+      if (MailService.transport && MailService.from && to) {
+        await MailService.transport.sendMail({
+          from: MailService.from,
+          to,
+          replyTo: payload.email,
+          subject: `[Contact] ${payload.subject}`,
+          text: `${payload.name} <${payload.email}>\n\n${payload.message}`,
+        })
+        message.notifiedAt = DateTime.now()
+        await message.save()
+      } else {
+        logger.warn(
+          'contact message %d stored, notification skipped: mail not configured',
+          message.id
+        )
+      }
+    } catch (error) {
+      logger.error(
+        'contact message %d stored, notification failed: %s',
+        message.id,
+        (error as Error).message
+      )
+    }
 
     session.flash('success', CONTACT_SUCCESS)
     return response.redirect().back()

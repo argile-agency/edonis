@@ -1,7 +1,10 @@
 import { test } from '@japa/runner'
 import testUtils from '@adonisjs/core/services/test_utils'
 import limiter from '@adonisjs/limiter/services/main'
+import type { SendMailOptions } from 'nodemailer'
+import AppSetting from '#models/app_setting'
 import ContactMessage from '#models/contact_message'
+import MailService from '#services/mail_service'
 import { assertNotCsrfRejected, createUser } from '#tests/functional/helpers/factories'
 
 const SUCCESS = 'Merci, votre message a bien été reçu. Nous vous répondrons rapidement.'
@@ -131,5 +134,120 @@ test.group('Contact form - POST /contact', (group) => {
     blocked.assertHeader('retry-after', '900')
 
     assert.equal(await countMessages(), 5)
+  })
+})
+
+test.group('Contact form - notification', (group) => {
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+  group.each.setup(async () => {
+    await limiter.clear()
+  })
+
+  // MailService statics are process-wide: snapshot and restore both around every test.
+  let saved: { transport: typeof MailService.transport; from: typeof MailService.from }
+  group.each.setup(() => {
+    saved = { transport: MailService.transport, from: MailService.from }
+  })
+  group.each.teardown(() => {
+    MailService.transport = saved.transport
+    MailService.from = saved.from
+  })
+
+  function recordingTransport() {
+    const sent: SendMailOptions[] = []
+    MailService.transport = {
+      async sendMail(message) {
+        sent.push(message)
+        return {}
+      },
+    }
+    MailService.from = 'noreply@test.local'
+    return sent
+  }
+
+  test('a stored message notifies the configured address', async ({ client, route, assert }) => {
+    await AppSetting.create({ contactEmail: 'support@test.local', isActive: true })
+    const sent = recordingTransport()
+    const payload = validPayload()
+
+    const req = client.post(route('contact.store')).withCsrfToken()
+    const response = await req.form(payload).redirects(0)
+
+    response.assertStatus(302)
+    assertNotCsrfRejected(assert, response)
+    assert.equal(response.flashMessage('success'), SUCCESS)
+    assert.lengthOf(sent, 1)
+    assert.equal(sent[0].to, 'support@test.local')
+    assert.equal(sent[0].replyTo, payload.email)
+    assert.equal(sent[0].from, 'noreply@test.local')
+    assert.include(String(sent[0].subject), payload.subject)
+    const row = await ContactMessage.findByOrFail('email', payload.email)
+    assert.isNotNull(row.notifiedAt)
+  })
+
+  test('a failed send keeps the row and still shows success', async ({ client, route, assert }) => {
+    await AppSetting.create({ contactEmail: 'support@test.local', isActive: true })
+    MailService.transport = {
+      async sendMail() {
+        throw new Error('SMTP down')
+      },
+    }
+    MailService.from = 'noreply@test.local'
+    const payload = validPayload()
+
+    const req = client.post(route('contact.store')).withCsrfToken()
+    const response = await req.form(payload).redirects(0)
+
+    response.assertStatus(302)
+    assertNotCsrfRejected(assert, response)
+    assert.equal(response.flashMessage('success'), SUCCESS)
+    const row = await ContactMessage.findByOrFail('email', payload.email)
+    assert.isNull(row.notifiedAt)
+  })
+
+  test('no transport configured keeps the row unnotified', async ({ client, route, assert }) => {
+    await AppSetting.create({ contactEmail: 'support@test.local', isActive: true })
+    MailService.transport = null
+    MailService.from = 'noreply@test.local'
+    const payload = validPayload()
+
+    const req = client.post(route('contact.store')).withCsrfToken()
+    const response = await req.form(payload).redirects(0)
+
+    response.assertStatus(302)
+    assertNotCsrfRejected(assert, response)
+    assert.equal(response.flashMessage('success'), SUCCESS)
+    const row = await ContactMessage.findByOrFail('email', payload.email)
+    assert.isNull(row.notifiedAt)
+  })
+
+  test('no recipient setting sends nothing', async ({ client, route, assert }) => {
+    const sent = recordingTransport()
+    const payload = validPayload()
+
+    const req = client.post(route('contact.store')).withCsrfToken()
+    const response = await req.form(payload).redirects(0)
+
+    response.assertStatus(302)
+    assertNotCsrfRejected(assert, response)
+    assert.equal(response.flashMessage('success'), SUCCESS)
+    assert.lengthOf(sent, 0)
+    const row = await ContactMessage.findByOrFail('email', payload.email)
+    assert.isNull(row.notifiedAt)
+  })
+
+  test('a filled honeypot sends nothing', async ({ client, route, assert }) => {
+    await AppSetting.create({ contactEmail: 'support@test.local', isActive: true })
+    const sent = recordingTransport()
+
+    const req = client.post(route('contact.store')).withCsrfToken()
+    const response = await req
+      .form({ ...validPayload(), website: 'https://spam.example' })
+      .redirects(0)
+
+    response.assertStatus(302)
+    assertNotCsrfRejected(assert, response)
+    assert.lengthOf(sent, 0)
+    assert.equal(await countMessages(), 0)
   })
 })
