@@ -39,6 +39,7 @@ interface MenuItem {
 
 interface Props {
   user: User
+  canViewEvaluations: boolean
   auth: {
     user: User | null
   }
@@ -50,7 +51,7 @@ interface Props {
   }
 }
 
-export default function Dashboard({ user, auth, appSettings, menus }: Props) {
+export default function Dashboard({ user, canViewEvaluations, auth, appSettings, menus }: Props) {
   const hasRole = (slug: string) => user.roles.some((role) => role.slug === slug)
   const isAdmin = hasRole('admin')
   const isManager = hasRole('manager')
@@ -92,8 +93,7 @@ export default function Dashboard({ user, auth, appSettings, menus }: Props) {
                 <div>
                   <CardTitle className="text-base mb-2">Bienvenue sur Edonis LMS !</CardTitle>
                   <CardDescription>
-                    Ce tableau de bord sera enrichi au fur et à mesure du développement. Les modules
-                    de cours, évaluations et contenus pédagogiques seront bientôt disponibles.
+                    Ce tableau de bord sera enrichi au fur et à mesure du développement.
                   </CardDescription>
                 </div>
               </div>
@@ -179,21 +179,23 @@ export default function Dashboard({ user, auth, appSettings, menus }: Props) {
                     </Card>
                   </Link>
 
-                  <Link href="/evaluations">
-                    <Card className="hover:shadow-md transition cursor-pointer h-full">
-                      <CardHeader>
-                        <div className="flex items-center gap-4">
-                          <div className="h-12 w-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
-                            <ClipboardList className="h-6 w-6 text-purple-600 dark:text-purple-400" />
+                  {canViewEvaluations && (
+                    <Link href="/evaluations">
+                      <Card className="hover:shadow-md transition cursor-pointer h-full">
+                        <CardHeader>
+                          <div className="flex items-center gap-4">
+                            <div className="h-12 w-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
+                              <ClipboardList className="h-6 w-6 text-purple-600 dark:text-purple-400" />
+                            </div>
+                            <div>
+                              <CardTitle className="text-base">Évaluations</CardTitle>
+                              <CardDescription>Travaux à corriger dans mes cours</CardDescription>
+                            </div>
                           </div>
-                          <div>
-                            <CardTitle className="text-base">Évaluations</CardTitle>
-                            <CardDescription>Superviser les évaluations</CardDescription>
-                          </div>
-                        </div>
-                      </CardHeader>
-                    </Card>
-                  </Link>
+                        </CardHeader>
+                      </Card>
+                    </Link>
+                  )}
                 </>
               )}
 
@@ -241,7 +243,7 @@ export default function Dashboard({ user, auth, appSettings, menus }: Props) {
                           </div>
                           <div>
                             <CardTitle className="text-base">Évaluations</CardTitle>
-                            <CardDescription>Corriger les devoirs</CardDescription>
+                            <CardDescription>Travaux à corriger dans mes cours</CardDescription>
                           </div>
                         </div>
                       </CardHeader>

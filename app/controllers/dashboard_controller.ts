@@ -6,7 +6,7 @@ export default class DashboardController {
    * Afficher le tableau de bord
    * GET /dashboard
    */
-  async index({ auth, inertia }: HttpContext) {
+  async index({ auth, bouncer, inertia }: HttpContext) {
     const user = auth.user!
 
     try {
@@ -18,6 +18,7 @@ export default class DashboardController {
 
     return inertia.render('dashboard', {
       user: user.serialize(),
+      canViewEvaluations: await bouncer.with('CoursePolicy').allows('viewEvaluations'),
     })
   }
 }
