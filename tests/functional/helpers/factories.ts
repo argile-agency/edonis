@@ -8,6 +8,8 @@ import CoursePermission from '#models/course_permission'
 import CourseEnrollment from '#models/course_enrollment'
 import CourseEnrollmentMethod from '#models/course_enrollment_method'
 import CourseGroup from '#models/course_group'
+import Assignment from '#models/assignment'
+import Submission from '#models/submission'
 
 /**
  * Shared fixture helpers for every Phase 2 functional spec.
@@ -147,6 +149,39 @@ export async function createGroup(
   return CourseGroup.create({
     courseId: course.id,
     name: `Group ${uniqueSuffix()}`,
+    ...overrides,
+  })
+}
+
+/**
+ * Published assignment (the DB default is unpublished) with a unique title.
+ */
+export async function createAssignment(
+  course: Course,
+  overrides: Partial<Pick<Assignment, 'title' | 'isPublished' | 'maxPoints' | 'maxAttempts'>> = {}
+): Promise<Assignment> {
+  return Assignment.create({
+    courseId: course.id,
+    title: `Assignment ${uniqueSuffix()}`,
+    isPublished: true,
+    ...overrides,
+  })
+}
+
+/**
+ * First-attempt submission, status `submitted`, submitted now.
+ */
+export async function createSubmission(
+  assignment: Assignment,
+  student: User,
+  overrides: Partial<Pick<Submission, 'status' | 'submittedAt' | 'attemptNumber' | 'isLate'>> = {}
+): Promise<Submission> {
+  return Submission.create({
+    assignmentId: assignment.id,
+    studentId: student.id,
+    status: 'submitted',
+    submittedAt: DateTime.now(),
+    attemptNumber: 1,
     ...overrides,
   })
 }
