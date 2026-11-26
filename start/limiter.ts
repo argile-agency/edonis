@@ -89,3 +89,13 @@ export const pageImagesThrottle = limiter.define('page_images', (ctx) => {
   }
   return limiter.allowRequests(30).every('1 minute').usingKey(`user_${ctx.auth.user.id}`)
 })
+
+/**
+ * Public contact form: 5 POSTs per 10 minutes per IP (default key), then
+ * blocked for 15 minutes. Invalid and honeypot posts count too (values set in 03-02).
+ * Behind a proxy without `trustProxy`, request.ip() may be the proxy IP and
+ * this limit becomes site-wide (same as login/register).
+ */
+export const contactThrottle = limiter.define('contact', () => {
+  return limiter.allowRequests(5).every('10 minutes').blockFor('15 minutes')
+})
