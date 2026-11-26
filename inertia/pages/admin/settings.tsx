@@ -131,7 +131,7 @@ const HELP = {
     "Texte court affiché en haut de la page d'accueil, sans mise en forme. Si l'adresse de contact y figure, elle devient un lien cliquable. Laissez vide pour masquer le bandeau.",
   allowRegistration:
     "Lorsque cette option est désactivée, les liens « Inscription » sont masqués et la page d'inscription renvoie vers la connexion. Les comptes existants ne sont pas affectés ; les administrateurs peuvent toujours créer des comptes.",
-  contactEmail: 'Affichée dans le pied de page.',
+  contactEmail: 'Affichée dans le pied de page ; reçoit les messages du formulaire de contact.',
   supportUrl:
     'Lien « Aide et support » du pied de page. Adresse complète commençant par https:// ou http://, ou chemin commençant par /.',
   trashRetentionDays:
