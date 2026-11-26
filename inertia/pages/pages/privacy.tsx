@@ -89,6 +89,14 @@ export default function Privacy({ auth, appSettings, menus }: Props) {
                   de la plateforme.
                 </p>
               </div>
+              <div>
+                <h3 className="font-semibold mb-2">Messages de contact</h3>
+                <p className="text-sm text-muted-foreground">
+                  Les messages envoyés via le formulaire de contact (nom, e-mail, objet, message,
+                  adresse IP) sont conservés 12 mois pour vous répondre et prévenir les abus. Ils
+                  sont inclus dans l'export de vos données et supprimés avec votre compte.
+                </p>
+              </div>
             </CardContent>
           </Card>
 

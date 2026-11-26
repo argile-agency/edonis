@@ -5,6 +5,7 @@ import hash from '@adonisjs/core/services/hash'
 import app from '@adonisjs/core/services/app'
 import env from '#start/env'
 import AuditLog from '#models/audit_log'
+import ContactMessage from '#models/contact_message'
 import AuditService from '#services/audit_service'
 import { passwordConfirmValidator } from '#validators/account'
 import { unlink } from 'node:fs/promises'
@@ -74,6 +75,11 @@ export default class AccountController {
     const progress = await ContentProgress.query().where('user_id', user.id)
     const progressData = progress.map((p) => p.serialize())
 
+    // Contact form messages sent while logged in
+    const messages = await ContactMessage.query()
+      .where('user_id', user.id)
+      .orderBy('created_at', 'desc')
+
     // Audit logs
     const auditLogs = await AuditLog.query()
       .where('user_id', user.id)
@@ -86,6 +92,7 @@ export default class AccountController {
       profile: userData,
       enrollments: enrollmentData,
       submissions: submissionData,
+      contactMessages: messages.map((m) => m.serialize()),
       contentProgress: progressData,
       auditLogs: auditData,
     }
@@ -157,6 +164,8 @@ export default class AccountController {
     user.twoFactorRecoveryCodes = null
     user.twoFactorConfirmedAt = null
 
+    // The user row is anonymized, never deleted, so the FK SET NULL never fires
+    await ContactMessage.query().where('user_id', user.id).delete()
     await user.save()
 
     await AuditService.logFromContext(ctx, {
