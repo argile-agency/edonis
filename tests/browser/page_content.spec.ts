@@ -270,9 +270,10 @@ test.group('Page content end to end (06-13)', (group) => {
       const dt = new DataTransfer()
       dt.setData('text/html', ${JSON.stringify(html)})
       dt.setData('text/plain', 'T a')
-      document.querySelector('#page-body').dispatchEvent(
-        new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })
-      )
+      const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
+      // Firefox ignores \`clipboardData\` in the constructor: set it on the event instead
+      Object.defineProperty(event, 'clipboardData', { value: dt })
+      document.querySelector('#page-body').dispatchEvent(event)
     })()`)
 
     await surface(page).locator('h2', { hasText: 'T' }).waitFor()
