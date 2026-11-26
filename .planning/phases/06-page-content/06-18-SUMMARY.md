@@ -3,7 +3,7 @@ phase: 06-page-content
 plan: 18
 subsystem: phase-gate
 tags: [gate, walkthrough]
-status: partial
+status: complete
 completed: 2026-11-26
 ---
 
@@ -20,3 +20,20 @@ completed: 2026-11-26
 
 ## Task 2 — owner walkthrough
 Steps presented to the owner on 2026-11-26. Owner answer (verbatim): « approuvé »
+
+## Code review
+06-REVIEW.md: 0 critical/high, 3 medium fixed (WR-01 locked conflict re-check, WR-02 description MEDIUMTEXT in 0004, WR-03 422 when image stripping empties the body), 5 low accepted. Unit + functional after fixes: 665/665.
+
+## Post-deploy steps (demo.edonis.org, MariaDB)
+- Build log shows `@img/sharp-linux-x64` installed by `npm i`.
+- Migrations 1793800000001..0005 run; 0004 widens `content` and `description` to MEDIUMTEXT.
+- Nightly `trash:purge` cron now also purges orphan images (48 h).
+- Upload one image (sharp works) and import one by address (outbound HTTP works).
+
+## Accepted limitations
+- Conflict detection is to the second; legacy images may disappear (D-26); Word desktop lists paste as paragraphs; dark-mode hover contrast on orange deferred.
+- Review IN-01..IN-05 left open for v0.1.
+
+## Not verified
+- No PostgreSQL/MySQL run (CI never ran: commits not pushed); `forUpdate` locks and migration 0004 untested on those engines.
+- sharp and outbound HTTP on the Infomaniak pod.

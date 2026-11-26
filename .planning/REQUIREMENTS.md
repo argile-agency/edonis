@@ -119,14 +119,14 @@ Owner decisions D-01..D-19 in `.planning/phases/05.2-trash-and-soft-delete/05.2-
 
 ### Page Content Type
 
-- [ ] **PAGE-01**: Teacher can create Page content with WYSIWYG editor
-- [ ] **PAGE-02**: WYSIWYG supports headings, bold, italic, lists, links
-- [ ] **PAGE-03**: WYSIWYG supports image embedding (upload or URL)
-- [ ] **PAGE-04**: WYSIWYG supports video embedding (YouTube/Vimeo URL)
-- [ ] **PAGE-05**: WYSIWYG supports tables
-- [ ] **PAGE-06**: Page content is sanitized before save and render (XSS prevention)
-- [ ] **PAGE-07**: Student can view rendered Page content
-- [ ] **PAGE-08**: Teacher can edit raw HTML and code blocks in a source mode of the editor; the content passes an allow-list sanitizer on save and on render, and no script, event handler or `javascript:` URL ever executes (owner decision 2026-10-31: Tiptap-class editor "better than TinyMCE")
+- [x] **PAGE-01**: Teacher can create Page content with WYSIWYG editor
+- [x] **PAGE-02**: WYSIWYG supports headings, bold, italic, lists, links
+- [x] **PAGE-03**: WYSIWYG supports image embedding (upload or URL)
+- [x] **PAGE-04**: WYSIWYG supports video embedding (YouTube/Vimeo URL)
+- [x] **PAGE-05**: WYSIWYG supports tables
+- [x] **PAGE-06**: Page content is sanitized before save and render (XSS prevention)
+- [x] **PAGE-07**: Student can view rendered Page content
+- [x] **PAGE-08**: Teacher can edit raw HTML and code blocks in a source mode of the editor; the content passes an allow-list sanitizer on save and on render, and no script, event handler or `javascript:` URL ever executes (owner decision 2026-10-31: Tiptap-class editor "better than TinyMCE")
 
 ### File Content Type
 
@@ -367,14 +367,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | EDITPAGE-03 | Phase 5.4 | Complete |
 | EDITPAGE-04 | Phase 5.4 | Complete |
 | EDITPAGE-05 | Phase 5.4 | Complete |
-| PAGE-01 | Phase 6 | Pending |
-| PAGE-02 | Phase 6 | Pending |
-| PAGE-03 | Phase 6 | Pending |
-| PAGE-04 | Phase 6 | Pending |
-| PAGE-05 | Phase 6 | Pending |
-| PAGE-06 | Phase 6 | Pending |
-| PAGE-07 | Phase 6 | Pending |
-| PAGE-08 | Phase 6 | Pending |
+| PAGE-01 | Phase 6 | Complete |
+| PAGE-02 | Phase 6 | Complete |
+| PAGE-03 | Phase 6 | Complete |
+| PAGE-04 | Phase 6 | Complete |
+| PAGE-05 | Phase 6 | Complete |
+| PAGE-06 | Phase 6 | Complete |
+| PAGE-07 | Phase 6 | Complete |
+| PAGE-08 | Phase 6 | Complete |
 | FILE-01 | Phase 7 | Pending |
 | FILE-02 | Phase 7 | Pending |
 | FILE-03 | Phase 7 | Pending |

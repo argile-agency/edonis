@@ -47,7 +47,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5: Builder UI** - Drag-and-drop upgrade of the existing builder, incl. bulk actions (10 plans; 🟡 13-15 H / 2-3 A) (completed 2026-11-03)
 - [x] **Phase 5.1: Admin platform settings** - `/admin/settings` page (admin only) to edit `AppSetting` in tabs: Apparence, Page d'accueil, Accès, Contact et support — *inserted 2026-11-03 by the owner before the trash phase, because the public demo needs it now; 6 plans in 3 waves (SETTINGS-01..09)* (completed 2026-11-04)
 - [x] **Phase 5.2: Trash and soft delete** - Recoverable deletes for sections and contents, 30-day configurable retention — *inserted 2026-11-03 by the owner, right after Phase 5; 10 plans in 5 waves (planned 2026-11-05)* (completed 2026-11-18)
-- [ ] **Phase 6: Page Content** - Page content type — *decided 2026-10-31: Tiptap-class WYSIWYG with a sanitized HTML/code source mode (PAGE-08); 🟡 10-20 H / 1.5-2.5 A*
+- [x] **Phase 6: Page Content** - Page content type — *decided 2026-10-31: Tiptap-class WYSIWYG with a sanitized HTML/code source mode (PAGE-08); 🟡 10-20 H / 1.5-2.5 A* (completed 2026-11-26)
 - [ ] **Phase 3: Complete Stubbed Features** - Evaluations module and contact form — *not on the MVP critical path: runs after 5-6, first to drop to v1.0 if they slip; 🟡 3-4 H / 0.6-0.8 A*
 
 **Milestone v1.0 — Governance baseline + first pilots (2027-03-31):** files, links, progress tracking, plus the five governance lots (B, C+D, E, F, H). Capacity: ~7 available days vs ~30 🟡 H days / ≈ 10-13.5 🟡 A days (RECONCILIATION §3 and §9). **Sequencing option (a) chosen by the owner on 2026-10-31:** governance first — 17 → 15 → 16 → 13 → 14 — then content 7 → 8 → 10 → 12 → 9; the 2027 budget raise (~+10 d for lots C+D) is still to be decided.
@@ -485,24 +485,24 @@ Plans:
 
 Plans:
 
-- [ ] 06-01-PLAN.md — One HTML allow-list (save/render profiles, removal report); /learn renders through it
-- [ ] 06-02-PLAN.md — Schema (show_description, image staging, MySQL MEDIUMTEXT) and platform image cap in admin « Fichiers »
-- [ ] 06-03-PLAN.md — Learner render: .ed-content CSS, Vimeo/YouTube embeds, CSP frame-src, « Vidéo » fix
-- [ ] 06-04-PLAN.md — Dependencies (tiptap, sharp, lowlight, highlight.js) behind a human legitimacy check
-- [ ] 06-05-PLAN.md — Image upload: sharp WebP pipeline, staging, access-checked serving route
-- [ ] 06-06-PLAN.md — Image attach on save (IDOR check) and 48 h orphan purge in trash:purge
-- [ ] 06-07-PLAN.md — Editor core: extensions emitting the contract, toolbar, source mode
-- [ ] 06-08-PLAN.md — Editor dialogs (link, image upload, video), code language picker, leave guard
-- [ ] 06-09-PLAN.md — Page save backend: form endpoints, sanitized in-place save, drafts on /learn for editors
-- [ ] 06-10-PLAN.md — Type chooser, page row actions, D-06 description in the outline
-- [ ] 06-11-PLAN.md — Page form (create and settings)
-- [ ] 06-12-PLAN.md — In-place editor on /learn; EDITPAGE-03/01 amendments
-- [ ] 06-13-PLAN.md — Demo data, docs, end-to-end XSS/round-trip/axe proofs
-- [ ] 06-14-PLAN.md — Rich page description (drop item 4)
-- [ ] 06-15-PLAN.md — Per-course image cap (drop item 3)
-- [ ] 06-16-PLAN.md — Code syntax colouring (drop item 2)
-- [ ] 06-17-PLAN.md — Image import from an address with SSRF guard (drop item 1)
-- [ ] 06-18-PLAN.md — Full gate and owner walkthrough (light + dark)
+- [x] 06-01-PLAN.md — One HTML allow-list (save/render profiles, removal report); /learn renders through it
+- [x] 06-02-PLAN.md — Schema (show_description, image staging, MySQL MEDIUMTEXT) and platform image cap in admin « Fichiers »
+- [x] 06-03-PLAN.md — Learner render: .ed-content CSS, Vimeo/YouTube embeds, CSP frame-src, « Vidéo » fix
+- [x] 06-04-PLAN.md — Dependencies (tiptap, sharp, lowlight, highlight.js) behind a human legitimacy check
+- [x] 06-05-PLAN.md — Image upload: sharp WebP pipeline, staging, access-checked serving route
+- [x] 06-06-PLAN.md — Image attach on save (IDOR check) and 48 h orphan purge in trash:purge
+- [x] 06-07-PLAN.md — Editor core: extensions emitting the contract, toolbar, source mode
+- [x] 06-08-PLAN.md — Editor dialogs (link, image upload, video), code language picker, leave guard
+- [x] 06-09-PLAN.md — Page save backend: form endpoints, sanitized in-place save, drafts on /learn for editors
+- [x] 06-10-PLAN.md — Type chooser, page row actions, D-06 description in the outline
+- [x] 06-11-PLAN.md — Page form (create and settings)
+- [x] 06-12-PLAN.md — In-place editor on /learn; EDITPAGE-03/01 amendments
+- [x] 06-13-PLAN.md — Demo data, docs, end-to-end XSS/round-trip/axe proofs
+- [x] 06-14-PLAN.md — Rich page description (drop item 4)
+- [x] 06-15-PLAN.md — Per-course image cap (drop item 3)
+- [x] 06-16-PLAN.md — Code syntax colouring (drop item 2)
+- [x] 06-17-PLAN.md — Image import from an address with SSRF guard (drop item 1)
+- [x] 06-18-PLAN.md — Full gate and owner walkthrough (light + dark)
 
 ### Phase 7: File Content
 
@@ -648,7 +648,7 @@ v0.1: 1 ✓ -> 2 ✓ -> 4 ✓ -> 5 ✓ -> 5.1 ✓ -> 5.2 ✓ -> 5.3 ✓ -> 5.4 �
 | 5.2. Trash and soft delete | 10/10 | Complete    | 2026-11-18 |
 | 5.3. Header user zone and site administration hub | 6/6 | Complete | 2026-11-21 |
 | 5.4. Editable course page in edit mode | 7/7 | Complete | 2026-11-21 |
-| 6. Page Content | 0/3 | Not started | - |
+| 6. Page Content | 18/18 | Complete    | 2026-11-26 |
 | 7. File Content | 0/3 | Not started | - |
 | 8. URL Content | 0/1 | Not started | - |
 | 9. Assignment Integration | 0/2 | Not started | - |
@@ -766,7 +766,8 @@ Plans:
 
 **Goal:** Fix the findings of the 2026-11-19 security audit and deploy the fixes to demo.edonis.org: 4 production checks (PROD-01..04), 6 high (SEC-01..06), 14 medium (SEC-07..20), 17 low (SEC-21..37). Full list with locations, fixes and suggested order in `phases/999.1-security-audit-remediation/999.1-AUDIT-FINDINGS.md`. Covers the items left out of Phase 2 (CR-01, CR-04, CR-05, CR-06).
 **Requirements:** PROD-01..04, SEC-01..37 (to carry into REQUIREMENTS.md at promotion)
-**Plans:** 0 plans
+**Plans:** 18/18 plans complete
 
 Plans:
+
 - [ ] TBD (promote with /gsd:review-backlog when ready)

@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v0.1
 milestone_name: milestone
-status: executing
-stopped_at: Phase 6 executing — waves 1-4 merged (12/18 plans), gate green 2026-11-25
-last_updated: "2026-11-24T12:00:00.000Z"
-last_activity: 2026-11-24
+status: "Phase 6 complete; next Phase 3"
+stopped_at: Phase 6 complete 2026-11-26
+last_updated: "2026-11-26T16:31:38.318Z"
+last_activity: 2026-11-26
 progress:
-  total_phases: 21
-  completed_phases: 8
-  total_plans: 82
-  completed_plans: 73
-  percent: 38
+  total_phases: 22
+  completed_phases: 9
+  total_plans: 85
+  completed_plans: 79
+  percent: 41
 ---
 
 # Project State
@@ -21,7 +21,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-03)
 
 **Core value:** Easy course creation with demonstrable AI governance (renamed 2026-10-31; Moodle import moved to v2)
-**Current focus:** Phase 6 — page content
+**Current focus:** Phase 3 — complete stubbed features
 
 ## Milestones (realigned 2026-10-31, see `RECONCILIATION-2026-10-31.md`)
 
@@ -34,12 +34,14 @@ See: .planning/PROJECT.md (updated 2026-02-03)
 
 ## Current Position
 
-Phase: 6 (page content) — context gathered, not planned
+Phase: 3 (complete stubbed features) — not planned
 Plan: —
-Status: Phase 6 planned: 18 plans in 10 waves (06-04 and 06-18 human checkpoints); D-25 drop plans 06-14..06-17 in their own late waves
-Last activity: 2026-11-24
+Status: Phase 6 complete; next Phase 3
+Last activity: 2026-11-26
 
-Next recommended run: `/gsd-execute-phase 6`. 06-04 stops for a human check of the new npm packages (tiptap 3.x, sharp, highlight.js/lowlight) before install. Drop order if late (D-25): 06-17 copy-from-URL, 06-16 code colouring, 06-15 per-course cap, 06-14 rich description. Plan amends EDITPAGE-01/03 (06-12).
+Next recommended run: `/gsd-discuss-phase 3` (or `/gsd-plan-phase 3`).
+
+Phase 6 complete on 2026-11-26: 18/18 plans, owner walkthrough « approuvé », verification human_needed (no code gap; PG/MySQL CI and post-deploy sharp/outbound HTTP checks open). Gate lint/typecheck/check:debt/build green, unit+functional 665/665, browser 106/108 (2 load timeouts green on rerun). Review WR-01..03 fixed, IN-01..05 accepted. Post-deploy: 5 migrations, 14 packages (sharp), seed now needs sharp.
 
 Phase 5.4 complete on 2026-11-21: owner walkthrough « approuvé », verification passed 6/6 (+TRASH-04), gate lint/typecheck/check:debt/build green, unit+functional 548/548, full seeded browser suite 81/81 (local chromium, SQLite). Review WR-01 (stale untracked props during saves) and WR-02 (draft titles linked to a 404) fixed after the gate; regression 548/548 + browser 33/33. Open: no browser test for WR-01; review IN-01..06 deferred; CI on PostgreSQL/MySQL and e2e not run. Post-deploy: no migration, no dependency, no seed.
 
@@ -153,7 +155,7 @@ completion triggers.
 
 **Velocity:**
 
-- Total plans completed: 38
+- Total plans completed: 56
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -166,6 +168,7 @@ completion triggers.
 | 2 | 16 | - | - |
 | 5 | 10 | - | - |
 | 05.1 | 6 | - | - |
+| 6 | 18 | - | - |
 
 **Recent Trend:**
 
@@ -221,11 +224,13 @@ Recent decisions affecting current work:
 - ~~Lint quick win~~ — done, `af99ea1`.
 - Dedupe the 8 inline JSON column configs onto `jsonColumnConfig` (see Health
   signals). Fold into Phase 1 planning.
+
 - Rethink how HTML is authored and styled in course activities (authoring
   model, theme vs inline styling, light/dark accessibility). Provisional
   sanitizer allow-list shipped 2026-11-17 as a security patch. Fold into the
   Phase 6 discussion. See
   `todos/pending/2026-11-17-rethink-html-handling-in-course-activities.md`.
+
 - Security audit 2026-11-19: 4 production checks, 6 high, 14 medium, 17 low
   findings to fix and deploy (backlog Phase 999.1). Do the production checks
   first (seeded `@edonis.test` accounts, `NODE_ENV`, proxy IP). See
