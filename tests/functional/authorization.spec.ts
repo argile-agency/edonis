@@ -6,7 +6,7 @@ import * as abilities from '#abilities/main'
 import Course from '#models/course'
 import User from '#models/user'
 import CourseEnrollment from '#models/course_enrollment'
-import { scopeVisibleCourses } from '#policies/course_policy'
+import { scopeGradableCourses, scopeVisibleCourses } from '#policies/course_policy'
 import {
   createCourse,
   createUser,
@@ -266,6 +266,124 @@ test.group('CoursePolicy / EnrollmentPolicy - decision matrix', (group) => {
 
     // An ungrouped `instructor_id = ? OR (permission AND status = 'draft')`
     // would wrongly return the teacher's own published course.
+    assert.deepEqual(ids, [ownedDraft.id])
+    assert.notInclude(ids, ownedPublished.id)
+    assert.notInclude(ids, sharedPublished.id)
+  })
+
+  test('viewEvaluations: owners and edit/manage holders whatever their role, plus admin', async ({
+    assert,
+  }) => {
+    const owner = await createUser({ roles: ['teacher'] })
+    const course = await createCourse(owner)
+    const can = (user: User) => coursePolicy(user).allows('viewEvaluations')
+
+    const admin = await createUser({ roles: ['admin'] })
+    assert.isTrue(await can(admin))
+
+    // D-03: a manager gets no global view.
+    const bareManager = await createUser({ roles: ['manager'] })
+    assert.isFalse(await can(bareManager))
+
+    const owningManager = await createUser({ roles: ['manager'] })
+    await createCourse(owningManager)
+    assert.isTrue(await can(owningManager))
+
+    const editManager = await createUser({ roles: ['manager'] })
+    await grantPermission(course, editManager, 'edit')
+    assert.isTrue(await can(editManager))
+
+    assert.isTrue(await can(owner))
+
+    const editTeacher = await createUser({ roles: ['teacher'] })
+    await grantPermission(course, editTeacher, 'edit')
+    assert.isTrue(await can(editTeacher))
+
+    const manageTeacher = await createUser({ roles: ['teacher'] })
+    await grantPermission(course, manageTeacher, 'manage')
+    assert.isTrue(await can(manageTeacher))
+
+    const viewTeacher = await createUser({ roles: ['teacher'] })
+    await grantPermission(course, viewTeacher, 'view')
+    assert.isFalse(await can(viewTeacher))
+
+    const bareTeacher = await createUser({ roles: ['teacher'] })
+    assert.isFalse(await can(bareTeacher))
+
+    const student = await createUser({ roles: ['student'] })
+    assert.isFalse(await can(student))
+
+    // D-04: an edit holder is a de-facto co-instructor whatever their role.
+    const editStudent = await createUser({ roles: ['student'] })
+    await grantPermission(course, editStudent, 'edit')
+    assert.isTrue(await can(editStudent))
+  })
+
+  test('scopeGradableCourses: owned plus edit/manage courses, admin-only bypass', async ({
+    assert,
+  }) => {
+    const owner = await createUser({ roles: ['teacher'] })
+    const editor = await createUser({ roles: ['teacher'] })
+    const manageHolder = await createUser({ roles: ['teacher'] })
+    const viewer = await createUser({ roles: ['teacher'] })
+    const unrelated = await createUser({ roles: ['teacher'] })
+    const admin = await createUser({ roles: ['admin'] })
+    const manager = await createUser({ roles: ['manager'] })
+    const bareManager = await createUser({ roles: ['manager'] })
+
+    const course = await createCourse(owner, { status: 'draft', visibility: 'private' })
+    const managerOwned = await createCourse(manager)
+    const managerEdited = await createCourse(owner)
+    const other = await createCourse(owner)
+    await grantPermission(course, editor, 'edit')
+    await grantPermission(course, manageHolder, 'manage')
+    await grantPermission(course, viewer, 'view')
+    await grantPermission(managerEdited, manager, 'edit')
+
+    const createdIds = [course.id, managerOwned.id, managerEdited.id, other.id]
+    const sorted = (ids: number[]) => [...ids].sort((a, b) => a - b)
+
+    const gradableIds = async (user: User) => {
+      const query = Course.query()
+      await scopeGradableCourses(query, user)
+      const rows = await query.whereIn('id', createdIds)
+      return sorted(rows.map((row) => row.id))
+    }
+
+    assert.include(await gradableIds(owner), course.id)
+    assert.include(await gradableIds(editor), course.id)
+    assert.include(await gradableIds(manageHolder), course.id)
+    assert.notInclude(await gradableIds(viewer), course.id)
+    assert.notInclude(await gradableIds(unrelated), course.id)
+
+    assert.deepEqual(await gradableIds(admin), sorted(createdIds))
+    // D-03: a manager is scoped like anyone else.
+    assert.deepEqual(await gradableIds(manager), sorted([managerOwned.id, managerEdited.id]))
+    assert.deepEqual(await gradableIds(bareManager), [])
+
+    // The scope must agree with the per-course rule used by the gradebook.
+    for (const user of [owner, editor, manageHolder, viewer, unrelated]) {
+      const ids = await gradableIds(user)
+      assert.equal(ids.includes(course.id), await course.hasPermission(user.id, 'edit'))
+    }
+  })
+
+  test('scopeGradableCourses: the OR branch is grouped', async ({ assert }) => {
+    const owner = await createUser({ roles: ['teacher'] })
+    const teacher = await createUser({ roles: ['teacher'] })
+
+    const ownedDraft = await createCourse(teacher, { status: 'draft' })
+    const ownedPublished = await createCourse(teacher, { status: 'published' })
+    const sharedPublished = await createCourse(owner, { status: 'published' })
+    await grantPermission(sharedPublished, teacher, 'edit')
+
+    const query = Course.query()
+    await scopeGradableCourses(query, teacher)
+    const rows = await query
+      .where('status', 'draft')
+      .whereIn('id', [ownedDraft.id, ownedPublished.id, sharedPublished.id])
+    const ids = rows.map((course) => course.id)
+
     assert.deepEqual(ids, [ownedDraft.id])
     assert.notInclude(ids, ownedPublished.id)
     assert.notInclude(ids, sharedPublished.id)

@@ -100,6 +100,16 @@ export default class CoursePolicy extends BasePolicy {
   }
 
   /**
+   * Who may open `/evaluations` (D-03, D-04): admins via `before`; everyone
+   * else, whatever their role, needs at least one gradable course.
+   */
+  async viewEvaluations(user: User): Promise<AuthorizerResponse> {
+    const query = Course.query()
+    await scopeGradableCourses(query, user)
+    return (await query.select('id').first()) !== null
+  }
+
+  /**
    * Enrolled users, plus the owner and `edit` (or higher) permission holders
    * so they can preview the player and outline (AS3, plan 02-10). Admins pass
    * via `before`. Gates learn, outline and progress tracking.
@@ -171,4 +181,31 @@ export async function scopeVisibleCourses(
   }
 
   query.where('status', 'published').where('visibility', 'public')
+}
+
+/**
+ * Restricts a course query to the courses whose submissions `user` may see:
+ * owned courses plus those where `user` holds an `edit` or `manage`
+ * permission, i.e. exactly `course.hasPermission(user.id, 'edit')` (D-02).
+ * Only admins are unrestricted; managers get no special rule (D-03).
+ *
+ * Mutates `query` in place and returns nothing, like `scopeVisibleCourses`.
+ *
+ * Call shape: `await scopeGradableCourses(query, user)`, then keep chaining on
+ * `query`.
+ */
+export async function scopeGradableCourses(
+  query: ModelQueryBuilderContract<typeof Course>,
+  user: User
+): Promise<void> {
+  if (await user.hasRole('admin')) {
+    return
+  }
+
+  // One grouped clause, so filters chained afterwards apply to both branches.
+  query.where((builder) => {
+    builder.where('instructor_id', user.id).orWhereHas('permissions', (permQuery) => {
+      permQuery.where('user_id', user.id).whereIn('permission_level', ['edit', 'manage'])
+    })
+  })
 }
