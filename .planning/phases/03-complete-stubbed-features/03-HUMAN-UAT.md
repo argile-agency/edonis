@@ -3,7 +3,7 @@ status: partial
 phase: 03-complete-stubbed-features
 source: [03-02-SUMMARY.md]
 started: 2026-11-26T18:40:00Z
-updated: 2026-11-26T18:40:00Z
+updated: 2026-11-26T19:03:00Z
 ---
 
 ## Current Test
@@ -22,12 +22,17 @@ result: [pending]
 expected: Production e-mail: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM_ADDRESS` on Infomaniak and check the contact e-mail in `/admin/settings`, tab « Contact et support » (seeded `contact@edonis.org`; it receives the notifications); check the Node version there is >= 20; submit the contact form and confirm the message arrives with the visitor in Reply-To and `notified_at` set on the row.
 result: [pending]
 
+### 3. Browser accessibility suite (03-06)
+
+expected: Browser accessibility suite: `node ace test browser tests/browser/accessibility.spec.ts` on a seeded DB, including the new `evaluations page` and `contact page` cases, reports no critical or serious axe violations (port 3333 must be free).
+result: [pending]
+
 ## Summary
 
-total: 2
+total: 3
 passed: 0
 issues: 0
-pending: 2
+pending: 3
 skipped: 0
 blocked: 0
 
