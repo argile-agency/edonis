@@ -45,3 +45,21 @@ export const auditLogIndexQueryValidator = vine.compile(
       .nullable(),
   })
 )
+
+/**
+ * Evaluations listing filters (GET /evaluations, D-06).
+ * `sort` and `direction` are enums mapped to fixed columns by the controller.
+ */
+export const evaluationIndexQueryValidator = vine.compile(
+  vine.object({
+    page: vine.number().min(1).parse(emptyToNull).optional().nullable(),
+    courseId: vine.number().positive().parse(emptyToNull).optional().nullable(),
+    assignmentId: vine.number().positive().parse(emptyToNull).optional().nullable(),
+    sort: vine
+      .enum(['submitted_at', 'student', 'assignment'])
+      .parse(emptyToNull)
+      .optional()
+      .nullable(),
+    direction: vine.enum(['asc', 'desc']).parse(emptyToNull).optional().nullable(),
+  })
+)
