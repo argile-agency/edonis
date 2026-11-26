@@ -209,7 +209,8 @@ Plans:
 > belongs to the contact work only. Only admins see every course; managers are scoped like any user (D-03 revised,
 > no gradebook widening). The teacher dashboard card gating (OQ1) ships as an isolated revertable commit with a
 > blocking human check. Mail uses nodemailer 10 directly
-> (`@adonisjs/mail` 9 pins vulnerable nodemailer 6; 10 needs AdonisJS 7). 03-05 also fixes 02-REVIEW CR-04.
+> (`@adonisjs/mail` 9 pins vulnerable nodemailer 6; 10 needs AdonisJS 7). 02-REVIEW CR-04 is already fixed (635d8ff);
+> 03-05 only adds a regression test for it. Evaluations hide assignments of trashed sections, like the gradebook.
 
 Plans:
 **Wave 1**
@@ -221,7 +222,7 @@ Plans:
 
 - [ ] 03-03-PLAN.md — Evaluations list: counters over the whole gradable scope (filters ignored), course/assignment filters, sorts, 20 per page, gradebook links [EVAL-01, EVAL-02, EVAL-03]
 - [ ] 03-04-PLAN.md — nodemailer 10 `MailService`, optional SMTP env, notify after persist with `notified_at` [CONTACT-02]
-- [ ] 03-05-PLAN.md — Contact page posts for real, GDPR export/deletion of contact messages, CR-04 `student_id` fix, retention note [CONTACT-01, CONTACT-02]
+- [ ] 03-05-PLAN.md — Contact page posts for real and shows only the configured contact e-mail, GDPR export/deletion of contact messages (submissions-export regression test), retention note [CONTACT-01, CONTACT-02]
 
 **Wave 3** *(blocked on Wave 2 completion)*
 

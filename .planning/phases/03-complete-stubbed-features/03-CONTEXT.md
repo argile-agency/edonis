@@ -36,7 +36,7 @@ Entering a grade or feedback is NOT part of this phase (see Deferred Ideas).
 ### Claude's Discretion
 - **Contact form** (CONTACT-01..03) was not discussed; the planner decides, within these guardrails:
   - Endpoint `POST /contact` validated with VineJS; CSRF-protected like other write routes; works for guests (the page is public).
-  - Persist every submission first; then notify the address stored in `AppSetting.contactEmail` (seeded `support@edonis.local`). A notification failure must not lose the submission or leak an error to the visitor (log it).
+  - Persist every submission first; then notify the address stored in `AppSetting.contactEmail` (seeded `contact@edonis.org`, editable at `/admin/settings`, tab « Contact et support »). A notification failure must not lose the submission or leak an error to the visitor (log it).
   - **No mail library is installed** (`@adonisjs/mail` is absent, no `config/mail.ts`). The planner must choose the notification mechanism (AdonisJS mail with SMTP is the natural fit; production is Infomaniak) and keep it configurable via env with a safe "not configured" behaviour. Adding a dependency is allowed here.
   - Rate limit as a named `limiter.define(...)` in `start/limiter.ts`, per IP (existing convention: login 5/min, register 3/min). Pick the values and add a test returning 429.
   - Anti-spam (e.g. honeypot field) is the planner's call.

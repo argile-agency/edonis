@@ -51,14 +51,16 @@ Task IDs are assigned by the plans; each row below must be covered by at least o
 | EVAL-01 | empty filters (`?courseId=&assignmentId=&sort=&direction=`) give 200; `sort=bogus` gives 302 + `inputErrorsBag.sort` | functional | evaluations.spec | ❌ W0 |
 | EVAL-01 | row props carry no `phone` or `address` (minimal DTO) | functional | evaluations.spec | ❌ W0 |
 | EVAL-02 | `stats.total === stats.pending + stats.graded`; counts across more than 20 rows; `returned` counted as graded; a course/assignment filter changes the list and `meta.total` but not `stats` | functional | evaluations.spec | ❌ W0 |
+| EVAL-01 | assignments of a trashed section are not listed, not counted and not filter options (same rule as the gradebook) | functional | evaluations.spec | ❌ W0 |
 | EVAL-03 | each row has `course.id`; every listed row's `/grades/courses/:id` gives 200 with `isInstructor: true` for that user (owner, edit/manage co-instructor, manager with edit) | functional | evaluations.spec | ❌ W0 |
 | CONTACT-01 | valid guest POST with CSRF gives 302 + success flash | functional | `--files tests/functional/contact.spec.ts` | ❌ W0 |
 | CONTACT-01 | missing CSRF token gives `E_BAD_CSRF_TOKEN`, no row; invalid email or empty message gives `inputErrorsBag`, no row; filled honeypot gives success flash, no row, no mail | functional | contact.spec | ❌ W0 |
 | CONTACT-02 | row persisted; authenticated user gives `user_id` set | functional | contact.spec | ❌ W0 |
 | CONTACT-02 | fake transport records one message: `to` = `AppSetting.contactEmail`, `replyTo` = visitor; `notified_at` set | functional | contact.spec | ❌ W0 |
 | CONTACT-02 | transport throws, or transport not configured: still success for the visitor, row exists, `notified_at` null | functional | contact.spec | ❌ W0 |
-| CONTACT-02 | GDPR: export includes contact messages; account deletion removes them (depends on the CR-04 export fix) | functional | contact.spec or account test | ❌ W0 |
+| CONTACT-02 | GDPR: export includes contact messages and still the submissions (CR-04 fixed in 635d8ff, guarded by a regression test); account deletion removes contact messages | functional | `--files tests/functional/account_gdpr.spec.ts` | ❌ W0 |
 | CONTACT-03 | 6th POST within the window gives 429 (`limiter.clear()` in setup) | functional | contact.spec | ❌ W0 |
+| CONTACT-01 | contact page posts to `/contact`, no `console.log`, no own `FlashMessages` (the `AppLayout` header mounts it), no fake contact details, shows `appSettings.contactEmail` | grep gates | 03-05 Task 1 verify | ✅ file exists |
 | a11y | `/evaluations` and `/contact` pass axe wcag2a/aa critical and serious | browser | `node ace test browser tests/browser/accessibility.spec.ts` | ✅ extend (manual or nightly) |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*

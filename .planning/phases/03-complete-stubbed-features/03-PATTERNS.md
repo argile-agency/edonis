@@ -14,15 +14,15 @@
 | `app/validators/contact.ts` (new) | validator | transform (body) | `app/validators/auth_validator.ts` `registerValidator` (16-23) | exact |
 | `app/controllers/pages_controller.ts` (modify: `store`) or `contact_controller.ts` | controller | request-response (write) | `app/controllers/account_controller.ts` `acceptTerms` (31-49) | role-match |
 | `app/models/contact_message.ts` (new) | model | CRUD | `app/models/audit_log.ts` (1-43) | exact |
-| `database/migrations/<ts>_create_create_contact_messages_table.ts` (new) | migration | — | `1769789421066_create_create_audit_logs_table.ts` + `1792402903467_create_create_content_files_table.ts` | exact |
+| `database/migrations/<ts>_create_contact_messages_table.ts` (new) | migration | — | `1769789421066_create_create_audit_logs_table.ts` + `1792402903467_create_create_content_files_table.ts` | exact |
 | `app/services/mail_service.ts` (new) | service | event-driven (outbound SMTP) | `app/services/audit_service.ts` (static-class shape only) | partial, see No Analog |
 | `start/limiter.ts` (modify: `contactThrottle`) | config | — | same file `registerThrottle` (21-27) | exact |
 | `start/routes.ts` (modify: `POST /contact`, `/evaluations` stays auth-only) | route | — | same file lines 71-73, 93-97, 247-251 | exact |
 | `start/env.ts` (modify: `SMTP_*`, `MAIL_FROM_ADDRESS`) | config | — | same file 48-56, 80-87 | exact |
 | `.env.example` (modify) | config | — | same file 39-44 (`CONTENT_STORAGE_PATH` block) | exact |
-| `app/controllers/account_controller.ts` (modify: export + delete contact rows, CR-04 fix) | controller | CRUD | same file 55-105, 111-174 | exact |
+| `app/controllers/account_controller.ts` (modify: export + delete contact rows; CR-04 already fixed in 635d8ff) | controller | CRUD | same file 55-104, 111-174 | exact |
 | `inertia/pages/evaluations/index.tsx` (modify: typed props, filters, table, pagination) | component (page) | request-response | `inertia/pages/courses/index.tsx` + `inertia/pages/users/index.tsx` (labels) | exact |
-| `inertia/pages/pages/contact.tsx` (modify: real post, honeypot, flash) | component (page) | request-response | same file 10-25 + `inertia/pages/settings/index.tsx` 3,117 (`FlashMessages`) | exact |
+| `inertia/pages/pages/contact.tsx` (modify: real post, honeypot, `appSettings.contactEmail` instead of fake details; flash already shown by `AppLayout`) | component (page) | request-response | same file 11-32 + `inertia/components/layout/app-footer.tsx` 33 (`contactEmail`) | exact |
 | `database/seeders/student_enrollment_seeder.ts` (modify: assignments + submissions) | seeder | batch | same file 60-79 | exact |
 | `tests/functional/helpers/factories.ts` (modify: `createAssignment`, `createSubmission`) | test helper | — | same file `createCourse` (69-84), `createGroup` (143-152) | exact |
 | `tests/functional/evaluations.spec.ts` (new) | test | request-response | `tests/functional/grades.spec.ts` + `validation_listing.spec.ts` | exact |
@@ -138,7 +138,7 @@ For evaluations:
 - The DTO has the fields `id, submittedAt (toISO), isLate (Boolean()), attemptNumber, student{id,fullName,email}, assignment{id,title}, course{id,title,code}` (RESEARCH Pitfall 3).
 - `serialize()` leaks decrypted PII (CR-01).
 
-**Status filter and published-assignment pattern** (grades_controller 30-42):
+**Status filter and published-assignment pattern** (grades_controller 45-58):
 ```typescript
         const assignments = await Assignment.query()
           .where('course_id', courseId)
@@ -149,7 +149,7 @@ For evaluations:
           .where('student_id', user.id)
           .where('status', 'graded')
 ```
-Use a subquery (`whereIn('submissions.assignment_id', Assignment.query().select('id')...)`), not `.map(a => a.id)`. Counters use `base.clone()` + `groupBy('submissions.status')` + `Number(r.total)` (RESEARCH Pattern 3; PG returns bigint as a string, see the same normalisation comment in `app/models/content_file.ts` 32-37).
+Use a subquery (`whereIn('submissions.assignment_id', Assignment.query().select('id')...)`), not `.map(a => a.id)`. The gradebook also hides assignments of trashed sections (`hideTrashedSections`, grades_controller 14-22, used at 48 and 118): apply the same grouped `whereNull('assignments.module_id').orWhereNotIn('assignments.module_id', db.from('course_modules') // trash-ok ... .whereNotNull('deleted_at').select('id'))` inside the assignment subquery (global scopes do not reach a raw subquery; `check:debt` needs `// trash-ok` on the `from('course_modules'` line). Counters use `scoped.clone()` + `.select('submissions.status').count('* as total').groupBy('submissions.status')` on the model query + `Number(r.$extras.total)`; never `.pojo<` (banned by `check:debt`) (RESEARCH Pattern 3; PG returns bigint as a string, see the same normalisation comment in `app/models/content_file.ts` 32-37).
 
 **Relations available for preload:** `Submission.student` (submission.ts 73-76, FK `studentId`), `Submission.assignment` (70-71), `Assignment.course` (assignment.ts 93-94).
 
@@ -264,9 +264,9 @@ No JSON columns.
 
 ---
 
-### `database/migrations/<ts>_create_create_contact_messages_table.ts` (migration)
+### `database/migrations/<ts>_create_contact_messages_table.ts` (migration)
 
-Generate it with `node ace make:migration create_contact_messages` to get the repo's `create_create_` prefix and timestamp.
+Generate it with `node ace make:migration contact_messages` (timestamp + readable `create_contact_messages_table` name; the doubled `create_create_` prefix of older files is not required).
 
 **Header and doc-comment style:** `1792402903467_create_create_content_files_table.ts` 1-38 (class doc comment, `protected tableName`, `increments('id').primary()`, `created_at notNullable` / `updated_at nullable`, `down()` → `dropTable`).
 
@@ -361,12 +361,7 @@ Add `SMTP_HOST`, `SMTP_PORT` (`Env.schema.number.optional()`, like `DB_PORT` lin
 ```
 → add `contactMessages`, using the same style.
 
-**TRAP (CR-04):** do not copy lines 68-69:
-```typescript
-    const { default: Submission } = await import('#models/submission')
-    const submissions = await Submission.query().where('user_id', user.id)
-```
-The column is `student_id` (submissions migration line 17). Fix it to `.where('student_id', user.id)` in the same plan, or any export test fails.
+**CR-04 (fixed in 635d8ff):** lines 68-69 now read `Submission.query().where('student_id', user.id)` (the column is `student_id`, submissions migration line 17). Do not change them; 03-05 only adds a regression test on the submissions part of the export.
 
 **Delete pattern** (111-174): the user is anonymized (134-160), never deleted, so the `ON DELETE SET NULL` FK never fires. Add `await ContactMessage.query().where('user_id', user.id).delete()` before `user.save()` / the audit log (lines 160-167).
 
@@ -374,7 +369,7 @@ The column is `student_id` (submissions migration line 17). Fix it to `.where('s
 
 ### `inertia/pages/evaluations/index.tsx` (page)
 
-**Keep:** the existing header, the `AppHeader` and the stats cards (lines 1-73). Remove the "fonctionnalité sera développée" `Alert` (84-90). Replace `pendingEvaluations: any[]` (line 19) with typed `submissions: { data: Row[]; meta: PaginationMeta }`.
+**Keep:** the h1 header and the stats cards (39-73). **Change:** replace the bare shell (`min-h-screen` div + `AppHeader` + `container` div, 34-37) with `<AppLayout user={auth.user} appSettings={appSettings} menus={menus} width="wide">` (header on every page, as `courses/index.tsx:154`), and type `auth.user` / `appSettings` / `menus` via `ComponentProps<typeof AppLayout>` like `courses/trash.tsx:43,70` (no `any`). Remove the "fonctionnalité sera développée" `Alert` (84-90). Replace `pendingEvaluations: any[]` (line 19) with typed `submissions: { data: Row[]; meta: PaginationMeta }`.
 
 **Filter-change and router pattern** (`inertia/pages/courses/index.tsx` 109-130):
 ```tsx
@@ -400,13 +395,13 @@ The column is `student_id` (submissions migration line 17). Fix it to `.where('s
                 <SelectContent>
                   <SelectItem value="all">Toutes les catégories</SelectItem>
 ```
-**TRAP (a11y):** the courses Selects have no label. Take the label binding from `inertia/pages/users/index.tsx` 135-161:
+**TRAP (a11y):** the courses Selects carry only an `aria-label` (`courses/index.tsx` 187, 203), no visible label. Take the visible label binding from `inertia/pages/users/index.tsx` 122-164:
 ```tsx
                   <Label htmlFor="role">Rôle</Label>
                   ...
                     <SelectTrigger id="role">
 ```
-**Pagination** (courses/index.tsx 279-293). It uses `router.get` with `{...filters, page}`, not `meta.nextPageUrl`, whose base URL is `/`:
+**Pagination** (courses/index.tsx 278-292). It uses `router.get` with `{...filters, page}`, not `meta.nextPageUrl`, whose base URL is `/`:
 ```tsx
         {courses.meta.lastPage > 1 && (
           <div className="mt-8 flex justify-center gap-2">
@@ -425,7 +420,7 @@ The column is `student_id` (submissions migration line 17). Fix it to `.where('s
 
 ### `inertia/pages/pages/contact.tsx` (page)
 
-**Analog:** same file 10-25. Uncomment the post and add the honeypot:
+**Analog:** same file 11-32. Uncomment the post and add the honeypot:
 ```tsx
   const { data, setData, post, processing, errors, reset } = useForm({
     name: '', email: '', subject: '', message: '',
@@ -441,9 +436,11 @@ The column is `student_id` (submissions migration line 17). Fix it to `.where('s
 ```
 Remove the `console.log`, which leaks PII to the console. Add `website: ''` and `post('/contact', { preserveScroll: true, onSuccess: () => reset() })`.
 
-**Field markup to copy for the honeypot** (98-107: `Label htmlFor` + `Input id` + error `<p>`). Position it off-screen with `tabIndex={-1}` and `autoComplete="off"`. Never use `aria-hidden` on a focusable element.
+**Field markup to copy for the honeypot** (104-153: `Label htmlFor` + `Input id` + error `<p>`). Position it off-screen with `tabIndex={-1}` and `autoComplete="off"`. Never use `aria-hidden` on a focusable element.
 
-**Flash:** the page has no `AppHeader`, so mount `FlashMessages` as `inertia/pages/settings/index.tsx` does (line 3 import, line 117 `<FlashMessages />`). The component (`inertia/components/flash-toaster.tsx` 15-35) already has the `aria-live` region.
+**Flash:** the page renders inside `AppLayout` (commit ace67d6), whose `AppHeader` already mounts `FlashMessages` (`app-header.tsx:184`, `aria-live` region). Do NOT mount it again in the page.
+
+**Contact details:** the hard-coded cards (e-mail `contact@edonis.example.com` :64, phone :76, "Paris, France" :88) are fake. Show `appSettings?.contactEmail` (shared prop, read the same way by `app-footer.tsx:33`) and hide that card when it is null; drop the phone and address cards.
 
 ---
 

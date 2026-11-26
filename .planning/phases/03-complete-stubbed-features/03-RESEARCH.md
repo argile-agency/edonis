@@ -27,7 +27,7 @@
 ### Claude's Discretion
 - **Contact form** (CONTACT-01..03) was not discussed; the planner decides, within these guardrails:
   - Endpoint `POST /contact` validated with VineJS; CSRF-protected like other write routes; works for guests (the page is public).
-  - Persist every submission first; then notify the address stored in `AppSetting.contactEmail` (seeded `support@edonis.local`). A notification failure must not lose the submission or leak an error to the visitor (log it).
+  - Persist every submission first; then notify the address stored in `AppSetting.contactEmail` (seeded `contact@edonis.org`, editable at `/admin/settings`, tab « Contact et support »). A notification failure must not lose the submission or leak an error to the visitor (log it).
   - **No mail library is installed** (`@adonisjs/mail` is absent, no `config/mail.ts`). The planner must choose the notification mechanism (AdonisJS mail with SMTP is the natural fit; production is Infomaniak) and keep it configurable via env with a safe "not configured" behaviour. Adding a dependency is allowed here.
   - Rate limit as a named `limiter.define(...)` in `start/limiter.ts`, per IP (existing convention: login 5/min, register 3/min). Pick the values and add a test returning 429.
   - Anti-spam (e.g. honeypot field) is the planner's call.
@@ -104,7 +104,7 @@
 | Contact validation, CSRF, throttle | API / Backend | Browser (`useForm`, honeypot field) | Trust boundary is the server |
 | Contact persistence | Database | — | Persist before any side effect |
 | Notification e-mail | API (MailService, SMTP) | External SMTP (Infomaniak) | Failure must not affect the response |
-| Flash feedback on contact page | Browser | Frontend server (shared `flash` prop) | Contact page has no AppHeader, so no FlashMessages today |
+| Flash feedback on contact page | Browser | Frontend server (shared `flash` prop) | Contact page renders inside `AppLayout` (commit ace67d6), whose `AppHeader` mounts `FlashMessages`: nothing to add |
 
 ## Standard Stack
 
@@ -206,7 +206,7 @@ app/models/contact_message.ts        # new
 app/services/mail_service.ts         # new
 database/migrations/<ts>_create_contact_messages_table.ts
 start/routes.ts, start/limiter.ts, start/env.ts, .env.example
-app/controllers/account_controller.ts  # export + delete contact rows; fix CR-04 (student_id)
+app/controllers/account_controller.ts  # export + delete contact rows (CR-04 student_id already fixed in 635d8ff)
 inertia/pages/evaluations/index.tsx, inertia/pages/pages/contact.tsx
 database/seeders/student_enrollment_seeder.ts  # + assignment & submissions (no new seeder)
 tests/functional/helpers/factories.ts          # + createAssignment, createSubmission
@@ -268,16 +268,20 @@ No `exists` rule is needed. An out-of-scope `courseId` hits the scope and return
 const courses = Course.query()
 await scopeGradableCourses(courses, user)
 
+const trashedSections = db.from('course_modules') // trash-ok: same rule as hideTrashedSections in grades_controller
+  .whereNotNull('deleted_at').select('id')
 const base = Submission.query()
   .whereNot('submissions.status', 'draft')
   .whereIn('submissions.assignment_id',
-    Assignment.query().select('id').where('is_published', true).whereIn('course_id', courses.clone().select('id')))
+    Assignment.query().select('assignments.id').where('is_published', true).whereIn('course_id', courses.clone().select('id'))
+      .where((a) => a.whereNull('assignments.module_id').orWhereNotIn('assignments.module_id', trashedSections)))
 if (q.courseId) base.whereIn('submissions.assignment_id', Assignment.query().select('id').where('course_id', q.courseId))
 if (q.assignmentId) base.where('submissions.assignment_id', q.assignmentId)
 
-const rows = await base.clone().pojo<{ status: string; total: number | string }>()
+// no .pojo<: check:debt (package.json, commit c5964b7) bans it under app/; aggregates land in $extras
+const rows = await base.clone()
   .select('submissions.status').count('* as total').groupBy('submissions.status')
-const n = (s: string) => rows.filter((r) => r.status === s).reduce((a, r) => a + Number(r.total), 0)
+const n = (s: string) => rows.filter((r) => r.status === s).reduce((a, r) => a + Number(r.$extras.total), 0)
 const stats = { pending: n('submitted'), graded: n('graded') + n('returned') }
 // total = pending + graded by construction (D-01)
 
@@ -290,7 +294,8 @@ const page = await list.preload('student').preload('assignment', (a) => a.preloa
   .paginate(q.page ?? 1, 20)
 page.baseUrl('/evaluations').queryString({ courseId, assignmentId, sort, direction })
 ```
-- Lucid `pojo`, `clone`, `paginate`, `baseUrl` and `queryString` exist in 21.8.2. [VERIFIED: node_modules/@adonisjs/lucid types and simple_paginator.js]
+- Lucid `clone`, `paginate`, `baseUrl` and `queryString` exist in 21.8.2. [VERIFIED: node_modules/@adonisjs/lucid types and simple_paginator.js] `pojo` exists too but `bun run check:debt` rejects `.pojo<` anywhere under `app/` (commit c5964b7); read aggregates from `$extras` on model queries.
+- Trashed sections (phase 05.2): the gradebook hides assignments whose section is in the trash (`hideTrashedSections`, `grades_controller.ts:14-22`). Global soft-delete scopes do not reach a raw `whereIn`/`whereNotIn` subquery, so the evaluations scope needs the same grouped clause explicitly, with `// trash-ok` on the `from('course_modules'` line (line-based `check:debt` grep).
 - Preload costs 3 extra queries per page (users, assignments, courses), not N+1.
 - Map rows to a **minimal DTO** (see Pitfall 3).
 - Whether counters honour the course/assignment filters is Assumption A2. Either way, both derive from `base`, so switching is a one-line change.
@@ -308,9 +313,9 @@ const { data, setData, post, processing, errors, reset } = useForm({ name: '', e
 post('/contact', { preserveScroll: true, onSuccess: () => reset() })
 ```
 - CSRF: Shield sets the `XSRF-TOKEN` cookie (`enableXsrfCookie: true`) and Inertia's axios sends `X-XSRF-TOKEN`, so the form needs no hidden field. [VERIFIED: config/shield.ts, node_modules/axios/lib/defaults]
-- Flash: the contact page has no `AppHeader`, so `FlashMessages` (mounted inside `app-header.tsx`) never shows. Render `usePage().props.flash.success` inline in an `role="status"` region, or mount `<FlashMessages />`. [VERIFIED: grep flash-toaster]
+- Flash: the contact page renders inside `AppLayout` (commit ace67d6); its `AppHeader` mounts `FlashMessages` (`app-header.tsx:184`), so the success flash is already announced and toasted. Do not mount it again. [VERIFIED: HEAD c77be58]
 - Honeypot field: a real `<input id="website" name="website">` with a `<label>`, `tabIndex={-1}`, `autoComplete="off"`, positioned off-screen (`className="absolute -left-[9999px]"`). Do NOT put focusable content inside `aria-hidden` (axe `aria-hidden-focus`).
-- The page hardcodes `contact@edonis.example.com`. Optionally show `appSettings.contactEmail` (shared prop).
+- The page hardcodes a fake `contact@edonis.example.com`, a fake phone number and "Paris, France". Show `appSettings.contactEmail` (shared prop) and hide the card when it is null; remove the phone and address cards (required: the phase goal forbids UI promises that are not delivered).
 
 ### Pattern 6: MailService with a test seam
 ```typescript
@@ -387,7 +392,7 @@ Validator: `name` trim 2..255, `email` `.email().maxLength(255)`, `subject` trim
 ### GDPR
 - `exportData`: add `contactMessages: ContactMessage.query().where('user_id', user.id)`.
 - `deleteAccount`: it **anonymizes the user row and never deletes it**, so the `ON DELETE SET NULL` FK never fires. Add `await ContactMessage.query().where('user_id', user.id).delete()`. Messages sent as a guest cannot be tied reliably to an account; out of scope.
-- **CR-04 blocker:** `exportData` queries `Submission.query().where('user_id', ...)`, but the column is `student_id`. [VERIFIED: account_controller.ts, submissions migration] Any export test fails until it is fixed. Include the one-word fix in 03-02.
+- **CR-04 (fixed in 635d8ff):** `exportData` now queries `Submission.query().where('student_id', user.id)` (`account_controller.ts:69`). No fix left; 03-05 keeps a regression test on the submissions part of the export.
 - Retention: recommend 12 months (state it in `inertia/pages/pages/privacy.tsx`). No purge command this phase (Assumption A5).
 
 ### Rate limit
@@ -505,7 +510,7 @@ See Patterns 1-7 above. They are built from verified repo code (`course_policy.t
 2. **Is `request.ip()` the client IP on Infomaniak?** RESOLVED: accepted risk in plan 03-02, HUMAN-UAT follow-up.
    - Recommendation: before deploying, check distinct `audit_logs.ip_address` for logins in prod. If they are all one private IP, configure `trustProxy` to the ingress CIDR in a separate change. Add a HUMAN-UAT item.
 3. **Counters vs filters (A2).** RESOLVED by CONTEXT.md D-01 (counters ignore the filters; plan 03-03). Original recommendation was that filters apply. The planner may pick either, provided it is tested.
-4. **Production mail settings.** RESOLVED: plan 03-04 (HUMAN-UAT item). Set `SMTP_*`, `MAIL_FROM_ADDRESS` and a real `AppSetting.contactEmail` (seed is `support@edonis.local`) in prod. The Node version on Infomaniak is unknown, and nodemailer 10 needs Node >= 20. HUMAN-UAT: one real message delivered.
+4. **Production mail settings.** RESOLVED: plan 03-04 (HUMAN-UAT item). Set `SMTP_*`, `MAIL_FROM_ADDRESS` and check `AppSetting.contactEmail` in prod (seed is `contact@edonis.org`, editable at `/admin/settings`, tab « Contact et support »). The Node version on Infomaniak is unknown, and nodemailer 10 needs Node >= 20. HUMAN-UAT: one real message delivered.
 
 ## Environment Availability
 
@@ -553,7 +558,7 @@ See Patterns 1-7 above. They are built from verified repo code (`course_policy.t
 | CONTACT-02 | fake transport records 1 message: `to` = AppSetting.contactEmail, `replyTo` = visitor; `notified_at` set | functional | contact.spec | ❌ |
 | CONTACT-02 | transport throws → still 302 success, row exists, `notified_at` null | functional | contact.spec | ❌ |
 | CONTACT-02 | transport null (not configured) → row exists, `notified_at` null | functional | contact.spec | ❌ |
-| CONTACT-02 | GDPR: export includes `contactMessages`; delete removes them (needs CR-04 fix) | functional | contact.spec or new account test | ❌ |
+| CONTACT-02 | GDPR: export includes `contactMessages` (and still the submissions, CR-04 fixed in 635d8ff); delete removes them | functional | contact.spec or new account test | ❌ |
 | CONTACT-03 | 6th POST within window → 429 (`limiter.clear()` in setup) | functional | contact.spec | ❌ |
 | a11y | `/evaluations` and `/contact` pass axe wcag2a/aa critical+serious | browser | `node ace test browser tests/browser/accessibility.spec.ts` | ✅ extend (manual/nightly; needs built assets and seeded DB) |
 
