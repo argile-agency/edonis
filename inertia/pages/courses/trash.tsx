@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react'
-import { useRef, useState, type ComponentProps } from 'react'
+import { useEffect, useRef, useState, type ComponentProps } from 'react'
 import { AlertTriangle, ArrowLeft, RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '~/components/ui/button'
 import { Badge } from '~/components/ui/badge'
@@ -141,25 +141,27 @@ export default function CourseTrash({
   const submitted = useRef(false)
 
   // Focus after rows disappear: the same row if it stayed (error flash), else the next
-  // surviving row's « Restaurer », else the previous one, else the heading.
-  function focusAfter(index: number, before: TrashListRow[]) {
-    // Two frames: onSuccess fires before React commits the new rows.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const find = (r: TrashListRow | undefined) =>
-          r ? document.getElementById(restoreId(r)) : null
-        for (let i = index; i < before.length; i++) {
-          const el = find(before[i])
-          if (el) return el.focus()
-        }
-        for (let i = index - 1; i >= 0; i--) {
-          const el = find(before[i])
-          if (el) return el.focus()
-        }
-        document.getElementById('trash-heading')?.focus()
-      })
-    )
-  }
+  // surviving row's « Restaurer », else the previous one, else the heading. Runs once
+  // React has committed the rows of the response; counting frames lost that race on
+  // slow machines and left focus on a button about to be removed.
+  const pendingFocus = useRef<{ index: number; before: TrashListRow[] } | null>(null)
+  useEffect(() => {
+    const pending = pendingFocus.current
+    // Wait for the response's rows, and for the buttons to be enabled again
+    if (!pending || rows === pending.before || busy !== null) return
+    pendingFocus.current = null
+    const { index, before } = pending
+    const find = (r: TrashListRow | undefined) => (r ? document.getElementById(restoreId(r)) : null)
+    for (let i = index; i < before.length; i++) {
+      const el = find(before[i])
+      if (el) return el.focus()
+    }
+    for (let i = index - 1; i >= 0; i--) {
+      const el = find(before[i])
+      if (el) return el.focus()
+    }
+    document.getElementById('trash-heading')?.focus()
+  }, [rows, busy])
 
   function post(
     path: string,
@@ -167,12 +169,15 @@ export default function CourseTrash({
     busyKey: string,
     index: number
   ) {
-    const before = rows
     router.post(`/courses/${course.id}/trash/${path}`, data, {
       preserveScroll: true,
-      onStart: () => setBusy(busyKey),
+      onStart: () => {
+        setBusy(busyKey)
+        pendingFocus.current = { index, before: rows }
+      },
       onFinish: () => setBusy(null),
-      onSuccess: () => focusAfter(index, before),
+      // No new rows will come: do not move focus on a later, unrelated update
+      onError: () => (pendingFocus.current = null),
     })
   }
 
