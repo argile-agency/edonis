@@ -16,6 +16,7 @@ import {
   twoFactorThrottle,
   twoFactorResetThrottle,
   pageImagesThrottle,
+  contactThrottle,
 } from './limiter.js'
 
 const UsersController = () => import('#controllers/users_controller')
@@ -79,6 +80,7 @@ router
 */
 router.get('/about', [PagesController, 'about']).as('about')
 router.get('/contact', [PagesController, 'contact']).as('contact')
+router.post('/contact', [PagesController, 'storeContact']).as('contact.store').use(contactThrottle)
 router.get('/privacy', [PagesController, 'privacy']).as('privacy')
 
 /*

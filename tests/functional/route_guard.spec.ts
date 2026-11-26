@@ -28,6 +28,7 @@ const PUBLIC = [
   'GET /register',
   'GET /showcase',
   'GET /two-factor/challenge',
+  'POST /contact',
   'POST /login',
   'POST /register',
   'POST /two-factor/challenge',
