@@ -15,6 +15,7 @@ import CourseStructureService, {
   DATE_ORDER_ERROR,
   EMPTY_PAGE_ERROR,
   availability,
+  lockedContent,
   sameSecond,
 } from '#services/course_structure_service'
 import { syncPageImages } from '#services/page_image_attach_service'
@@ -160,7 +161,17 @@ export default class PageContentsController {
               ? nullIfEmpty(sanitizeRich(fields.description, 'description', 'save').html)
               : null,
           }
-    await page.merge({ ...fields, ...description, ...dates }).save()
+    // Re-check on the locked row: the check above can race a concurrent save (WR-01)
+    const saved = await db.transaction(async (trx) => {
+      const fresh = await lockedContent(trx, page.id)
+      if (!sameSecond(fresh.updatedAt, updatedAt)) return false
+      await fresh.merge({ ...fields, ...description, ...dates }).save()
+      return true
+    })
+    if (!saved) {
+      session.flash('error', CONFLICT_ERROR)
+      return response.redirect().back()
+    }
 
     session.flash('success', 'Paramètres enregistrés.')
     return redirectAfterSave(response, course.id, page.id, redirectTo)

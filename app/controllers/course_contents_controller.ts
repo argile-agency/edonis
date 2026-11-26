@@ -26,6 +26,7 @@ import CourseStructureService, {
   EMPTY_PAGE_ERROR,
   PARENT_ERROR,
   availability,
+  lockedContent,
   sameSecond,
 } from '#services/course_structure_service'
 import { EDIT_MODE_KEY, isEditModeOn, type EditModeState } from '../helpers/edit_mode.js'
@@ -51,6 +52,14 @@ function wantsJson(request: HttpContext['request']): boolean {
 function conflictBody(row: CourseModule | CourseContent) {
   return { code: 'E_CONFLICT', message: CONFLICT_ERROR, item: row.serializeAttributes() }
 }
+
+/** Thrown inside a save transaction to roll it back. */
+class StaleRow extends Error {
+  constructor(public row: CourseContent) {
+    super('stale')
+  }
+}
+class EmptyBody extends Error {}
 
 function savedItem(row: CourseModule | CourseContent) {
   return { id: row.id, updatedAt: row.updatedAt?.toISO() ?? null }
@@ -525,16 +534,23 @@ export default class CourseContentsController {
 
     const isPage = content.contentType === 'page'
 
-    if (expected !== undefined && !sameSecond(content.updatedAt, expected)) {
+    const conflict = (row: CourseContent) => {
       if (!json) {
         session.flash('error', CONFLICT_ERROR)
         return response.redirect().back()
       }
       // The editor reloads this; the raw stored HTML must not reach it as is
-      const latest = isPage
-        ? { html: sanitizeRich(content.content ?? '', 'page', 'save').html }
-        : {}
-      return response.status(409).json({ ...conflictBody(content), ...latest })
+      const latest = isPage ? { html: sanitizeRich(row.content ?? '', 'page', 'save').html } : {}
+      return response.status(409).json({ ...conflictBody(row), ...latest })
+    }
+    const emptyPage = () => {
+      if (json) return response.status(422).json({ code: 'empty', message: EMPTY_PAGE_ERROR })
+      session.flash('error', EMPTY_PAGE_ERROR)
+      return response.redirect().back()
+    }
+
+    if (expected !== undefined && !sameSecond(content.updatedAt, expected)) {
+      return conflict(content)
     }
 
     const dates = availability(content, availableFrom, availableUntil)
@@ -547,42 +563,52 @@ export default class CourseContentsController {
     // No write path stores unsanitized HTML (PAGE-06)
     const clean =
       changes.content === undefined ? null : sanitizeRich(changes.content, 'page', 'save')
-    if (clean && isPage && isEmptyRich(clean.html)) {
-      if (json) return response.status(422).json({ code: 'empty', message: EMPTY_PAGE_ERROR })
-      session.flash('error', EMPTY_PAGE_ERROR)
-      return response.redirect().back()
-    }
+    if (clean && isPage && isEmptyRich(clean.html)) return emptyPage()
 
-    const removed = await db.transaction(async (trx) => {
-      let html = clean?.html
-      let imageRemoved: string[] = []
-      if (clean && isPage) {
-        ;({ html, removed: imageRemoved } = await syncPageImages(
-          trx,
-          content,
-          content.module.course.id,
-          clean.html
-        ))
-      }
-      content.useTransaction(trx)
-      await content
-        .merge({
-          ...changes,
-          // Only when sent: a body or panel save must not touch the description
-          ...(isPage && changes.description
-            ? {
-                description: nullIfEmpty(
-                  sanitizeRich(changes.description, 'description', 'save').html
-                ),
-              }
-            : {}),
-          ...(html === undefined ? {} : { content: html }),
-          ...dates,
-          dueDate: dueDate ? DateTime.fromJSDate(dueDate) : undefined,
-        })
-        .save()
-      return clean ? mergeRemoved(clean.removed, imageRemoved) : []
-    })
+    let removed: string[]
+    try {
+      removed = await db.transaction(async (trx) => {
+        // The check above can race a concurrent save; re-check on the locked row (WR-01)
+        if (expected !== undefined) {
+          const fresh = await lockedContent(trx, content.id)
+          if (!sameSecond(fresh.updatedAt, expected)) throw new StaleRow(fresh)
+        }
+        let html = clean?.html
+        let imageRemoved: string[] = []
+        if (clean && isPage) {
+          ;({ html, removed: imageRemoved } = await syncPageImages(
+            trx,
+            content,
+            content.module.course.id,
+            clean.html
+          ))
+          // Only refused images were left (WR-03)
+          if (isEmptyRich(html)) throw new EmptyBody()
+        }
+        content.useTransaction(trx)
+        await content
+          .merge({
+            ...changes,
+            // Only when sent: a body or panel save must not touch the description
+            ...(isPage && changes.description
+              ? {
+                  description: nullIfEmpty(
+                    sanitizeRich(changes.description, 'description', 'save').html
+                  ),
+                }
+              : {}),
+            ...(html === undefined ? {} : { content: html }),
+            ...dates,
+            dueDate: dueDate ? DateTime.fromJSDate(dueDate) : undefined,
+          })
+          .save()
+        return clean ? mergeRemoved(clean.removed, imageRemoved) : []
+      })
+    } catch (error) {
+      if (error instanceof StaleRow) return conflict(error.row)
+      if (error instanceof EmptyBody) return emptyPage()
+      throw error
+    }
 
     if (json) {
       return response.json(

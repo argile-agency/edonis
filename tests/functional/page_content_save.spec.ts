@@ -368,6 +368,21 @@ test.group('Page body | in-place save (PUT /contents/:id)', (group) => {
     assert.equal(p.content, '<p>Corps</p>')
   })
 
+  test('a body left empty once a refused image is stripped is 422 code empty', async ({
+    client,
+    assert,
+  }) => {
+    const { owner, course, section } = await setup()
+    const p = await page(section)
+    const response = await putJson(client, p.id, owner, {
+      content: `<img src="/courses/${course.id}/images/999999999" alt="">`,
+    })
+    response.assertStatus(422)
+    assert.equal(response.body().code, 'empty')
+    await p.refresh()
+    assert.equal(p.content, '<p>Corps</p>')
+  })
+
   test('stale token is 409 with the save-profile html of the stored page', async ({
     client,
     assert,

@@ -57,6 +57,19 @@ export function sameSecond(stored: DateTime | null, expected: string | null): bo
   return parsed.isValid && parsed.toUnixInteger() === stored.toUnixInteger()
 }
 
+/**
+ * Re-read a content row inside `trx`, row-locked where the engine supports it, so the
+ * `updatedAt` conflict check and the write that follows see the same row (SQLite
+ * serialises writers already and knex only warns on `forUpdate` there).
+ */
+export async function lockedContent(trx: TransactionClientContract, id: number) {
+  const sqlite = ['sqlite3', 'better-sqlite3', 'libsql'].includes(trx.dialect.name)
+  return CourseContent.query({ client: trx })
+    .where('id', id)
+    .if(!sqlite, (q) => q.forUpdate())
+    .firstOrFail()
+}
+
 /** A page body that is empty once cleaned (UI-SPEC S3). */
 export const EMPTY_PAGE_ERROR = 'Saisissez le contenu de la page.'
 
