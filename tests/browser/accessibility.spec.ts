@@ -454,4 +454,21 @@ test.group('Accessibility', (group) => {
       await course.delete()
     }
   })
+
+  test('evaluations page has no critical a11y violations', async ({ visit, assert }) => {
+    const page = await visit('/')
+    await loginAs(page, 'teacher@edonis.test')
+    await page.goto('/evaluations')
+    await page.getByRole('heading', { name: 'Évaluations à corriger', level: 1 }).waitFor()
+    assert.include(await page.locator('body').innerText(), 'Devoir 1')
+
+    await assertNoSeriousViolations(page, assert, 'Evaluations')
+  })
+
+  test('contact page has no critical a11y violations', async ({ visit, assert }) => {
+    const page = await visit('/contact')
+    await page.getByRole('heading', { name: 'Contactez-nous', level: 1 }).waitFor()
+
+    await assertNoSeriousViolations(page, assert, 'Contact')
+  })
 })
