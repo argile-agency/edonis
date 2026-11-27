@@ -47,9 +47,20 @@ function uniqueCourseCode(): string {
  * Returns the role with the given slug, creating it when the test database
  * has no seeded roles.
  */
-export async function ensureRole(slug: RoleSlug): Promise<Role> {
-  return Role.firstOrCreate({ slug }, { name: ROLE_NAMES[slug], isSystem: true })
+export function ensureRole(slug: RoleSlug): Promise<Role> {
+  // Parallel callers share one lookup: concurrent firstOrCreate calls both insert, and on
+  // PostgreSQL the duplicate aborts the whole test transaction
+  let role = pendingRoles.get(slug)
+  if (!role) {
+    role = Role.firstOrCreate({ slug }, { name: ROLE_NAMES[slug], isSystem: true }).finally(() =>
+      pendingRoles.delete(slug)
+    )
+    pendingRoles.set(slug, role)
+  }
+  return role
 }
+
+const pendingRoles = new Map<RoleSlug, Promise<Role>>()
 
 export async function createUser(
   opts: { roles?: RoleSlug[]; email?: string; fullName?: string } = {}

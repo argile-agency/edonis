@@ -17,6 +17,7 @@ import {
   createEnrollmentMethod,
   createGroup,
   createUser,
+  ensureRole,
   enrollUser,
 } from '#tests/functional/helpers/factories'
 
@@ -78,6 +79,13 @@ function enrollVia(course: Course, method: CourseEnrollmentMethod, userId: numbe
 
 test.group('EnrollmentService - counter invariants', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
+
+  test('parallel factories reuse one role row instead of racing to insert it', async ({
+    assert,
+  }) => {
+    const roles = await Promise.all([ensureRole('student'), ensureRole('student')])
+    assert.equal(roles[0].id, roles[1].id)
+  })
 
   test('a full method refuses the next enrolment and no counter moves', async ({ assert }) => {
     const owner = await createUser({ roles: ['teacher'] })
