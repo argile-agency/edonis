@@ -228,6 +228,18 @@ Plans:
 
 - [ ] 03-06-PLAN.md — Seeded submissions for the demo teacher, axe cases for /evaluations and /contact, dashboard cards only when allowed and reworded (checkpoint) [EVAL-01, CONTACT-01]
 
+### Phase 03.1: Design system Edonis et page vitrine (INSERTED)
+
+**Milestone**: v0.1 MVP — inserted 2026-11-27 by the owner after Phase 3 (public demo and sales argument).
+**Goal:** One Edonis design system (generic + reusable Edonis components, duplicates merged at identical rendering) and a French public `/showcase` that renders the real components with fixed data and shows what distinguishes Edonis; `course-editor.tsx` split; ESLint max-lines warning at 600.
+**Requirements**: TBD (from 03.1-CONTEXT.md D-01..D-13)
+**Depends on:** Phase 3
+**Plans:** 0 plans
+
+Plans:
+
+- [ ] TBD (run /gsd:plan-phase 03.1 to break down)
+
 ### Phase 4: Content Foundation
 
 **Goal**: Establish database models and file storage infrastructure that all content types will use
