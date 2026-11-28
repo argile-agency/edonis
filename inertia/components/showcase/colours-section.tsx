@@ -34,7 +34,7 @@ export function ColoursSection() {
       </div>
       <p className="mt-4 text-sm text-muted-foreground">
         Les couleurs du texte des pages de cours sont présentées dans la section{' '}
-        <a href="#pages-de-cours" className="text-primary underline underline-offset-4">
+        <a href="#pages-de-cours" className="underline underline-offset-4">
           Pages de cours riches
         </a>
         .

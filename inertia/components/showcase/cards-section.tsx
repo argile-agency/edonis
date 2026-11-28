@@ -23,7 +23,7 @@ export function CardsSection() {
           <CardTitle>Introduction à JavaScript</CardTitle>
           <CardDescription>12 leçons · 3 devoirs</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-2">
+        <CardContent className="space-y-4">
           <Progress value={45} aria-label="Progression : 45 %" />
           <p className="text-sm text-muted-foreground">45 % terminé</p>
         </CardContent>
