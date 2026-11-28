@@ -2,7 +2,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '~/components/ui/button'
 import { ShowcaseSection, Specimen, SpecimenRow } from './section-header'
 
-// Demo buttons are inert: type="button" and no handler. Every kept variant and size (D-14).
+// Demo buttons are inert: type="button" and no handler. Every kept variant and size (D-14); info is back since 3.2 (D-02).
 export function ButtonsSection() {
   return (
     <ShowcaseSection
@@ -53,6 +53,11 @@ export function ButtonsSection() {
           <Specimen name="warning">
             <Button type="button" variant="warning" className="font-bold">
               Relancer l'apprenant
+            </Button>
+          </Specimen>
+          <Specimen name="info">
+            <Button type="button" variant="info" className="font-bold">
+              Voir les détails
             </Button>
           </Specimen>
           <Specimen name="accent">

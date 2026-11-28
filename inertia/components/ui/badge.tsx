@@ -21,11 +21,9 @@ const badgeVariants = cva(
         // Soft variants for less emphasis
         'soft-primary': 'border-transparent bg-primary/10 text-primary',
         'soft-success': 'border-transparent bg-success/10 text-success',
-        'soft-warning':
-          'border-transparent bg-warning/10 text-amber-800 [.dark_&]:text-[hsl(var(--warning))]',
-        'soft-destructive':
-          'border-transparent bg-destructive/10 text-destructive [.dark_&]:text-red-400',
-        'soft-info': 'border-transparent bg-info/10 text-blue-700 [.dark_&]:text-blue-300',
+        'soft-warning': 'border-transparent bg-warning/10 text-warning-strong',
+        'soft-destructive': 'border-transparent bg-destructive/10 text-destructive',
+        'soft-info': 'border-transparent bg-info/10 text-info',
         'soft-accent': 'border-transparent bg-accent/10 text-orange-700 [.dark_&]:text-orange-300',
         // Role-based variants for LMS
         'admin': 'border-transparent bg-destructive/10 text-destructive',
@@ -47,8 +45,7 @@ const badgeVariants = cva(
 )
 
 export interface BadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {
+  extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {
   /** Optional dot indicator before text */
   dot?: boolean
   /** Optional icon before text */

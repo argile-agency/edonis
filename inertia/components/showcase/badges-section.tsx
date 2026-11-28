@@ -3,7 +3,7 @@ import { Badge } from '~/components/ui/badge'
 import { StatusBadge } from '~/components/ui/status-badge'
 import { ShowcaseSection, Specimen, SpecimenRow } from './section-header'
 
-// Every kept Badge variant (D-14); the product applies them in the « Refonte visuelle » phase (D-15).
+// Every kept Badge variant (D-14); info, admin and manager are back since the 3.2 tokens pass AA (D-02).
 export function BadgesSection() {
   return (
     <ShowcaseSection
@@ -33,6 +33,9 @@ export function BadgesSection() {
           </Specimen>
           <Specimen name="warning">
             <Badge variant="warning">En attente</Badge>
+          </Specimen>
+          <Specimen name="info">
+            <Badge variant="info">Information</Badge>
           </Specimen>
           <Specimen name="accent">
             <Badge variant="accent">À la une</Badge>
@@ -64,6 +67,12 @@ export function BadgesSection() {
           </Specimen>
           <Specimen name="student">
             <Badge variant="student">Apprenant</Badge>
+          </Specimen>
+          <Specimen name="admin">
+            <Badge variant="admin">Administrateur</Badge>
+          </Specimen>
+          <Specimen name="manager">
+            <Badge variant="manager">Gestionnaire</Badge>
           </Specimen>
         </SpecimenRow>
         <SpecimenRow title="Tailles et options">

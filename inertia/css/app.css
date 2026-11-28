@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
 
 /*
 |--------------------------------------------------------------------------
@@ -45,13 +46,15 @@
   /* Warning - Attention amber */
   --warning: 38 95% 50%;
   --warning-foreground: 20 20% 14%;
+  /* Warning as text: the amber fill is 2:1 on the light page */
+  --warning-strong: 32 95% 26%;
 
   /* Destructive - Clear but not alarming */
-  --destructive: 0 65% 48%;
+  --destructive: 0 70% 44%;
   --destructive-foreground: 0 0% 100%;
 
   /* Info - Calm blue for guidance */
-  --info: 210 70% 50%;
+  --info: 210 80% 40%;
   --info-foreground: 0 0% 100%;
 
   /* Border and input styling */
@@ -100,12 +103,13 @@
 
   --warning: 38 90% 55%;
   --warning-foreground: 20 20% 10%;
+  --warning-strong: 38 90% 55%;
 
-  --destructive: 0 60% 50%;
-  --destructive-foreground: 0 0% 100%;
+  --destructive: 0 80% 68%;
+  --destructive-foreground: 20 15% 10%;
 
-  --info: 210 65% 55%;
-  --info-foreground: 0 0% 100%;
+  --info: 210 80% 65%;
+  --info-foreground: 20 15% 10%;
 
   --border: 20 12% 20%;
   --input: 20 12% 20%;
@@ -313,6 +317,14 @@ html [data-sonner-toaster][data-sonner-theme='light'] {
   }
   .text-warning {
     color: hsl(var(--warning));
+  }
+  /* Text in a warning colour always uses this one (AA on page and tint) */
+  .text-warning-strong {
+    color: hsl(var(--warning-strong));
+  }
+  /* S-7; delete once Tailwind generates it (plan 04) */
+  .hover\:bg-muted:hover {
+    background-color: hsl(var(--muted));
   }
   .text-warning-foreground {
     color: hsl(var(--warning-foreground)) !important;

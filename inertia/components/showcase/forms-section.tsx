@@ -13,14 +13,14 @@ import { Switch } from '~/components/ui/switch'
 import { Textarea } from '~/components/ui/textarea'
 import { ShowcaseSection } from './section-header'
 
-// Fields are uncontrolled and sit in no form: nothing is submitted. Input extras shown per D-14.
+// Fields are uncontrolled and sit in no form: nothing is submitted. Input extras shown per D-14; the error state is back since 3.2 (D-02).
 export function FormsSection() {
   return (
     <ShowcaseSection
       id="formulaires"
       title="Formulaires"
       intro="Chaque champ a une étiquette visible, reliée au champ pour les lecteurs d'écran."
-      components="Input (leftElement, rightElement, success, helperText, inputSize), Label, Select, Textarea, Checkbox, Switch"
+      components="Input (leftElement, rightElement, success, error, helperText, inputSize), Label, Select, Textarea, Checkbox, Switch"
     >
       <div className="grid gap-6 md:grid-cols-2">
         <div className="space-y-2">
@@ -83,6 +83,16 @@ export function FormsSection() {
             helperText="Cet identifiant est disponible."
           />
           <p className="text-sm font-mono text-muted-foreground">success</p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="vitrine-email">Adresse email</Label>
+          <Input
+            id="vitrine-email"
+            type="email"
+            defaultValue="marie@exemple"
+            error="Saisissez une adresse email valide."
+          />
+          <p className="text-sm font-mono text-muted-foreground">error</p>
         </div>
         <div className="space-y-2">
           <Label htmlFor="vitrine-places">Nombre de places</Label>

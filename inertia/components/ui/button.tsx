@@ -25,13 +25,12 @@ const buttonVariants = cva(
         'accent':
           'bg-accent text-foreground [.dark_&]:text-[hsl(var(--background))] hover:bg-accent/90 shadow-sm',
         // Soft variants for less emphasis
-        'soft-primary': 'bg-primary/10 text-primary hover:bg-primary/20',
-        'soft-success': 'bg-success/10 text-success hover:bg-success/20',
-        'soft-warning':
-          'bg-warning/10 text-amber-800 [.dark_&]:text-[hsl(var(--warning))] hover:bg-warning/20',
-        'soft-destructive':
-          'bg-destructive/10 text-destructive [.dark_&]:text-red-400 hover:bg-destructive/20',
-        'soft-info': 'bg-info/10 text-blue-700 [.dark_&]:text-blue-300 hover:bg-info/20',
+        // Hover adds a shadow, not a /20 tint: text on a /20 tint falls below AA
+        'soft-primary': 'bg-primary/10 text-primary hover:shadow-sm',
+        'soft-success': 'bg-success/10 text-success hover:shadow-sm',
+        'soft-warning': 'bg-warning/10 text-warning-strong hover:shadow-sm',
+        'soft-destructive': 'bg-destructive/10 text-destructive hover:shadow-sm',
+        'soft-info': 'bg-info/10 text-info hover:shadow-sm',
       },
       size: {
         'default': 'h-10 px-4 py-2',

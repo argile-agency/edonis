@@ -35,9 +35,9 @@ export function DashboardSection() {
           <h3 className="text-base font-bold mb-4">Chiffres clés</h3>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard label="Participants" value={128} />
-            <StatCard label="Actifs" value={112} valueClassName="text-green-600" />
-            <StatCard label="Enseignants" value={6} valueClassName="text-blue-600" />
-            <StatCard label="Suspendus" value={3} valueClassName="text-red-600" />
+            <StatCard label="Actifs" value={112} valueClassName="text-success" />
+            <StatCard label="Enseignants" value={6} valueClassName="text-info" />
+            <StatCard label="Suspendus" value={3} valueClassName="text-destructive" />
           </div>
         </div>
 
@@ -50,7 +50,7 @@ export function DashboardSection() {
             <MetricCard title="Devoirs rendus" value="24 / 30" icon={FileCheck}>
               <Progress value={80} className="mt-2" aria-label="Devoirs rendus : 80 %" />
             </MetricCard>
-            <MetricCard title="À corriger" value={5} valueClassName="text-orange-600" />
+            <MetricCard title="À corriger" value={5} valueClassName="text-warning-strong" />
           </div>
         </div>
 
