@@ -39,6 +39,7 @@ import {
 import { Label } from '~/components/ui/label'
 import { Switch } from '~/components/ui/switch'
 import { BuilderRow, type BuilderRowProps } from '~/components/builder/builder-row'
+import { NewSectionDialog } from '~/components/builder/new-section-dialog'
 import { CONTENT_TYPE_NAMES, TypeChooser } from '~/components/builder/type-chooser'
 import type { DetailsValues } from '~/components/builder/details-panel'
 import { SaveStatus } from '~/components/builder/save-status'
@@ -583,17 +584,10 @@ export function CourseEditor(props: CourseEditorProps) {
   // --- creation (Inertia forms, unchanged endpoints) ---
 
   const [isModuleDialogOpen, setIsModuleDialogOpen] = useState(false)
+  const [moduleParentId, setModuleParentId] = useState<number | null>(null)
   const [isContentDialogOpen, setIsContentDialogOpen] = useState(false)
   const [isChooserOpen, setIsChooserOpen] = useState(false)
   const [selectedModuleId, setSelectedModuleId] = useState<number | null>(null)
-
-  const moduleForm = useForm({
-    courseId: course.id,
-    parentId: null as number | null,
-    title: '',
-    description: '',
-    isPublished: true,
-  })
 
   const contentForm = useForm({
     moduleId: 0,
@@ -605,7 +599,7 @@ export function CourseEditor(props: CourseEditorProps) {
   })
 
   const handleCreateModule = (parentId: number | null = null) => {
-    moduleForm.setData({ ...moduleForm.data, courseId: course.id, parentId })
+    setModuleParentId(parentId)
     setIsModuleDialogOpen(true)
   }
 
@@ -628,20 +622,6 @@ export function CourseEditor(props: CourseEditorProps) {
   const selectedSectionTitle = sections.find((s) => s.id === selectedModuleId)?.title ?? ''
 
   // preserveState keeps this component mounted, so expansion and the save queue survive.
-  const submitModule = (e: React.FormEvent) => {
-    e.preventDefault()
-    const track = trackVisit()
-    moduleForm.post(`/courses/${course.id}/modules`, {
-      preserveScroll: true,
-      preserveState: true,
-      onSuccess: () => {
-        track()
-        setIsModuleDialogOpen(false)
-        moduleForm.reset()
-      },
-    })
-  }
-
   const submitContent = (e: React.FormEvent) => {
     e.preventDefault()
     const track = trackVisit()
@@ -965,62 +945,13 @@ export function CourseEditor(props: CourseEditorProps) {
         </>
       )}
 
-      {/* Create Module Dialog */}
-      <Dialog open={isModuleDialogOpen} onOpenChange={setIsModuleDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Nouvelle section</DialogTitle>
-            <DialogDescription>
-              Créez une section pour organiser le contenu du cours.
-            </DialogDescription>
-          </DialogHeader>
-
-          <form onSubmit={submitModule}>
-            <div className="space-y-4 py-4">
-              <div className="space-y-2">
-                <Label htmlFor="title">Titre *</Label>
-                <Input
-                  id="title"
-                  value={moduleForm.data.title}
-                  onChange={(e) => moduleForm.setData('title', e.target.value)}
-                  required
-                />
-                {moduleForm.errors.title && (
-                  <p className="text-sm text-destructive">{moduleForm.errors.title}</p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="description">Description</Label>
-                <Textarea
-                  id="description"
-                  value={moduleForm.data.description}
-                  onChange={(e) => moduleForm.setData('description', e.target.value)}
-                  rows={3}
-                />
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <Switch
-                  id="isPublished"
-                  checked={moduleForm.data.isPublished}
-                  onCheckedChange={(checked) => moduleForm.setData('isPublished', checked)}
-                />
-                <Label htmlFor="isPublished">Publier immédiatement</Label>
-              </div>
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsModuleDialogOpen(false)}>
-                Annuler
-              </Button>
-              <Button type="submit" disabled={moduleForm.processing}>
-                Créer
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <NewSectionDialog
+        courseId={course.id}
+        open={isModuleDialogOpen}
+        parentId={moduleParentId}
+        onOpenChange={setIsModuleDialogOpen}
+        trackVisit={trackVisit}
+      />
 
       <TypeChooser
         open={isChooserOpen}
