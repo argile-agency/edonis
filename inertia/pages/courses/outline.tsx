@@ -116,7 +116,8 @@ export default function CourseOutline({
   const getModuleProgress = (module: CourseModule): number => {
     const contentIds: number[] = []
     module.contents.forEach((content) => contentIds.push(content.id))
-    module.children.forEach((child) => {
+    // Sub-sections arrive without `children`: the server preloads two levels only
+    ;(module.children ?? []).forEach((child) => {
       child.contents.forEach((content) => contentIds.push(content.id))
     })
 
@@ -201,7 +202,11 @@ export default function CourseOutline({
             </div>
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">{moduleProgress}%</span>
-              <Progress value={moduleProgress} className="w-24" />
+              <Progress
+                value={moduleProgress}
+                className="w-24"
+                aria-label={`Progression de la section ${module.title}`}
+              />
             </div>
           </div>
           {module.description && (
@@ -211,7 +216,7 @@ export default function CourseOutline({
 
         <div className="space-y-2">{module.contents.map((content) => renderContent(content))}</div>
 
-        {module.children.map((child) => (
+        {(module.children ?? []).map((child) => (
           <div key={child.id} className="mt-4">
             {renderModule(child, depth + 1)}
           </div>
@@ -264,7 +269,11 @@ export default function CourseOutline({
                     <span className="text-sm font-medium">Progression globale</span>
                     <span className="text-2xl font-bold">{overallProgress}%</span>
                   </div>
-                  <Progress value={overallProgress} className="h-3" />
+                  <Progress
+                    value={overallProgress}
+                    className="h-3"
+                    aria-label="Progression dans le cours"
+                  />
                 </div>
 
                 <div className="grid grid-cols-3 gap-4 pt-4 border-t">

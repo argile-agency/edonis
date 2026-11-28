@@ -479,6 +479,17 @@ test.group('Accessibility', (group) => {
     await assertNoSeriousViolations(page, assert, 'Showcase')
   })
 
+  test('course outline with sub-sections renders for a student', async ({ visit, assert }) => {
+    const page = await visit('/')
+    await loginAs(page, 'student@edonis.test')
+    // Sub-sections used to crash the server render (children of a child are not preloaded)
+    const response = await page.goto('/courses/1/outline')
+    assert.equal(response?.status(), 200)
+    await page.getByRole('heading', { level: 1 }).first().waitFor()
+
+    await assertNoSeriousViolations(page, assert, 'Course outline')
+  })
+
   test('showcase page in dark mode has no critical a11y violations', async ({ visit, assert }) => {
     const page = await visit('/showcase')
     await page.emulateMedia({ colorScheme: 'dark' })
