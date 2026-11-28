@@ -232,13 +232,23 @@ Plans:
 
 **Milestone**: v0.1 MVP — inserted 2026-11-27 by the owner after Phase 3 (public demo and sales argument).
 **Goal:** One Edonis design system (generic + reusable Edonis components, duplicates merged at identical rendering) and a French public `/showcase` that renders the real components with fixed data and shows what distinguishes Edonis; `course-editor.tsx` split; ESLint max-lines warning at 600.
-**Requirements**: TBD (from 03.1-CONTEXT.md D-01..D-13)
+**Requirements**: D-01..D-13 (03.1-CONTEXT.md)
 **Depends on:** Phase 3
-**Plans:** 0 plans
+**Plans:** 11 plans
 
 Plans:
 
-- [ ] TBD (run /gsd:plan-phase 03.1 to break down)
+- [ ] 03.1-01-PLAN.md — Wave 0: base commit + browser baseline + before-screenshots, showcase sample + sanitizer unit spec, max-lines warning
+- [ ] 03.1-02-PLAN.md — StatCard/MetricCard/EmptyState, admin course pages migrated
+- [ ] 03.1-03-PLAN.md — MetricCard on evaluations/grades, EmptyState on methods/groups
+- [ ] 03.1-04-PLAN.md — StatusBadge (builder rows, trash) and ActionCard (dashboard)
+- [ ] 03.1-05-PLAN.md — course-editor split 1-2: section dialog, type chooser + content dialog
+- [ ] 03.1-06-PLAN.md — course-editor split 3-4: dnd hook, state hook
+- [ ] 03.1-07-PLAN.md — showcase section wrapper + generic sections
+- [ ] 03.1-08-PLAN.md — /showcase controller route (real render path), hero, rich page, accessibility, dashboard, badges sections
+- [ ] 03.1-09-PLAN.md — showcase page assembled, showcase-only code deleted, /about link, axe light + dark
+- [ ] 03.1-10-PLAN.md — prune unused ui variants, docs/DESIGN_SYSTEM.md + README link
+- [ ] 03.1-11-PLAN.md — full phase gate + owner walkthrough (checkpoint)
 
 ### Phase 4: Content Foundation
 
