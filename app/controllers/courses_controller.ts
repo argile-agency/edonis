@@ -527,6 +527,42 @@ export default class CoursesController {
   }
 
   /**
+   * Delete a grouping; its groups stay, without a grouping (FK `SET NULL`)
+   */
+  async deleteGrouping({ params, bouncer, response, session }: HttpContext) {
+    const grouping = await CourseGrouping.query()
+      .where('id', params.groupingId)
+      .where('course_id', params.id)
+      .preload('course')
+      .firstOrFail()
+
+    await bouncer.with('CoursePolicy').authorize('manage', grouping.course)
+
+    await grouping.delete()
+
+    session.flash('success', 'Regroupement supprimé.')
+    return response.redirect().back()
+  }
+
+  /**
+   * Delete a group and its memberships (FK `CASCADE`)
+   */
+  async deleteGroup({ params, bouncer, response, session }: HttpContext) {
+    const group = await CourseGroup.query()
+      .where('id', params.groupId)
+      .where('course_id', params.id)
+      .preload('course')
+      .firstOrFail()
+
+    await bouncer.with('CoursePolicy').authorize('manage', group.course)
+
+    await group.delete()
+
+    session.flash('success', 'Groupe supprimé.')
+    return response.redirect().back()
+  }
+
+  /**
    * Display course approval queue (admin only)
    */
   async approvalQueue({ inertia, bouncer }: HttpContext) {

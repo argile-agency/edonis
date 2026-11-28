@@ -559,6 +559,12 @@ router
     router
       .post('/courses/:id/groups', [CoursesController, 'createGroup'])
       .as('courses.groups.create')
+    router
+      .delete('/courses/:id/groupings/:groupingId', [CoursesController, 'deleteGrouping'])
+      .as('courses.groupings.delete')
+    router
+      .delete('/courses/:id/groups/:groupId', [CoursesController, 'deleteGroup'])
+      .as('courses.groups.delete')
   })
   .use(middleware.auth())
   .use(middleware.role({ roles: ['admin', 'manager', 'teacher'] }))
