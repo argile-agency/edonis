@@ -345,7 +345,7 @@ export default class CoursesController {
 
     await bouncer.with('CoursePolicy').authorize('manage', course)
 
-    return inertia.render('courses/enrollment-methods', {
+    return inertia.render('courses/enrollment/methods', {
       course: course.serialize(),
       enrollmentMethods: course.enrollmentMethods.map((m) => ({
         ...m.serialize(),
@@ -460,7 +460,7 @@ export default class CoursesController {
 
     await bouncer.with('CoursePolicy').authorize('manage', course)
 
-    return inertia.render('courses/groups', {
+    return inertia.render('courses/enrollment/groups', {
       course: course.serialize(),
       groupings: course.groupings.map((g) => g.serialize()),
       groups: course.groups.map((g) => g.serialize()),
