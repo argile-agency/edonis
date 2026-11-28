@@ -1,8 +1,8 @@
 ---
 phase: 03-complete-stubbed-features
 plan: 06
-status: partial
-checkpoint: pending (Task 3, checkpoint:human-verify, teacher-card hiding)
+status: complete
+checkpoint: approved 2026-11-28
 subsystem: dashboard, seeders, accessibility
 tags: [dashboard, evaluations, seed, a11y, axe]
 requires: [03-01, 03-03, 03-04, 03-05]
@@ -29,14 +29,14 @@ decisions:
   - Seeder grants teacher@edonis.test an `edit` permission on the student's first course when it owns none of them; the student is never enrolled in an extra course
 metrics:
   duration: ~35min
-  completed: pending checkpoint
+  completed: 2026-11-28
 ---
 
 # Phase 03 Plan 06: Seeded grading data, axe coverage and policy-gated dashboard cards Summary
 
 Seeded teacher now sees two pending submissions on /evaluations, the two new pages are in the axe suite, and the dashboard Évaluations cards appear only when `CoursePolicy.viewEvaluations` allows the page, with wording that promises no global view or future module.
 
-## Status: PARTIAL, checkpoint pending
+## Status: COMPLETE, checkpoint approved
 
 Tasks 1 and 2 are done and committed. Task 3 (`checkpoint:human-verify`, French owner walkthrough) has not been answered. User answer: _pending_ (to be recorded verbatim here).
 
@@ -73,3 +73,6 @@ None.
 
 - FOUND: tests/functional/dashboard.spec.ts, database/seeders/student_enrollment_seeder.ts, tests/browser/accessibility.spec.ts
 - FOUND commits: f926e29, 13ccc5f, 99580c1
+
+## Owner answer (Task 3)
+Verbatim, 2026-11-28: « approved ». The teacher-card hiding (99580c1) is kept.
