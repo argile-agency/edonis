@@ -6,6 +6,7 @@ import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Textarea } from '~/components/ui/textarea'
 import { Badge } from '~/components/ui/badge'
+import { EmptyState } from '~/components/ui/empty-state'
 import { Switch } from '~/components/ui/switch'
 import {
   Select,
@@ -439,20 +440,17 @@ export default function EnrollmentMethodsManage({
 
         {/* Enrollment Methods List */}
         {enrollmentMethods.length === 0 ? (
-          <Card>
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <Settings className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Aucune méthode d'inscription</h3>
-              <p className="text-muted-foreground text-center mb-4">
-                Commencez par créer une méthode pour permettre aux étudiants de s'inscrire à ce
-                cours.
-              </p>
+          <EmptyState
+            icon={Settings}
+            title="Aucune méthode d'inscription"
+            description="Commencez par créer une méthode pour permettre aux étudiants de s'inscrire à ce cours."
+            action={
               <Button onClick={() => setIsCreateDialogOpen(true)}>
                 <Plus className="h-4 w-4 mr-2" />
                 Créer la première méthode
               </Button>
-            </CardContent>
-          </Card>
+            }
+          />
         ) : (
           <div className="grid gap-4">
             {enrollmentMethods
