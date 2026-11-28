@@ -10,11 +10,11 @@ import {
   uniqueSuffix,
 } from '#tests/functional/helpers/factories'
 
-function createMessage(userId: number | null) {
+function createMessage(userId: number | null, email = `c-${uniqueSuffix()}@test.com`) {
   return ContactMessage.create({
     userId,
     name: 'Jean Dupont',
-    email: `c-${uniqueSuffix()}@test.com`,
+    email,
     subject: `Sujet ${uniqueSuffix()}`,
     message: 'Bonjour, ceci est un message de test.',
     ipAddress: '127.0.0.1',
@@ -80,5 +80,40 @@ test.group('Account - GDPR export and deletion', (group) => {
     assertNotCsrfRejected(assert, response)
     assert.lengthOf(await ContactMessage.query().where('user_id', student.id), 0)
     assert.isNotNull(await ContactMessage.find(guest.id))
+  })
+
+  test('account deletion also removes guest messages sent with the account e-mail', async ({
+    client,
+    route,
+    assert,
+  }) => {
+    const student = await createUser({ roles: ['student'] })
+    const sameAddress = await createMessage(null, student.email.toUpperCase())
+    const other = await createMessage(null)
+
+    const req = client.delete(route('user.account.delete')).withCsrfToken()
+    const response = await req.loginAs(student).redirects(0).form({ password: 'password' })
+
+    response.assertStatus(302)
+    assertNotCsrfRejected(assert, response)
+    assert.isNull(await ContactMessage.find(sameAddress.id))
+    assert.isNotNull(await ContactMessage.find(other.id))
+  })
+
+  test('export never includes guest messages sent with the account e-mail', async ({
+    client,
+    route,
+    assert,
+  }) => {
+    const student = await createUser({ roles: ['student'] })
+    const guest = await createMessage(null, student.email)
+
+    const req = client.post(route('user.account.export')).withCsrfToken()
+    const response = await req.loginAs(student)
+    response.assertStatus(200)
+    const payload = JSON.parse(response.text())
+
+    assert.deepEqual(payload.contactMessages, [])
+    assert.notInclude(JSON.stringify(payload), guest.subject)
   })
 })

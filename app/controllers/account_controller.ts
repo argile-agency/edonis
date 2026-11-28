@@ -138,6 +138,9 @@ export default class AccountController {
       }
     }
 
+    // Read before anonymization: guest messages sent with this address are deleted too (WR-01)
+    const originalEmail = user.email.toLowerCase()
+
     // Anonymize user data
     const timestamp = DateTime.now().toMillis()
     user.fullName = 'Utilisateur supprimé'
@@ -164,8 +167,11 @@ export default class AccountController {
     user.twoFactorRecoveryCodes = null
     user.twoFactorConfirmedAt = null
 
-    // The user row is anonymized, never deleted, so the FK SET NULL never fires
-    await ContactMessage.query().where('user_id', user.id).delete()
+    // The user row is anonymized, never deleted, so the FK SET NULL never fires.
+    // Delete only: guest rows matched by e-mail are never exported (ownership not proven).
+    await ContactMessage.query()
+      .where((q) => q.where('user_id', user.id).orWhereRaw('LOWER(email) = ?', [originalEmail]))
+      .delete()
     await user.save()
 
     await AuditService.logFromContext(ctx, {

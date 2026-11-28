@@ -5,7 +5,8 @@ import User from '#models/user'
 
 /**
  * A message sent through the public contact form.
- * GDPR: exported and deleted with the sender's account.
+ * GDPR: exported by user_id; deleted with the account (by user_id or account e-mail);
+ * purged after 12 months by trash:purge.
  */
 export default class ContactMessage extends BaseModel {
   @column({ isPrimary: true })
