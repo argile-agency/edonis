@@ -1,4 +1,4 @@
-import { Link, router, useForm } from '@inertiajs/react'
+import { Link, router } from '@inertiajs/react'
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -25,22 +25,10 @@ import {
 import { FileText, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '~/components/ui/button'
-import { Input } from '~/components/ui/input'
-import { Textarea } from '~/components/ui/textarea'
 import { Card, CardContent } from '~/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '~/components/ui/dialog'
-import { Label } from '~/components/ui/label'
-import { Switch } from '~/components/ui/switch'
 import { BuilderRow, type BuilderRowProps } from '~/components/builder/builder-row'
 import { NewSectionDialog } from '~/components/builder/new-section-dialog'
-import { CONTENT_TYPE_NAMES, TypeChooser } from '~/components/builder/type-chooser'
+import { NewContentDialogs } from '~/components/builder/new-content-dialogs'
 import type { DetailsValues } from '~/components/builder/details-panel'
 import { SaveStatus } from '~/components/builder/save-status'
 import { BulkActionBar, elements, SelectionControls } from '~/components/builder/bulk-action-bar'
@@ -69,7 +57,6 @@ import {
   type BuilderContent,
   type BuilderRow as Row,
   type BuilderSection,
-  type ContentType,
   type ItemRef,
   type Placement,
 } from '~/lib/builder_tree'
@@ -585,18 +572,8 @@ export function CourseEditor(props: CourseEditorProps) {
 
   const [isModuleDialogOpen, setIsModuleDialogOpen] = useState(false)
   const [moduleParentId, setModuleParentId] = useState<number | null>(null)
-  const [isContentDialogOpen, setIsContentDialogOpen] = useState(false)
   const [isChooserOpen, setIsChooserOpen] = useState(false)
   const [selectedModuleId, setSelectedModuleId] = useState<number | null>(null)
-
-  const contentForm = useForm({
-    moduleId: 0,
-    contentType: 'page' as ContentType,
-    title: '',
-    description: '',
-    externalUrl: '',
-    isPublished: true,
-  })
 
   const handleCreateModule = (parentId: number | null = null) => {
     setModuleParentId(parentId)
@@ -609,32 +586,7 @@ export function CourseEditor(props: CourseEditorProps) {
     setIsChooserOpen(true)
   }
 
-  // D-01: a page gets its own form; the other types keep the trimmed dialog (D-03).
-  const chooseContentType = (contentType: ContentType) => {
-    setIsChooserOpen(false)
-    if (contentType === 'page') {
-      router.visit(`/courses/${course.id}/pages/create?section=${selectedModuleId}`)
-      return
-    }
-    contentForm.setData({ ...contentForm.data, moduleId: selectedModuleId ?? 0, contentType })
-    setIsContentDialogOpen(true)
-  }
   const selectedSectionTitle = sections.find((s) => s.id === selectedModuleId)?.title ?? ''
-
-  // preserveState keeps this component mounted, so expansion and the save queue survive.
-  const submitContent = (e: React.FormEvent) => {
-    e.preventDefault()
-    const track = trackVisit()
-    contentForm.post(`/modules/${selectedModuleId}/contents`, {
-      preserveScroll: true,
-      preserveState: true,
-      onSuccess: () => {
-        track()
-        setIsContentDialogOpen(false)
-        contentForm.reset()
-      },
-    })
-  }
 
   // --- rows and drag ---
 
@@ -953,80 +905,14 @@ export function CourseEditor(props: CourseEditorProps) {
         trackVisit={trackVisit}
       />
 
-      <TypeChooser
-        open={isChooserOpen}
+      <NewContentDialogs
+        courseId={course.id}
+        sectionId={selectedModuleId}
         sectionTitle={selectedSectionTitle}
-        onOpenChange={setIsChooserOpen}
-        onChoose={chooseContentType}
+        chooserOpen={isChooserOpen}
+        onChooserOpenChange={setIsChooserOpen}
+        trackVisit={trackVisit}
       />
-
-      {/* Create Content Dialog */}
-      <Dialog open={isContentDialogOpen} onOpenChange={setIsContentDialogOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>
-              Nouveau contenu : {CONTENT_TYPE_NAMES[contentForm.data.contentType]}
-            </DialogTitle>
-            <DialogDescription>Dans la section « {selectedSectionTitle} »</DialogDescription>
-          </DialogHeader>
-
-          <form onSubmit={submitContent}>
-            <div className="space-y-4 py-4">
-              <div className="space-y-2">
-                <Label htmlFor="contentTitle">Titre *</Label>
-                <Input
-                  id="contentTitle"
-                  value={contentForm.data.title}
-                  onChange={(e) => contentForm.setData('title', e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="contentDescription">Description</Label>
-                <Textarea
-                  id="contentDescription"
-                  value={contentForm.data.description}
-                  onChange={(e) => contentForm.setData('description', e.target.value)}
-                  rows={2}
-                />
-              </div>
-
-              {(contentForm.data.contentType === 'video' ||
-                contentForm.data.contentType === 'link') && (
-                <div className="space-y-2">
-                  <Label htmlFor="externalUrl">URL *</Label>
-                  <Input
-                    id="externalUrl"
-                    type="url"
-                    value={contentForm.data.externalUrl}
-                    onChange={(e) => contentForm.setData('externalUrl', e.target.value)}
-                    placeholder="https://..."
-                  />
-                </div>
-              )}
-
-              <div className="flex items-center space-x-2">
-                <Switch
-                  id="contentIsPublished"
-                  checked={contentForm.data.isPublished}
-                  onCheckedChange={(checked) => contentForm.setData('isPublished', checked)}
-                />
-                <Label htmlFor="contentIsPublished">Publier immédiatement</Label>
-              </div>
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsContentDialogOpen(false)}>
-                Annuler
-              </Button>
-              <Button type="submit" disabled={contentForm.processing}>
-                Créer
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
     </>
   )
 }
