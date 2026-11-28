@@ -49,6 +49,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5.2: Trash and soft delete** - Recoverable deletes for sections and contents, 30-day configurable retention — *inserted 2026-11-03 by the owner, right after Phase 5; 10 plans in 5 waves (planned 2026-11-05)* (completed 2026-11-18)
 - [x] **Phase 6: Page Content** - Page content type — *decided 2026-10-31: Tiptap-class WYSIWYG with a sanitized HTML/code source mode (PAGE-08); 🟡 10-20 H / 1.5-2.5 A* (completed 2026-11-26)
 - [ ] **Phase 3: Complete Stubbed Features** - Evaluations module and contact form — *not on the MVP critical path: runs after 5-6, first to drop to v1.0 if they slip; 🟡 3-4 H / 0.6-0.8 A*
+- [x] **Phase 3.1: Design system Edonis et page vitrine** - Edonis design system, French public `/showcase`, course-editor split, max-lines warning — *inserted 2026-11-27 by the owner* (completed 2026-11-28)
+- [ ] **Phase 3.2: Refonte visuelle** - Apply showcase variants to product pages, fix the deferred contrast and `dark:` list — *inserted 2026-11-28 by the owner (D-15)*
 
 **Milestone v1.0 — Governance baseline + first pilots (2027-03-31):** files, links, progress tracking, plus the five governance lots (B, C+D, E, F, H). Capacity: ~7 available days vs ~30 🟡 H days / ≈ 10-13.5 🟡 A days (RECONCILIATION §3 and §9). **Sequencing option (a) chosen by the owner on 2026-10-31:** governance first — 17 → 15 → 16 → 13 → 14 — then content 7 → 8 → 10 → 12 → 9; the 2027 budget raise (~+10 d for lots C+D) is still to be decided.
 
@@ -234,21 +236,33 @@ Plans:
 **Goal:** One Edonis design system (generic + reusable Edonis components, duplicates merged at identical rendering) and a French public `/showcase` that renders the real components with fixed data and shows what distinguishes Edonis; `course-editor.tsx` split; ESLint max-lines warning at 600.
 **Requirements**: D-01..D-13 (03.1-CONTEXT.md)
 **Depends on:** Phase 3
-**Plans:** 11 plans
+**Plans:** 11/11 plans complete
 
 Plans:
 
-- [ ] 03.1-01-PLAN.md — Wave 0: base commit + browser baseline + before-screenshots, showcase sample + sanitizer unit spec, max-lines warning
-- [ ] 03.1-02-PLAN.md — StatCard/MetricCard/EmptyState, admin course pages migrated
-- [ ] 03.1-03-PLAN.md — MetricCard on evaluations/grades, EmptyState on methods/groups
-- [ ] 03.1-04-PLAN.md — StatusBadge (builder rows, trash) and ActionCard (dashboard)
-- [ ] 03.1-05-PLAN.md — course-editor split 1-2: section dialog, type chooser + content dialog
-- [ ] 03.1-06-PLAN.md — course-editor split 3-4: dnd hook, state hook
-- [ ] 03.1-07-PLAN.md — showcase section wrapper + generic sections
-- [ ] 03.1-08-PLAN.md — /showcase controller route (real render path), hero, rich page, accessibility, dashboard, badges sections
-- [ ] 03.1-09-PLAN.md — showcase page assembled, showcase-only code deleted, /about link, axe light + dark
-- [ ] 03.1-10-PLAN.md — show every ui variant on the showcase (D-14, contrast fixes only on variants no product page uses), docs/DESIGN_SYSTEM.md + README link
-- [ ] 03.1-11-PLAN.md — full phase gate + owner walkthrough (checkpoint)
+- [x] 03.1-01-PLAN.md — Wave 0: base commit + browser baseline + before-screenshots, showcase sample + sanitizer unit spec, max-lines warning
+- [x] 03.1-02-PLAN.md — StatCard/MetricCard/EmptyState, admin course pages migrated
+- [x] 03.1-03-PLAN.md — MetricCard on evaluations/grades, EmptyState on methods/groups
+- [x] 03.1-04-PLAN.md — StatusBadge (builder rows, trash) and ActionCard (dashboard)
+- [x] 03.1-05-PLAN.md — course-editor split 1-2: section dialog, type chooser + content dialog
+- [x] 03.1-06-PLAN.md — course-editor split 3-4: dnd hook, state hook
+- [x] 03.1-07-PLAN.md — showcase section wrapper + generic sections
+- [x] 03.1-08-PLAN.md — /showcase controller route (real render path), hero, rich page, accessibility, dashboard, badges sections
+- [x] 03.1-09-PLAN.md — showcase page assembled, showcase-only code deleted, /about link, axe light + dark
+- [x] 03.1-10-PLAN.md — show every ui variant on the showcase (D-14, contrast fixes only on variants no product page uses), docs/DESIGN_SYSTEM.md + README link
+- [x] 03.1-11-PLAN.md — full phase gate + owner walkthrough (checkpoint)
+
+### Phase 03.2: Refonte visuelle (INSERTED)
+
+**Milestone**: v0.1 MVP — inserted 2026-11-28 by the owner right after Phase 3.1 (D-15).
+**Goal:** Apply the design-system variants shown on `/showcase` to the real product pages, page by page with owner validation, and fix the deferred visual and accessibility list: contrast failures (dark field-error text, alerts info/warning/destructive/success, badges info/admin/manager, admin figure colours), `dark:` utilities bound to the theme picker (`@custom-variant dark`), raw palette tints, page-header spacing, empty states E2, notice boxes, Avatar status a11y, focus after dismissing an alert.
+**Requirements**: TBD (sources: 03.1-CONTEXT.md D-15, 03.1/deferred-items.md, docs/DESIGN_SYSTEM.md « Refonte visuelle »)
+**Depends on:** Phase 3.1
+**Plans:** 0 plans
+
+Plans:
+
+- [ ] TBD (run /gsd:plan-phase 03.2 to break down)
 
 ### Phase 4: Content Foundation
 

@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v0.1
 milestone_name: milestone
-status: "Phase 6 complete; next Phase 3"
-stopped_at: Phase 6 complete 2026-11-26
-last_updated: "2026-11-26T16:31:38.318Z"
-last_activity: 2026-11-26
+status: "Phase 3.1 complete; Phase 3 awaiting owner checkpoint (03-06); next Phase 3.2"
+stopped_at: Phase 3.1 complete 2026-11-28
+last_updated: "2026-11-28T12:00:00.000Z"
+last_activity: 2026-11-28
 progress:
   total_phases: 22
   completed_phases: 9
@@ -21,7 +21,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-03)
 
 **Core value:** Easy course creation with demonstrable AI governance (renamed 2026-10-31; Moodle import moved to v2)
-**Current focus:** Phase 3 — complete stubbed features
+**Current focus:** Phase 3 owner checkpoint, then Phase 3.2 — refonte visuelle
 
 ## Milestones (realigned 2026-10-31, see `RECONCILIATION-2026-10-31.md`)
 
@@ -34,12 +34,14 @@ See: .planning/PROJECT.md (updated 2026-02-03)
 
 ## Current Position
 
-Phase: 3 (complete stubbed features) — not planned
-Plan: —
-Status: Phase 6 complete; next Phase 3
+Phase: 3 (complete stubbed features) — 6/6 plans executed, 03-06 owner checkpoint pending (teacher card hiding: « approuvé » keeps 99580c1, « refusé » reverts it)
+Plan: 03-06 Task 3
+Status: Phase 3.1 complete; next Phase 3.2
 Last activity: 2026-11-26
 
-Next recommended run: `/gsd-discuss-phase 3` (or `/gsd-plan-phase 3`).
+Next recommended run: owner answers the Phase 3 checkpoint (03-06), then `/gsd-discuss-phase 3.2`.
+
+Phase 3.1 complete on 2026-11-28: 11/11 plans, owner walkthrough « approuved », verification passed (D-14 gap closed). StatCard/MetricCard/EmptyState/StatusBadge/ActionCard merged at identical rendering; French public /showcase rebuilt from the real components with every ui variant (D-14); course-editor.tsx 1101 → 302 lines; max-lines warning at 600 (5 warnings left). Review WR-01 fixed (group/grouping delete endpoints). Also: enrolment methods/groups 500 fixed (render paths), links from the course page, edit page and participants tab, demo manager manages MATH101/BUS101. Gates: unit+functional 721/721, browser 112/112, accessibility 17/17. Open: category edit page never built; enrolment-method forms not tested end to end; deferred contrast/`dark:` list → Phase 3.2.
 
 Phase 6 complete on 2026-11-26: 18/18 plans, owner walkthrough « approuvé », verification human_needed (no code gap; PG/MySQL CI and post-deploy sharp/outbound HTTP checks open). Gate lint/typecheck/check:debt/build green, unit+functional 665/665, browser 106/108 (2 load timeouts green on rerun). Review WR-01..03 fixed, IN-01..05 accepted. Post-deploy: 5 migrations, 14 packages (sharp), seed now needs sharp.
 
