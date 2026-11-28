@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Badge } from '~/components/ui/badge'
 import { Progress } from '~/components/ui/progress'
+import { MetricCard } from '~/components/ui/stat-card'
 import { BookOpen, Award, TrendingUp, Clock } from 'lucide-react'
 import AppLayout from '~/components/layout/app-layout'
 
@@ -78,61 +79,36 @@ export default function GradesIndex({ grades, auth, appSettings, menus }: Props)
 
         {/* Overall Statistics */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Moyenne Générale</CardTitle>
-              <Award className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className={`text-2xl font-bold ${getGradeColor(overallAverage)}`}>
-                {overallAverage !== null ? `${overallAverage.toFixed(1)}%` : 'N/A'}
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                Note globale: {overallAverage !== null ? getGradeLetter(overallAverage) : 'N/A'}
-              </p>
-            </CardContent>
-          </Card>
+          <MetricCard
+            title="Moyenne Générale"
+            icon={Award}
+            value={overallAverage !== null ? `${overallAverage.toFixed(1)}%` : 'N/A'}
+            valueClassName={getGradeColor(overallAverage)}
+          >
+            <p className="text-xs text-muted-foreground mt-1">
+              Note globale: {overallAverage !== null ? getGradeLetter(overallAverage) : 'N/A'}
+            </p>
+          </MetricCard>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Cours Actifs</CardTitle>
-              <BookOpen className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{grades.length}</div>
-              <p className="text-xs text-muted-foreground mt-1">
-                {totalAssignments} devoirs au total
-              </p>
-            </CardContent>
-          </Card>
+          <MetricCard title="Cours Actifs" icon={BookOpen} value={grades.length}>
+            <p className="text-xs text-muted-foreground mt-1">
+              {totalAssignments} devoirs au total
+            </p>
+          </MetricCard>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Devoirs Soumis</CardTitle>
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{totalSubmitted}</div>
-              <p className="text-xs text-muted-foreground mt-1">sur {totalAssignments} devoirs</p>
-              <Progress
-                value={totalAssignments > 0 ? (totalSubmitted / totalAssignments) * 100 : 0}
-                className="mt-2"
-              />
-            </CardContent>
-          </Card>
+          <MetricCard title="Devoirs Soumis" icon={TrendingUp} value={totalSubmitted}>
+            <p className="text-xs text-muted-foreground mt-1">sur {totalAssignments} devoirs</p>
+            <Progress
+              value={totalAssignments > 0 ? (totalSubmitted / totalAssignments) * 100 : 0}
+              className="mt-2"
+            />
+          </MetricCard>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Devoirs Notés</CardTitle>
-              <Clock className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{totalGraded}</div>
-              <p className="text-xs text-muted-foreground mt-1">
-                {totalSubmitted - totalGraded} en attente
-              </p>
-            </CardContent>
-          </Card>
+          <MetricCard title="Devoirs Notés" icon={Clock} value={totalGraded}>
+            <p className="text-xs text-muted-foreground mt-1">
+              {totalSubmitted - totalGraded} en attente
+            </p>
+          </MetricCard>
         </div>
 
         {/* Courses List */}
