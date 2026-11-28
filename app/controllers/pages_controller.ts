@@ -58,19 +58,33 @@ export default class PagesController {
 
     // Persisted first: a missing config or failed send never loses the message nor reaches the visitor.
     // Logs carry the row id only, never the visitor's name, e-mail or text.
+    const failed = (error: unknown) =>
+      logger.error(
+        'contact message %d stored, notification failed: %s',
+        message.id,
+        (error as Error).message
+      )
     try {
       const settings = await AppSetting.getActiveSettings()
       const to = settings?.contactEmail
-      if (MailService.transport && MailService.from && to) {
-        await MailService.transport.sendMail({
-          from: MailService.from,
-          to,
-          replyTo: payload.email,
-          subject: `[Contact] ${payload.subject}`,
-          text: `${payload.name} <${payload.email}>\n\n${payload.message}`,
+      const { transport, from } = MailService
+      if (transport && from && to) {
+        // Not awaited: the visitor never waits for SMTP (WR-02); notified_at IS NULL marks unsent rows
+        MailService.background(async () => {
+          try {
+            await transport.sendMail({
+              from,
+              to,
+              replyTo: payload.email,
+              subject: `[Contact] ${payload.subject}`,
+              text: `${payload.name} <${payload.email}>\n\n${payload.message}`,
+            })
+            message.notifiedAt = DateTime.now()
+            await message.save()
+          } catch (error) {
+            failed(error)
+          }
         })
-        message.notifiedAt = DateTime.now()
-        await message.save()
       } else {
         logger.warn(
           'contact message %d stored, notification skipped: mail not configured',
@@ -78,11 +92,7 @@ export default class PagesController {
         )
       }
     } catch (error) {
-      logger.error(
-        'contact message %d stored, notification failed: %s',
-        message.id,
-        (error as Error).message
-      )
+      failed(error)
     }
 
     session.flash('success', CONTACT_SUCCESS)

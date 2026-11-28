@@ -144,11 +144,15 @@ test.group('Contact form - notification', (group) => {
   })
 
   // MailService statics are process-wide: snapshot and restore both around every test.
+  let release: (() => void) | undefined
   let saved: { transport: typeof MailService.transport; from: typeof MailService.from }
   group.each.setup(() => {
     saved = { transport: MailService.transport, from: MailService.from }
   })
-  group.each.teardown(() => {
+  group.each.teardown(async () => {
+    release?.()
+    // Background sends must finish inside the test's transaction, before the transport is restored
+    await MailService.settle()
     MailService.transport = saved.transport
     MailService.from = saved.from
   })
@@ -176,6 +180,7 @@ test.group('Contact form - notification', (group) => {
     response.assertStatus(302)
     assertNotCsrfRejected(assert, response)
     assert.equal(response.flashMessage('success'), SUCCESS)
+    await MailService.settle()
     assert.lengthOf(sent, 1)
     assert.equal(sent[0].to, 'support@test.local')
     assert.equal(sent[0].replyTo, payload.email)
@@ -201,8 +206,38 @@ test.group('Contact form - notification', (group) => {
     response.assertStatus(302)
     assertNotCsrfRejected(assert, response)
     assert.equal(response.flashMessage('success'), SUCCESS)
+    await MailService.settle()
     const row = await ContactMessage.findByOrFail('email', payload.email)
     assert.isNull(row.notifiedAt)
+  })
+
+  test('the response does not wait for a slow SMTP send', async ({ client, route, assert }) => {
+    await AppSetting.create({ contactEmail: 'support@test.local', isActive: true })
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    let started = false
+    MailService.transport = {
+      async sendMail() {
+        started = true
+        await gate
+        return {}
+      },
+    }
+    MailService.from = 'noreply@test.local'
+    const payload = validPayload()
+
+    const req = client.post(route('contact.store')).withCsrfToken()
+    const response = await req.form(payload).redirects(0)
+
+    response.assertStatus(302)
+    assert.equal(response.flashMessage('success'), SUCCESS)
+    assert.isTrue(started)
+    const pending = await ContactMessage.findByOrFail('email', payload.email)
+    assert.isNull(pending.notifiedAt)
+
+    release!()
+    await MailService.settle()
+    await pending.refresh()
+    assert.isNotNull(pending.notifiedAt)
   })
 
   test('no transport configured keeps the row unnotified', async ({ client, route, assert }) => {
