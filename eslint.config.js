@@ -16,12 +16,6 @@ export default [
     files: ['inertia/**/*.tsx', 'inertia/**/*.jsx'],
   },
   {
-    files: ['inertia/pages/showcase.tsx'],
-    rules: {
-      'jsx-a11y/label-has-associated-control': 'off',
-    },
-  },
-  {
     // Guard for DEBT-02: `as any` is banned in backend code. Core ESLint rule,
     // so it needs no type-aware linting (the Adonis preset does not enable it).
     files: ['app/**/*.ts'],
