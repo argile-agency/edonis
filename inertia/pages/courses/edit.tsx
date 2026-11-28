@@ -58,12 +58,14 @@ interface Props {
   course: Course
   categories: Category[]
   platformImageMaxMb: number
+  canManage: boolean
 }
 
 export default function EditCourse({
   course,
   categories = [],
   platformImageMaxMb,
+  canManage,
   auth,
   appSettings,
   menus,
@@ -396,6 +398,27 @@ export default function EditCourse({
             </form>
           </CardContent>
         </Card>
+
+        {canManage && (
+          <Card className="mt-6">
+            <CardHeader>
+              <CardTitle>Inscriptions et groupes</CardTitle>
+              <CardDescription>
+                Choisissez comment les étudiants s'inscrivent et répartissez-les en groupes.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-wrap gap-2">
+              <Button asChild variant="outline" className="font-normal">
+                <Link href={`/courses/${course.id}/enrollment-methods`}>
+                  Méthodes d'inscription
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="font-normal">
+                <Link href={`/courses/${course.id}/groups`}>Groupes</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Danger Zone */}
         <Card className="mt-6 border-red-200 dark:border-red-900">

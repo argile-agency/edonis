@@ -222,6 +222,7 @@ export default class CoursesController {
       course: course.serialize(),
       categories: categories.map((cat) => ({ id: cat.id, name: cat.name })),
       platformImageMaxMb: await platformImageMaxMb(),
+      canManage: await bouncer.with('CoursePolicy').allows('manage', course),
     })
   }
 

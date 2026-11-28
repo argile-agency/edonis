@@ -60,6 +60,32 @@ test.group('Courses - authorization (HTTP)', (group) => {
     response.assertInertiaComponent('courses/edit')
   })
 
+  test('edit page offers enrolment and groups links only to course managers', async ({
+    client,
+    route,
+    assert,
+  }) => {
+    const owner = await createUser({ roles: ['teacher'] })
+    const course = await createCourse(owner)
+    const editor = await createUser({ roles: ['teacher'] })
+    const manager = await createUser({ roles: ['manager'] })
+    await grantPermission(course, editor, 'edit')
+    await grantPermission(course, manager, 'manage')
+
+    for (const [user, expected] of [
+      [owner, true],
+      [manager, true],
+      [editor, false],
+    ] as const) {
+      const response = await client
+        .get(route('courses.edit', { id: course.id }))
+        .withInertia()
+        .loginAs(user)
+      response.assertStatus(200)
+      assert.equal(response.inertiaProps.canManage, expected)
+    }
+  })
+
   test('admin who does not own the course can open edit', async ({ client, route }) => {
     const owner = await createUser({ roles: ['teacher'] })
     const course = await createCourse(owner)

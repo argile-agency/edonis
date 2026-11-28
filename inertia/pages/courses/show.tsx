@@ -330,6 +330,19 @@ export default function ShowCourse({
                   </Button>
                 </Link>
               )}
+
+              {permissions.canManage && (
+                <>
+                  <Button asChild variant="outline" className="font-normal">
+                    <Link href={`/courses/${course.id}/enrollment-methods`}>
+                      Méthodes d'inscription
+                    </Link>
+                  </Button>
+                  <Button asChild variant="outline" className="font-normal">
+                    <Link href={`/courses/${course.id}/groups`}>Groupes</Link>
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         </div>
