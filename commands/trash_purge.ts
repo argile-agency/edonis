@@ -1,5 +1,8 @@
 import { BaseCommand, flags } from '@adonisjs/core/ace'
 import type { CommandOptions } from '@adonisjs/core/types/ace'
+import ContactMessagePurgeService, {
+  CONTACT_RETENTION_MONTHS,
+} from '#services/contact_message_purge_service'
 import ImagePurgeService from '#services/image_purge_service'
 import TrashPurgeService from '#services/trash_purge_service'
 
@@ -9,12 +12,13 @@ import TrashPurgeService from '#services/trash_purge_service'
  * Physically deletes trashed sections and contents older than the retention
  * setting, for every course. Meant for a nightly cron; opening a course's trash
  * page purges that course anyway (D-12). Each purged course is audited as
- * `course.trash.purge`. Then deletes page images left unattached for 48 h (D-16).
+ * `course.trash.purge`. Then deletes page images left unattached for 48 h (D-16),
+ * and contact messages older than 12 months (privacy page promise).
  */
 export default class TrashPurge extends BaseCommand {
   static commandName = 'trash:purge'
   static description =
-    'Purge expired trash items (sections and contents) and unattached page images'
+    'Purge expired trash items, unattached page images and contact messages older than 12 months'
 
   static options: CommandOptions = {
     startApp: true,
@@ -50,6 +54,20 @@ export default class TrashPurge extends BaseCommand {
     } catch (error) {
       failed = true
       this.logger.error(`images: ${error instanceof Error ? error.message : String(error)}`)
+    }
+
+    try {
+      const n = await ContactMessagePurgeService.purgeExpired({ dryRun })
+      this.logger.info(
+        dryRun
+          ? `${n} message(s) de contact de plus de ${CONTACT_RETENTION_MONTHS} mois à supprimer (dry run, nothing deleted)`
+          : `${n} message(s) de contact de plus de ${CONTACT_RETENTION_MONTHS} mois supprimé(s)`
+      )
+    } catch (error) {
+      failed = true
+      this.logger.error(
+        `contact messages: ${error instanceof Error ? error.message : String(error)}`
+      )
     }
 
     if (failed) this.exitCode = 1
