@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Button } from '~/components/ui/button'
-import { ChevronLeft, Heart, Users, Target, Lightbulb } from 'lucide-react'
+import { ChevronLeft, Heart, Users, Target, Lightbulb, Palette } from 'lucide-react'
 import AppLayout from '~/components/layout/app-layout'
 
 interface Props {
@@ -168,6 +168,24 @@ export default function About({ auth, appSettings, menus }: Props) {
                   <span className="text-sm">TypeScript (Type Safety)</span>
                 </div>
               </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Palette className="h-5 w-5 text-primary" aria-hidden="true" />
+                <CardTitle>Le design system d'Edonis</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-muted-foreground">
+                Pages de cours mises en forme, thèmes clair et sombre, tableaux de bord : découvrez
+                à quoi ressemble Edonis, avec les vrais composants de la plateforme.
+              </p>
+              <Button variant="outline" asChild>
+                <Link href="/showcase">Voir la page vitrine</Link>
+              </Button>
             </CardContent>
           </Card>
 

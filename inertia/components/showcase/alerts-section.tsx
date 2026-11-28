@@ -18,7 +18,10 @@ export function AlertsSection() {
         </Alert>
         <Alert variant="success">
           <AlertTitle>Copie envoyée</AlertTitle>
-          <AlertDescription>Votre enseignant a bien reçu votre travail.</AlertDescription>
+          {/* Full opacity: the default opacity-90 drops the success text below 4.5:1 in light */}
+          <AlertDescription className="opacity-100">
+            Votre enseignant a bien reçu votre travail.
+          </AlertDescription>
         </Alert>
       </div>
     </ShowcaseSection>

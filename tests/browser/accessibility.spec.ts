@@ -471,4 +471,21 @@ test.group('Accessibility', (group) => {
 
     await assertNoSeriousViolations(page, assert, 'Contact')
   })
+
+  test('showcase page has no critical a11y violations', async ({ visit, assert }) => {
+    const page = await visit('/showcase')
+    await page.getByRole('heading', { name: "Le design system d'Edonis", level: 1 }).waitFor()
+
+    await assertNoSeriousViolations(page, assert, 'Showcase')
+  })
+
+  test('showcase page in dark mode has no critical a11y violations', async ({ visit, assert }) => {
+    const page = await visit('/showcase')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.goto('/showcase')
+    await page.getByRole('heading', { name: "Le design system d'Edonis", level: 1 }).waitFor()
+    assert.isTrue(await page.evaluate('document.documentElement.classList.contains("dark")'))
+
+    await assertNoSeriousViolations(page, assert, 'Showcase dark')
+  })
 })
