@@ -65,12 +65,8 @@ router.where('permissionId', router.matchers.number())
 
 router.get('/', [HomeController, 'index']).as('home')
 
-// Component Showcase (development)
-router
-  .get('/showcase', async ({ inertia }) => {
-    return inertia.render('showcase')
-  })
-  .as('showcase')
+// Page vitrine du design system (publique)
+router.get('/showcase', [PagesController, 'showcase']).as('showcase')
 
 /*
 |--------------------------------------------------------------------------
