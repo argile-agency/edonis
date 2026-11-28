@@ -1,5 +1,6 @@
 import { BaseSeeder } from '@adonisjs/lucid/seeders'
 import Course from '#models/course'
+import CoursePermission from '#models/course_permission'
 import User from '#models/user'
 import { DateTime } from 'luxon'
 
@@ -164,6 +165,21 @@ export default class extends BaseSeeder {
       const exists = await Course.findBy('code', courseData.code)
       if (!exists) {
         await Course.create(courseData)
+      }
+    }
+
+    // Owners are picked among teachers and managers in no fixed order, so the demo manager
+    // may own nothing: give it two courses to manage (evaluations, enrolment methods, groups)
+    const manager = await User.findBy('email', 'manager@edonis.test')
+    if (manager) {
+      for (const code of ['MATH101', 'BUS101']) {
+        const course = await Course.findBy('code', code)
+        if (course && course.instructorId !== manager.id) {
+          await CoursePermission.updateOrCreate(
+            { courseId: course.id, userId: manager.id },
+            { permissionLevel: 'manage' }
+          )
+        }
       }
     }
 
