@@ -34,12 +34,12 @@ See: .planning/PROJECT.md (updated 2026-02-03)
 
 ## Current Position
 
-Phase: 3.2 (refonte visuelle) — discussion in progress
+Phase: 3.2 (refonte visuelle) — context gathered, not planned
 Plan: —
 Status: Phases 3 and 3.1 complete
 Last activity: 2026-11-26
 
-Next recommended run: finish `/gsd-discuss-phase 3.2` (owner to confirm the four defaults), then `/gsd-plan-phase 3.2`.
+Next recommended run: `/gsd-ui-phase 3.2` then `/gsd-plan-phase 3.2`.
 
 Phase 3 complete on 2026-11-28: 6/6 plans, owner checkpoint « approved » (teacher card hiding kept), review CR-01 + WR-01/02/03/05 fixed (12-month contact purge in nightly trash:purge, guest messages deleted with the account e-mail, background SMTP send, bounded integer query params, no real mail in specs), manager card wording fixed; verification human_needed (proxy IP, production SMTP, CI a11y). EVAL-01..03 and CONTACT-01..03 complete. Unit+functional 729/729.
 
