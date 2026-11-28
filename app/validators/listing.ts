@@ -8,14 +8,20 @@ import vine from '@vinejs/vine'
  */
 const emptyToNull = (value: unknown) => (value === '' ? null : value)
 
+/** Integer, bounded query-string numbers: `1.5` and `1e20` are validation errors, never a 500. */
+const MAX_PAGE = 100_000
+const MAX_ID = 2_147_483_647
+const page = () => vine.number().withoutDecimals().min(1).max(MAX_PAGE)
+const id = () => vine.number().withoutDecimals().positive().max(MAX_ID)
+
 /**
  * Admin user listing filters (GET /admin/users).
  * `limit` is bounded to prevent unbounded page sizes.
  */
 export const userIndexQueryValidator = vine.compile(
   vine.object({
-    page: vine.number().min(1).parse(emptyToNull).optional().nullable(),
-    limit: vine.number().min(1).max(100).parse(emptyToNull).optional().nullable(),
+    page: page().parse(emptyToNull).optional().nullable(),
+    limit: vine.number().withoutDecimals().min(1).max(100).parse(emptyToNull).optional().nullable(),
     search: vine.string().trim().maxLength(255).parse(emptyToNull).optional().nullable(),
     role: vine.string().trim().maxLength(50).parse(emptyToNull).optional().nullable(),
     status: vine.enum(['active', 'inactive']).parse(emptyToNull).optional().nullable(),
@@ -29,9 +35,9 @@ export const userIndexQueryValidator = vine.compile(
  */
 export const auditLogIndexQueryValidator = vine.compile(
   vine.object({
-    page: vine.number().min(1).parse(emptyToNull).optional().nullable(),
+    page: page().parse(emptyToNull).optional().nullable(),
     action: vine.string().trim().maxLength(100).parse(emptyToNull).optional().nullable(),
-    userId: vine.number().positive().parse(emptyToNull).optional().nullable(),
+    userId: id().parse(emptyToNull).optional().nullable(),
     resourceType: vine.string().trim().maxLength(100).parse(emptyToNull).optional().nullable(),
     dateFrom: vine
       .date({ formats: ['YYYY-MM-DD'] })
@@ -52,9 +58,9 @@ export const auditLogIndexQueryValidator = vine.compile(
  */
 export const evaluationIndexQueryValidator = vine.compile(
   vine.object({
-    page: vine.number().min(1).parse(emptyToNull).optional().nullable(),
-    courseId: vine.number().positive().parse(emptyToNull).optional().nullable(),
-    assignmentId: vine.number().positive().parse(emptyToNull).optional().nullable(),
+    page: page().parse(emptyToNull).optional().nullable(),
+    courseId: id().parse(emptyToNull).optional().nullable(),
+    assignmentId: id().parse(emptyToNull).optional().nullable(),
     sort: vine
       .enum(['submitted_at', 'student', 'assignment'])
       .parse(emptyToNull)

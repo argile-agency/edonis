@@ -128,6 +128,33 @@ test.group('Listings, uploads and route params - validation', (group) => {
     assert.isDefined(response.flashMessage('inputErrorsBag.userId'))
   })
 
+  test('decimal and huge page, limit and userId are rejected, never a 500', async ({
+    client,
+    route,
+    assert,
+  }) => {
+    const admin = await createUser({ roles: ['admin'] })
+    const cases: [string, Record<string, string>, string][] = [
+      ['users.index', { page: '1.5' }, 'page'],
+      ['users.index', { page: '1e30' }, 'page'],
+      ['users.index', { limit: '10.5' }, 'limit'],
+      ['admin.audit-logs', { page: '2.5' }, 'page'],
+      ['admin.audit-logs', { userId: '1.5' }, 'userId'],
+      ['admin.audit-logs', { userId: '1e20' }, 'userId'],
+    ]
+
+    for (const [name, qs, field] of cases) {
+      const response = await client
+        .get(route(name))
+        .qs(qs)
+        .withInertia()
+        .loginAs(admin)
+        .redirects(0)
+      response.assertStatus(302)
+      assert.isDefined(response.flashMessage(`inputErrorsBag.${field}`), `${name} ${field}`)
+    }
+  })
+
   test('users.store rejects a role id that does not exist', async ({ client, route, assert }) => {
     const admin = await createUser({ roles: ['admin'] })
     const email = `ghost-role-${uniqueSuffix()}@test.com`

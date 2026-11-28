@@ -343,6 +343,33 @@ test.group('Evaluations - /evaluations', (group) => {
     assert.isDefined(badCourse.flashMessage('inputErrorsBag.courseId'))
   })
 
+  test('decimal and huge page and ids are rejected, never a 500', async ({
+    client,
+    route,
+    assert,
+  }) => {
+    const { t1 } = await scopeFixture()
+    const cases: [Record<string, string>, string][] = [
+      [{ page: '1.5' }, 'page'],
+      [{ page: '1e30' }, 'page'],
+      [{ courseId: '1.5' }, 'courseId'],
+      [{ courseId: '1e20' }, 'courseId'],
+      [{ assignmentId: '2.5' }, 'assignmentId'],
+      [{ assignmentId: '99999999999999' }, 'assignmentId'],
+    ]
+
+    for (const [qs, field] of cases) {
+      const response = await client
+        .get(route('evaluations.index'))
+        .qs(qs)
+        .withInertia()
+        .loginAs(t1)
+        .redirects(0)
+      response.assertStatus(302)
+      assert.isDefined(response.flashMessage(`inputErrorsBag.${field}`), field)
+    }
+  })
+
   test('rows are a DTO without PII or instructor data', async ({ client, assert }) => {
     const { t1, courseA, assignmentA } = await scopeFixture()
     const { rows, props } = await list(client, t1)
