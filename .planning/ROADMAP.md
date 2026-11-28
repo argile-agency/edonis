@@ -48,7 +48,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5.1: Admin platform settings** - `/admin/settings` page (admin only) to edit `AppSetting` in tabs: Apparence, Page d'accueil, Accès, Contact et support — *inserted 2026-11-03 by the owner before the trash phase, because the public demo needs it now; 6 plans in 3 waves (SETTINGS-01..09)* (completed 2026-11-04)
 - [x] **Phase 5.2: Trash and soft delete** - Recoverable deletes for sections and contents, 30-day configurable retention — *inserted 2026-11-03 by the owner, right after Phase 5; 10 plans in 5 waves (planned 2026-11-05)* (completed 2026-11-18)
 - [x] **Phase 6: Page Content** - Page content type — *decided 2026-10-31: Tiptap-class WYSIWYG with a sanitized HTML/code source mode (PAGE-08); 🟡 10-20 H / 1.5-2.5 A* (completed 2026-11-26)
-- [ ] **Phase 3: Complete Stubbed Features** - Evaluations module and contact form — *not on the MVP critical path: runs after 5-6, first to drop to v1.0 if they slip; 🟡 3-4 H / 0.6-0.8 A*
+- [x] **Phase 3: Complete Stubbed Features** - Evaluations module and contact form — *not on the MVP critical path: runs after 5-6, first to drop to v1.0 if they slip; 🟡 3-4 H / 0.6-0.8 A* (completed 2026-11-28)
 - [x] **Phase 3.1: Design system Edonis et page vitrine** - Edonis design system, French public `/showcase`, course-editor split, max-lines warning — *inserted 2026-11-27 by the owner* (completed 2026-11-28)
 - [ ] **Phase 3.2: Refonte visuelle** - Apply showcase variants to product pages, fix the deferred contrast and `dark:` list — *inserted 2026-11-28 by the owner (D-15)*
 
@@ -217,18 +217,18 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 03-01-PLAN.md — CoursePolicy `viewEvaluations` + `scopeGradableCourses` (admin-only unrestricted scope), assignment/submission factories [EVAL-01, EVAL-03]
-- [ ] 03-02-PLAN.md — `POST /contact`: contact_messages table, validator with honeypot, persist-first, per-IP `contactThrottle` [CONTACT-01, CONTACT-02, CONTACT-03]
+- [x] 03-01-PLAN.md — CoursePolicy `viewEvaluations` + `scopeGradableCourses` (admin-only unrestricted scope), assignment/submission factories [EVAL-01, EVAL-03]
+- [x] 03-02-PLAN.md — `POST /contact`: contact_messages table, validator with honeypot, persist-first, per-IP `contactThrottle` [CONTACT-01, CONTACT-02, CONTACT-03]
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 03-03-PLAN.md — Evaluations list: counters over the whole gradable scope (filters ignored), course/assignment filters, sorts, 20 per page, gradebook links [EVAL-01, EVAL-02, EVAL-03]
-- [ ] 03-04-PLAN.md — nodemailer 10 `MailService`, optional SMTP env, notify after persist with `notified_at` [CONTACT-02]
-- [ ] 03-05-PLAN.md — Contact page posts for real and shows only the configured contact e-mail, GDPR export/deletion of contact messages (submissions-export regression test), retention note [CONTACT-01, CONTACT-02]
+- [x] 03-03-PLAN.md — Evaluations list: counters over the whole gradable scope (filters ignored), course/assignment filters, sorts, 20 per page, gradebook links [EVAL-01, EVAL-02, EVAL-03]
+- [x] 03-04-PLAN.md — nodemailer 10 `MailService`, optional SMTP env, notify after persist with `notified_at` [CONTACT-02]
+- [x] 03-05-PLAN.md — Contact page posts for real and shows only the configured contact e-mail, GDPR export/deletion of contact messages (submissions-export regression test), retention note [CONTACT-01, CONTACT-02]
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 03-06-PLAN.md — Seeded submissions for the demo teacher, axe cases for /evaluations and /contact, dashboard cards only when allowed and reworded (checkpoint) [EVAL-01, CONTACT-01]
+- [x] 03-06-PLAN.md — Seeded submissions for the demo teacher, axe cases for /evaluations and /contact, dashboard cards only when allowed and reworded (checkpoint) [EVAL-01, CONTACT-01]
 
 ### Phase 03.1: Design system Edonis et page vitrine (INSERTED)
 
@@ -236,7 +236,7 @@ Plans:
 **Goal:** One Edonis design system (generic + reusable Edonis components, duplicates merged at identical rendering) and a French public `/showcase` that renders the real components with fixed data and shows what distinguishes Edonis; `course-editor.tsx` split; ESLint max-lines warning at 600.
 **Requirements**: D-01..D-13 (03.1-CONTEXT.md)
 **Depends on:** Phase 3
-**Plans:** 11/11 plans complete
+**Plans:** 6/6 plans complete
 
 Plans:
 
@@ -678,7 +678,7 @@ v0.1: 1 ✓ -> 2 ✓ -> 4 ✓ -> 5 ✓ -> 5.1 ✓ -> 5.2 ✓ -> 5.3 ✓ -> 5.4 �
 |-------|----------------|--------|-----------|
 | 1. Code Health Baseline | 5/5 | Complete    | 2026-10-13 |
 | 2. Security and Correctness Hardening | 16/16 | Complete    | 2026-10-28 |
-| 3. Complete Stubbed Features | 0/6 | Planned (v0.1, after 5-6) | - |
+| 3. Complete Stubbed Features | 6/6 | Complete   | 2026-11-28 |
 | 4. Content Foundation | 1/1 | Complete   | 2026-10-19 |
 | 5. Builder UI | 10/10 | Complete    | 2026-11-03 |
 | 5.1. Admin platform settings | 6/6 | Complete    | 2026-11-04 |

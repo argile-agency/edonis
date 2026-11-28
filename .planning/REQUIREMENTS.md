@@ -34,15 +34,15 @@ against the working tree. These gate the v1 content work (Phases 1-3).*
 
 ### Evaluations Module
 
-- [ ] **EVAL-01**: Teacher sees submissions awaiting grading, scoped to courses they instruct
-- [ ] **EVAL-02**: Evaluations dashboard reports accurate total / pending / graded counts
-- [ ] **EVAL-03**: Teacher can navigate from the evaluations list into the grading view
+- [x] **EVAL-01**: Teacher sees submissions awaiting grading, scoped to courses they instruct
+- [x] **EVAL-02**: Evaluations dashboard reports accurate total / pending / graded counts
+- [x] **EVAL-03**: Teacher can navigate from the evaluations list into the grading view
 
 ### Contact Form
 
-- [ ] **CONTACT-01**: Contact form posts to a backend endpoint with server-side validation
-- [ ] **CONTACT-02**: Submission is persisted and notifies the configured address
-- [ ] **CONTACT-03**: Contact endpoint is rate-limited
+- [x] **CONTACT-01**: Contact form posts to a backend endpoint with server-side validation
+- [x] **CONTACT-02**: Submission is persisted and notifies the configured address
+- [x] **CONTACT-03**: Contact endpoint is rate-limited
 
 ## v1 Requirements
 
@@ -311,12 +311,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DEBT-08 | Phase 2 | Complete |
 | DEBT-09 | Phase 2 | Complete |
 | DEBT-10 | Backlog | Pending |
-| EVAL-01 | Phase 3 | Pending |
-| EVAL-02 | Phase 3 | Pending |
-| EVAL-03 | Phase 3 | Pending |
-| CONTACT-01 | Phase 3 | Pending |
-| CONTACT-02 | Phase 3 | Pending |
-| CONTACT-03 | Phase 3 | Pending |
+| EVAL-01 | Phase 3 | Complete |
+| EVAL-02 | Phase 3 | Complete |
+| EVAL-03 | Phase 3 | Complete |
+| CONTACT-01 | Phase 3 | Complete |
+| CONTACT-02 | Phase 3 | Complete |
+| CONTACT-03 | Phase 3 | Complete |
 | BUILD-01 | Phase 5 | Complete |
 | BUILD-02 | Phase 5 | Complete |
 | BUILD-03 | Phase 5 | Complete |
