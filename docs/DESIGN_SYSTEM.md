@@ -165,7 +165,7 @@ Variants that fail WCAG AA must not be used on new screens until the « Refonte 
 | Avatar                      | `status`                            | not colour: `aria-label` on a role-less span (axe `aria-prohibited-attr`) |
 | StatCard                    | `text-yellow-600` / `text-gray-600` | 2.83:1 light / 2.20:1 dark (admin courses)                                |
 
-Nine variants no product page used were fixed in this phase (Badge `accent`, `soft-warning`, `soft-destructive`, `soft-info`, `soft-accent`; Button `accent`, `soft-warning`, `soft-destructive`, `soft-info`). Dark-theme text uses the `[.dark_&]:` variant, bound to the `.dark` class: in this Tailwind v4 setup `dark:` follows the OS media query, not the theme picker. Theme colours such as `--warning` have no Tailwind utility in a variant; write `[.dark_&]:text-[hsl(var(--warning))]`.
+Nine variants no product page used were fixed in this phase (Badge `accent`, `soft-warning`, `soft-destructive`, `soft-info`, `soft-accent`; Button `accent`, `soft-warning`, `soft-destructive`, `soft-info`). Dark-theme text uses the `[.dark_&]:` variant, bound to the `.dark` class: in this Tailwind v4 setup `dark:` follows the OS media query, not the theme picker (`tailwind.config.js` sets `darkMode: ['class']`, but `app.css` has no `@config`, so v4 does not load it). Theme colours such as `--warning` have no Tailwind utility in a variant; write `[.dark_&]:text-[hsl(var(--warning))]`.
 
 ## Refonte visuelle
 
