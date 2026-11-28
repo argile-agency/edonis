@@ -22,13 +22,16 @@ const buttonVariants = cva(
         'success': 'bg-success text-success-foreground hover:bg-success/90 shadow-sm',
         'warning': 'bg-warning text-warning-foreground hover:bg-warning/90 shadow-sm',
         'info': 'bg-info text-info-foreground hover:bg-info/90 shadow-sm',
-        'accent': 'bg-accent text-accent-foreground hover:bg-accent/90 shadow-sm',
+        'accent':
+          'bg-accent text-foreground [.dark_&]:text-[hsl(var(--background))] hover:bg-accent/90 shadow-sm',
         // Soft variants for less emphasis
         'soft-primary': 'bg-primary/10 text-primary hover:bg-primary/20',
         'soft-success': 'bg-success/10 text-success hover:bg-success/20',
-        'soft-warning': 'bg-warning/10 text-warning hover:bg-warning/20',
-        'soft-destructive': 'bg-destructive/10 text-destructive hover:bg-destructive/20',
-        'soft-info': 'bg-info/10 text-info hover:bg-info/20',
+        'soft-warning':
+          'bg-warning/10 text-amber-800 [.dark_&]:text-[hsl(var(--warning))] hover:bg-warning/20',
+        'soft-destructive':
+          'bg-destructive/10 text-destructive [.dark_&]:text-red-400 hover:bg-destructive/20',
+        'soft-info': 'bg-info/10 text-blue-700 [.dark_&]:text-blue-300 hover:bg-info/20',
       },
       size: {
         'default': 'h-10 px-4 py-2',

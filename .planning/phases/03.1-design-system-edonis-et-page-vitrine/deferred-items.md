@@ -5,3 +5,22 @@
 - 2026-11-28: enrolment methods and groups 500 fixed (render paths) in the commit after 685a395; guarded by tests/unit/inertia_pages.spec.ts. Still open: `admin/categories/edit` page was never built (linked from the categories list, 500 since 2025-11-16) — listed as KNOWN_MISSING in that spec.
 
 - 2026-11-28 (03.1-09): shared `AlertDescription` (`inertia/components/ui/alert.tsx:89`) carries `opacity-90`; on `variant="success"` in light theme the text measures 3.95:1 (axe color-contrast, serious). The showcase alert passes `className="opacity-100"`; product call sites of success alerts keep the defect. Also pending for the owner: delete the `inertia/pages/showcase.tsx` `label-has-associated-control` override in `eslint.config.js` (hook-protected file, lint is green with or without it).
+
+## 03.1-10: contrast fixes and « Refonte visuelle » list (D-14, D-15)
+
+Ratios measured by axe on /showcase (before) and computed from the final colours (after). Dark-theme classes use `[.dark_&]:` (bound to the `.dark` class like `learn.tsx`), not `dark:` (media query in this Tailwind v4 setup). The product-use test is the plan's literal grep, so a generic word counts as « used ».
+
+- contrast-fix: inertia/components/ui/badge.tsx accent text-accent-foreground (white) → text-foreground, dark text-[hsl(var(--background))]; 3.02 → 5.18:1 light, 3.52 → 4.98:1 dark
+- contrast-fix: inertia/components/ui/badge.tsx soft-warning text-warning → text-amber-800, dark keeps --warning; 1.91 → 6.49:1 light (dark 7.30:1 unchanged)
+- contrast-fix: inertia/components/ui/badge.tsx soft-destructive dark text --destructive → red-400; 3.16 → 5.63:1 dark (light 4.54:1 unchanged)
+- contrast-fix: inertia/components/ui/badge.tsx soft-info text-info → text-blue-700, dark blue-300; 3.55 → 5.98:1 light, 4.42 → 8.58:1 dark
+- contrast-fix: inertia/components/ui/badge.tsx soft-accent text-accent → text-orange-700, dark orange-300; 2.68 → 4.64:1 light, 4.42 → 9.14:1 dark
+- contrast-fix: inertia/components/ui/button.tsx accent text-accent-foreground (white) → text-foreground, dark text-[hsl(var(--background))]; 3.02 → 5.18:1 light, 3.52 → 4.98:1 dark
+- contrast-fix: inertia/components/ui/button.tsx soft-warning text-warning → text-amber-800, dark keeps --warning; 1.91 → 6.49:1 light (dark 7.30:1 unchanged)
+- contrast-fix: inertia/components/ui/button.tsx soft-destructive dark text --destructive → red-400; 3.16 → 5.63:1 dark (light 4.54:1 unchanged)
+- contrast-fix: inertia/components/ui/button.tsx soft-info text-info → text-blue-700, dark blue-300; 3.55 → 5.98:1 light, 4.42 → 8.58:1 dark
+- refonte: inertia/components/ui/badge.tsx info color-contrast, white on --info 4.06:1 light, 3.52:1 dark; grep hit only `TabsTrigger value="info"` in courses/show.tsx (a false positive, kept as « used » per the rule); not on the showcase
+- refonte: inertia/components/ui/button.tsx info color-contrast, white on --info 4.06:1 light, 3.52:1 dark; same grep false positive; not on the showcase
+- refonte: inertia/components/ui/badge.tsx admin color-contrast, text-destructive on destructive/10 3.16:1 dark; 'admin' appears in dashboard, home, courses/index, users/index, layout/app-header; not on the showcase
+- refonte: inertia/components/ui/badge.tsx manager color-contrast, text-info on info/10 3.55:1 light, 4.42:1 dark; 'manager' appears in dashboard, home, admin/courses/participants, courses/index, users/index; not on the showcase
+- refonte: inertia/components/ui/avatar.tsx status aria-prohibited-attr (serious), `aria-label="Status: …"` (English) on a role-less span; not a colour issue, so outside the contrast-fix rule; no Avatar `status` call site in the product ('online'/'offline' grep hits are window events in connectivity-indicator); not on the showcase
