@@ -20,7 +20,7 @@ export function FormsSection() {
       id="formulaires"
       title="Formulaires"
       intro="Chaque champ a une étiquette visible, reliée au champ pour les lecteurs d'écran."
-      components="Input (leftElement, rightElement, success, helperText), Label, Select, Textarea, Checkbox, Switch"
+      components="Input (leftElement, rightElement, success, helperText, inputSize), Label, Select, Textarea, Checkbox, Switch"
     >
       <div className="grid gap-6 md:grid-cols-2">
         <div className="space-y-2">
@@ -93,6 +93,20 @@ export function FormsSection() {
             helperText="Laissez vide pour un nombre illimité."
           />
           <p className="text-sm font-mono text-muted-foreground">helperText</p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="vitrine-taille-petite">Mot-clé</Label>
+          <Input id="vitrine-taille-petite" inputSize="sm" defaultValue="boucles" />
+          <p className="text-sm font-mono text-muted-foreground">inputSize="sm"</p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="vitrine-taille-grande">Titre de la leçon</Label>
+          <Input
+            id="vitrine-taille-grande"
+            inputSize="lg"
+            defaultValue="Les boucles en JavaScript"
+          />
+          <p className="text-sm font-mono text-muted-foreground">inputSize="lg"</p>
         </div>
       </div>
     </ShowcaseSection>
