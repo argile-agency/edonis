@@ -36,4 +36,9 @@ export default [
       ],
     },
   },
+  {
+    // Split a file over 600 lines when its phase touches it (Phase 3.1 D-13), warning only.
+    files: ['app/**/*.ts', 'inertia/**/*.{ts,tsx}'],
+    rules: { 'max-lines': ['warn', { max: 600, skipBlankLines: true, skipComments: true }] },
+  },
 ]
