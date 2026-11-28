@@ -153,8 +153,8 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
                     icon={BookOpen}
                     tintClassName="bg-blue-100 dark:bg-blue-900"
                     iconClassName="text-blue-600 dark:text-blue-400"
-                    title="Superviser les cours"
-                    description="Voir les cours de la filière"
+                    title="Mes cours"
+                    description="Cours que je gère"
                   />
 
                   {canViewEvaluations && (
