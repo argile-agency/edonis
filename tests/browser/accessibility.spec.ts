@@ -559,4 +559,19 @@ test.group('Accessibility', (group) => {
       assert.isTrue(await page.getByText(text, { exact: true }).first().isVisible(), text)
     }
   })
+
+  test('showcase alerts: restored variants and focus after dismiss', async ({ visit, assert }) => {
+    const page = await visit('/showcase')
+    await page.getByRole('heading', { name: "Le design system d'Edonis", level: 1 }).waitFor()
+    for (const text of ['Nouvelle version du cours', 'Échéance proche', 'Envoi impossible']) {
+      assert.isTrue(
+        await page.locator('#alertes').getByText(text, { exact: true }).isVisible(),
+        text
+      )
+    }
+    await page.locator('#alertes').getByRole('button', { name: 'Fermer le message' }).click()
+    // Focus goes back to the main landmark instead of being lost with the removed button
+    await page.waitForFunction('document.activeElement?.id === "main-content"')
+    assert.equal(await page.evaluate('document.activeElement.id'), 'main-content')
+  })
 })
