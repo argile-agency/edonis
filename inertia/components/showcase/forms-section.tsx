@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react'
 import { Checkbox } from '~/components/ui/checkbox'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
@@ -12,14 +13,14 @@ import { Switch } from '~/components/ui/switch'
 import { Textarea } from '~/components/ui/textarea'
 import { ShowcaseSection } from './section-header'
 
-// Fields are uncontrolled and sit in no form: nothing is submitted.
+// Fields are uncontrolled and sit in no form: nothing is submitted. Input extras shown per D-14.
 export function FormsSection() {
   return (
     <ShowcaseSection
       id="formulaires"
       title="Formulaires"
       intro="Chaque champ a une étiquette visible, reliée au champ pour les lecteurs d'écran."
-      components="Input, Label, Select, Textarea, Checkbox, Switch"
+      components="Input (leftElement, rightElement, success, helperText), Label, Select, Textarea, Checkbox, Switch"
     >
       <div className="grid gap-6 md:grid-cols-2">
         <div className="space-y-2">
@@ -54,6 +55,44 @@ export function FormsSection() {
         <div className="space-y-2">
           <Label htmlFor="vitrine-code-inscription">Code d'inscription</Label>
           <Input id="vitrine-code-inscription" disabled defaultValue="JS-2026" />
+        </div>
+      </div>
+      <h3 className="mt-8 mb-4 text-base font-bold">Options du champ</h3>
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="vitrine-recherche">Rechercher un cours</Label>
+          <Input
+            id="vitrine-recherche"
+            type="search"
+            placeholder="Titre ou enseignant"
+            leftElement={<Search className="h-4 w-4" aria-hidden="true" />}
+          />
+          <p className="text-sm font-mono text-muted-foreground">leftElement</p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="vitrine-duree">Durée estimée</Label>
+          <Input id="vitrine-duree" defaultValue="45" rightElement="min" />
+          <p className="text-sm font-mono text-muted-foreground">rightElement</p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="vitrine-identifiant">Identifiant du cours</Label>
+          <Input
+            id="vitrine-identifiant"
+            defaultValue="intro-javascript"
+            success
+            helperText="Cet identifiant est disponible."
+          />
+          <p className="text-sm font-mono text-muted-foreground">success</p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="vitrine-places">Nombre de places</Label>
+          <Input
+            id="vitrine-places"
+            type="number"
+            defaultValue="30"
+            helperText="Laissez vide pour un nombre illimité."
+          />
+          <p className="text-sm font-mono text-muted-foreground">helperText</p>
         </div>
       </div>
     </ShowcaseSection>
