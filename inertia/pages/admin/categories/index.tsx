@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Badge } from '~/components/ui/badge'
+import { EmptyState } from '~/components/ui/empty-state'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -182,21 +183,19 @@ export default function CategoriesIndex({ categories, auth, appSettings, menus }
 
         {/* Categories List */}
         {rootCategories.length === 0 ? (
-          <Card>
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <FolderPlus className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Aucune catégorie</h3>
-              <p className="text-muted-foreground text-center mb-4">
-                Créez votre première catégorie pour organiser vos cours.
-              </p>
+          <EmptyState
+            icon={FolderPlus}
+            title="Aucune catégorie"
+            description="Créez votre première catégorie pour organiser vos cours."
+            action={
               <Link href="/admin/categories/create">
                 <Button>
                   <Plus className="h-4 w-4 mr-2" />
                   Créer une catégorie
                 </Button>
               </Link>
-            </CardContent>
-          </Card>
+            }
+          />
         ) : (
           <div className="space-y-4">
             {rootCategories

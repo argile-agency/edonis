@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Badge } from '~/components/ui/badge'
+import { StatCard } from '~/components/ui/stat-card'
+import { EmptyState } from '~/components/ui/empty-state'
 import { Input } from '~/components/ui/input'
 import {
   Select,
@@ -157,30 +159,10 @@ export default function AdminCoursesIndex({ courses, stats, auth, appSettings, m
 
         {/* Stats */}
         <div className="grid md:grid-cols-4 gap-4 mb-8">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardDescription>Total des cours</CardDescription>
-              <CardTitle className="text-3xl">{stats.total}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card>
-            <CardHeader className="pb-3">
-              <CardDescription>Publiés</CardDescription>
-              <CardTitle className="text-3xl text-green-600">{stats.published}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card>
-            <CardHeader className="pb-3">
-              <CardDescription>Brouillons</CardDescription>
-              <CardTitle className="text-3xl text-yellow-600">{stats.draft}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card>
-            <CardHeader className="pb-3">
-              <CardDescription>Archivés</CardDescription>
-              <CardTitle className="text-3xl text-gray-600">{stats.archived}</CardTitle>
-            </CardHeader>
-          </Card>
+          <StatCard label="Total des cours" value={stats.total} />
+          <StatCard label="Publiés" value={stats.published} valueClassName="text-green-600" />
+          <StatCard label="Brouillons" value={stats.draft} valueClassName="text-yellow-600" />
+          <StatCard label="Archivés" value={stats.archived} valueClassName="text-gray-600" />
         </div>
 
         {/* Filters */}
@@ -226,17 +208,15 @@ export default function AdminCoursesIndex({ courses, stats, auth, appSettings, m
 
         {/* Courses List */}
         {filteredCourses.length === 0 ? (
-          <Card>
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <BookOpen className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Aucun cours trouvé</h3>
-              <p className="text-muted-foreground text-center">
-                {searchTerm || statusFilter !== 'all' || approvalFilter !== 'all'
-                  ? 'Essayez de modifier vos filtres de recherche.'
-                  : 'Aucun cours disponible pour le moment.'}
-              </p>
-            </CardContent>
-          </Card>
+          <EmptyState
+            icon={BookOpen}
+            title="Aucun cours trouvé"
+            description={
+              searchTerm || statusFilter !== 'all' || approvalFilter !== 'all'
+                ? 'Essayez de modifier vos filtres de recherche.'
+                : 'Aucun cours disponible pour le moment.'
+            }
+          />
         ) : (
           <div className="space-y-4">
             {filteredCourses.map((course) => (

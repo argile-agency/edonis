@@ -1,8 +1,9 @@
 import { Head, Link, router, useForm } from '@inertiajs/react'
 import { useState } from 'react'
 import { Button } from '~/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Badge } from '~/components/ui/badge'
+import { StatCard } from '~/components/ui/stat-card'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import {
@@ -359,30 +360,10 @@ export default function CourseParticipants({
 
         {/* Stats */}
         <div className="grid md:grid-cols-4 gap-4 mb-6">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardDescription>Total</CardDescription>
-              <CardTitle className="text-3xl">{stats.total}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card>
-            <CardHeader className="pb-3">
-              <CardDescription>Actifs</CardDescription>
-              <CardTitle className="text-3xl text-green-600">{stats.active}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card>
-            <CardHeader className="pb-3">
-              <CardDescription>Terminés</CardDescription>
-              <CardTitle className="text-3xl text-blue-600">{stats.completed}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card>
-            <CardHeader className="pb-3">
-              <CardDescription>Suspendus</CardDescription>
-              <CardTitle className="text-3xl text-red-600">{stats.suspended}</CardTitle>
-            </CardHeader>
-          </Card>
+          <StatCard label="Total" value={stats.total} />
+          <StatCard label="Actifs" value={stats.active} valueClassName="text-green-600" />
+          <StatCard label="Terminés" value={stats.completed} valueClassName="text-blue-600" />
+          <StatCard label="Suspendus" value={stats.suspended} valueClassName="text-red-600" />
         </div>
 
         {/* Filters */}
