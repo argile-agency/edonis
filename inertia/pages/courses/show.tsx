@@ -471,6 +471,18 @@ export default function ShowCourse({
                 </CardDescription>
               </CardHeader>
               <CardContent>
+                {permissions.canManage && (
+                  <div className="flex flex-wrap gap-2">
+                    <Button asChild variant="outline" className="font-normal">
+                      <Link href={`/courses/${course.id}/enrollment-methods`}>
+                        Méthodes d'inscription
+                      </Link>
+                    </Button>
+                    <Button asChild variant="outline" className="font-normal">
+                      <Link href={`/courses/${course.id}/groups`}>Groupes</Link>
+                    </Button>
+                  </div>
+                )}
                 <p className="text-muted-foreground text-center py-8">
                   La liste des participants sera affichée ici
                 </p>
