@@ -247,7 +247,7 @@ Plans:
 - [ ] 03.1-07-PLAN.md — showcase section wrapper + generic sections
 - [ ] 03.1-08-PLAN.md — /showcase controller route (real render path), hero, rich page, accessibility, dashboard, badges sections
 - [ ] 03.1-09-PLAN.md — showcase page assembled, showcase-only code deleted, /about link, axe light + dark
-- [ ] 03.1-10-PLAN.md — prune unused ui variants, docs/DESIGN_SYSTEM.md + README link
+- [ ] 03.1-10-PLAN.md — show every ui variant on the showcase (D-14, contrast fixes only on variants no product page uses), docs/DESIGN_SYSTEM.md + README link
 - [ ] 03.1-11-PLAN.md — full phase gate + owner walkthrough (checkpoint)
 
 ### Phase 4: Content Foundation
