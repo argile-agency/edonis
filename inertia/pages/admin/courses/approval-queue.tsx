@@ -1,8 +1,10 @@
 import { Head, Link, router, useForm } from '@inertiajs/react'
 import { useState } from 'react'
 import { Button } from '~/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Badge } from '~/components/ui/badge'
+import { StatCard } from '~/components/ui/stat-card'
+import { EmptyState } from '~/components/ui/empty-state'
 import { Textarea } from '~/components/ui/textarea'
 import { Label } from '~/components/ui/label'
 import {
@@ -154,24 +156,13 @@ export default function ApprovalQueue({
 
         {/* Stats */}
         <div className="grid md:grid-cols-3 gap-4 mb-8">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardDescription>En attente</CardDescription>
-              <CardTitle className="text-3xl">{pendingCourses.length}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card>
-            <CardHeader className="pb-3">
-              <CardDescription>Approuvés</CardDescription>
-              <CardTitle className="text-3xl text-green-600">{approvedCourses.length}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card>
-            <CardHeader className="pb-3">
-              <CardDescription>Rejetés</CardDescription>
-              <CardTitle className="text-3xl text-red-600">{rejectedCourses.length}</CardTitle>
-            </CardHeader>
-          </Card>
+          <StatCard label="En attente" value={pendingCourses.length} />
+          <StatCard
+            label="Approuvés"
+            value={approvedCourses.length}
+            valueClassName="text-green-600"
+          />
+          <StatCard label="Rejetés" value={rejectedCourses.length} valueClassName="text-red-600" />
         </div>
 
         {/* Tabs */}
@@ -185,15 +176,12 @@ export default function ApprovalQueue({
           {/* Pending Courses */}
           <TabsContent value="pending">
             {pendingCourses.length === 0 ? (
-              <Card>
-                <CardContent className="flex flex-col items-center justify-center py-12">
-                  <CheckCircle className="h-12 w-12 text-green-600 mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">Aucun cours en attente</h3>
-                  <p className="text-muted-foreground text-center">
-                    Tous les cours soumis ont été traités.
-                  </p>
-                </CardContent>
-              </Card>
+              <EmptyState
+                icon={CheckCircle}
+                iconClassName="text-green-600"
+                title="Aucun cours en attente"
+                description="Tous les cours soumis ont été traités."
+              />
             ) : (
               <div className="space-y-4">
                 {pendingCourses.map((course) => (
@@ -214,15 +202,11 @@ export default function ApprovalQueue({
           {/* Approved Courses */}
           <TabsContent value="approved">
             {approvedCourses.length === 0 ? (
-              <Card>
-                <CardContent className="flex flex-col items-center justify-center py-12">
-                  <FileText className="h-12 w-12 text-muted-foreground mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">Aucun cours approuvé</h3>
-                  <p className="text-muted-foreground text-center">
-                    Les cours approuvés apparaîtront ici.
-                  </p>
-                </CardContent>
-              </Card>
+              <EmptyState
+                icon={FileText}
+                title="Aucun cours approuvé"
+                description="Les cours approuvés apparaîtront ici."
+              />
             ) : (
               <div className="space-y-4">
                 {approvedCourses.map((course) => (
@@ -240,15 +224,11 @@ export default function ApprovalQueue({
           {/* Rejected Courses */}
           <TabsContent value="rejected">
             {rejectedCourses.length === 0 ? (
-              <Card>
-                <CardContent className="flex flex-col items-center justify-center py-12">
-                  <FileText className="h-12 w-12 text-muted-foreground mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">Aucun cours rejeté</h3>
-                  <p className="text-muted-foreground text-center">
-                    Les cours rejetés apparaîtront ici.
-                  </p>
-                </CardContent>
-              </Card>
+              <EmptyState
+                icon={FileText}
+                title="Aucun cours rejeté"
+                description="Les cours rejetés apparaîtront ici."
+              />
             ) : (
               <div className="space-y-4">
                 {rejectedCourses.map((course) => (
