@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { Button } from '~/components/ui/button'
 import { Checkbox } from '~/components/ui/checkbox'
+import { StatusBadge } from '~/components/ui/status-badge'
 import { InlineTitle } from '~/components/builder/inline-title'
 import { DetailsPanel, type DetailsValues } from '~/components/builder/details-panel'
 import { ItemActionsMenu } from '~/components/builder/item-actions-menu'
@@ -38,13 +39,9 @@ function RowBadges({ row }: { row: Row }) {
   const item = row.kind === 'section' ? row.section : row.content
   return (
     <>
-      {!item.isPublished && (
-        <span className="rounded bg-yellow-100 px-2 py-1 text-xs text-yellow-800">Brouillon</span>
-      )}
+      {!item.isPublished && <StatusBadge variant="draft">Brouillon</StatusBadge>}
       {row.kind === 'section' && row.tooDeep && (
-        <span className="rounded bg-orange-100 px-2 py-1 text-xs text-orange-800">
-          Niveau 3 : invisible pour les apprenants
-        </span>
+        <StatusBadge variant="hidden">Niveau 3 : invisible pour les apprenants</StatusBadge>
       )}
     </>
   )

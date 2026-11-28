@@ -1,5 +1,6 @@
-import { Head, Link } from '@inertiajs/react'
+import { Head } from '@inertiajs/react'
 import { Button } from '~/components/ui/button'
+import { ActionCard } from '~/components/ui/action-card'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Badge } from '~/components/ui/badge'
 import { Avatar, AvatarFallback } from '~/components/ui/avatar'
@@ -124,77 +125,47 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
               {/* Admin Only */}
               {isAdmin && (
                 <>
-                  <Link href="/admin/users">
-                    <Card className="hover:shadow-md transition cursor-pointer h-full">
-                      <CardHeader>
-                        <div className="flex items-center gap-4">
-                          <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                            <Users className="h-6 w-6 text-primary" />
-                          </div>
-                          <div>
-                            <CardTitle className="text-base">Gérer les utilisateurs</CardTitle>
-                            <CardDescription>CRUD complet des utilisateurs</CardDescription>
-                          </div>
-                        </div>
-                      </CardHeader>
-                    </Card>
-                  </Link>
+                  <ActionCard
+                    href="/admin/users"
+                    icon={Users}
+                    tintClassName="bg-primary/10"
+                    iconClassName="text-primary"
+                    title="Gérer les utilisateurs"
+                    description="CRUD complet des utilisateurs"
+                  />
 
-                  <Link href="/admin/courses">
-                    <Card className="hover:shadow-md transition cursor-pointer h-full">
-                      <CardHeader>
-                        <div className="flex items-center gap-4">
-                          <div className="h-12 w-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
-                            <BookOpen className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-                          </div>
-                          <div>
-                            <CardTitle className="text-base">Gérer les cours</CardTitle>
-                            <CardDescription>
-                              Administration des cours et catégories
-                            </CardDescription>
-                          </div>
-                        </div>
-                      </CardHeader>
-                    </Card>
-                  </Link>
+                  <ActionCard
+                    href="/admin/courses"
+                    icon={BookOpen}
+                    tintClassName="bg-blue-100 dark:bg-blue-900"
+                    iconClassName="text-blue-600 dark:text-blue-400"
+                    title="Gérer les cours"
+                    description="Administration des cours et catégories"
+                  />
                 </>
               )}
 
               {/* Manager */}
               {isManager && (
                 <>
-                  <Link href="/courses">
-                    <Card className="hover:shadow-md transition cursor-pointer h-full">
-                      <CardHeader>
-                        <div className="flex items-center gap-4">
-                          <div className="h-12 w-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
-                            <BookOpen className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-                          </div>
-                          <div>
-                            <CardTitle className="text-base">Superviser les cours</CardTitle>
-                            <CardDescription>Voir les cours de la filière</CardDescription>
-                          </div>
-                        </div>
-                      </CardHeader>
-                    </Card>
-                  </Link>
+                  <ActionCard
+                    href="/courses"
+                    icon={BookOpen}
+                    tintClassName="bg-blue-100 dark:bg-blue-900"
+                    iconClassName="text-blue-600 dark:text-blue-400"
+                    title="Superviser les cours"
+                    description="Voir les cours de la filière"
+                  />
 
                   {canViewEvaluations && (
-                    <Link href="/evaluations">
-                      <Card className="hover:shadow-md transition cursor-pointer h-full">
-                        <CardHeader>
-                          <div className="flex items-center gap-4">
-                            <div className="h-12 w-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
-                              <ClipboardList className="h-6 w-6 text-purple-600 dark:text-purple-400" />
-                            </div>
-                            <div>
-                              <CardTitle className="text-base">Évaluations</CardTitle>
-                              <CardDescription>Travaux à corriger dans mes cours</CardDescription>
-                            </div>
-                          </div>
-                        </CardHeader>
-                      </Card>
-                    </Link>
+                    <ActionCard
+                      href="/evaluations"
+                      icon={ClipboardList}
+                      tintClassName="bg-purple-100 dark:bg-purple-900"
+                      iconClassName="text-purple-600 dark:text-purple-400"
+                      title="Évaluations"
+                      description="Travaux à corriger dans mes cours"
+                    />
                   )}
                 </>
               )}
@@ -202,54 +173,33 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
               {/* Teacher */}
               {isTeacher && (
                 <>
-                  <Link href="/courses/create">
-                    <Card className="hover:shadow-md transition cursor-pointer h-full">
-                      <CardHeader>
-                        <div className="flex items-center gap-4">
-                          <div className="h-12 w-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
-                            <BookOpen className="h-6 w-6 text-green-600 dark:text-green-400" />
-                          </div>
-                          <div>
-                            <CardTitle className="text-base">Créer un cours</CardTitle>
-                            <CardDescription>Nouveau cours</CardDescription>
-                          </div>
-                        </div>
-                      </CardHeader>
-                    </Card>
-                  </Link>
+                  <ActionCard
+                    href="/courses/create"
+                    icon={BookOpen}
+                    tintClassName="bg-green-100 dark:bg-green-900"
+                    iconClassName="text-green-600 dark:text-green-400"
+                    title="Créer un cours"
+                    description="Nouveau cours"
+                  />
 
-                  <Link href="/courses">
-                    <Card className="hover:shadow-md transition cursor-pointer h-full">
-                      <CardHeader>
-                        <div className="flex items-center gap-4">
-                          <div className="h-12 w-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
-                            <BookOpen className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-                          </div>
-                          <div>
-                            <CardTitle className="text-base">Mes cours</CardTitle>
-                            <CardDescription>Gérer mes cours</CardDescription>
-                          </div>
-                        </div>
-                      </CardHeader>
-                    </Card>
-                  </Link>
+                  <ActionCard
+                    href="/courses"
+                    icon={BookOpen}
+                    tintClassName="bg-blue-100 dark:bg-blue-900"
+                    iconClassName="text-blue-600 dark:text-blue-400"
+                    title="Mes cours"
+                    description="Gérer mes cours"
+                  />
 
                   {canViewEvaluations && (
-                    <Link href="/evaluations">
-                      <Card className="hover:shadow-md transition cursor-pointer h-full">
-                        <CardHeader>
-                          <div className="flex items-center gap-4">
-                            <div className="h-12 w-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
-                              <ClipboardList className="h-6 w-6 text-purple-600 dark:text-purple-400" />
-                            </div>
-                            <div>
-                              <CardTitle className="text-base">Évaluations</CardTitle>
-                              <CardDescription>Travaux à corriger dans mes cours</CardDescription>
-                            </div>
-                          </div>
-                        </CardHeader>
-                      </Card>
-                    </Link>
+                    <ActionCard
+                      href="/evaluations"
+                      icon={ClipboardList}
+                      tintClassName="bg-purple-100 dark:bg-purple-900"
+                      iconClassName="text-purple-600 dark:text-purple-400"
+                      title="Évaluations"
+                      description="Travaux à corriger dans mes cours"
+                    />
                   )}
                 </>
               )}
@@ -257,37 +207,23 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
               {/* Student */}
               {isStudent && (
                 <>
-                  <Link href="/courses">
-                    <Card className="hover:shadow-md transition cursor-pointer h-full">
-                      <CardHeader>
-                        <div className="flex items-center gap-4">
-                          <div className="h-12 w-12 bg-indigo-100 dark:bg-indigo-900 rounded-lg flex items-center justify-center">
-                            <BookOpen className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-                          </div>
-                          <div>
-                            <CardTitle className="text-base">Mes cours</CardTitle>
-                            <CardDescription>Accéder à mes cours (à venir)</CardDescription>
-                          </div>
-                        </div>
-                      </CardHeader>
-                    </Card>
-                  </Link>
+                  <ActionCard
+                    href="/courses"
+                    icon={BookOpen}
+                    tintClassName="bg-indigo-100 dark:bg-indigo-900"
+                    iconClassName="text-indigo-600 dark:text-indigo-400"
+                    title="Mes cours"
+                    description="Accéder à mes cours (à venir)"
+                  />
 
-                  <Link href="/grades">
-                    <Card className="hover:shadow-md transition cursor-pointer h-full">
-                      <CardHeader>
-                        <div className="flex items-center gap-4">
-                          <div className="h-12 w-12 bg-yellow-100 dark:bg-yellow-900 rounded-lg flex items-center justify-center">
-                            <Award className="h-6 w-6 text-yellow-600 dark:text-yellow-400" />
-                          </div>
-                          <div>
-                            <CardTitle className="text-base">Mes notes</CardTitle>
-                            <CardDescription>Consulter mes résultats (à venir)</CardDescription>
-                          </div>
-                        </div>
-                      </CardHeader>
-                    </Card>
-                  </Link>
+                  <ActionCard
+                    href="/grades"
+                    icon={Award}
+                    tintClassName="bg-yellow-100 dark:bg-yellow-900"
+                    iconClassName="text-yellow-600 dark:text-yellow-400"
+                    title="Mes notes"
+                    description="Consulter mes résultats (à venir)"
+                  />
                 </>
               )}
             </div>

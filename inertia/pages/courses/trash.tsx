@@ -1,8 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react'
 import { useEffect, useRef, useState, type ComponentProps } from 'react'
-import { AlertTriangle, ArrowLeft, RotateCcw, Trash2 } from 'lucide-react'
+import { ArrowLeft, RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '~/components/ui/button'
-import { Badge } from '~/components/ui/badge'
+import { StatusBadge } from '~/components/ui/status-badge'
 import { Card, CardContent } from '~/components/ui/card'
 import {
   Table,
@@ -102,16 +102,11 @@ type DialogState =
   | { type: 'empty' }
 
 function DaysLeftBadge({ daysLeft }: { daysLeft: number }) {
-  // D-15: tint, border and icon carry the warning; the text stays text-foreground (contrast).
-  if (daysLeft > 3) return <Badge variant="outline">Dans {dayCount(daysLeft)}</Badge>
+  if (daysLeft > 3) return <StatusBadge variant="due-later">Dans {dayCount(daysLeft)}</StatusBadge>
   return (
-    <Badge
-      variant="outline"
-      className="bg-warning/10 border-warning"
-      icon={<AlertTriangle className="h-3 w-3" aria-hidden="true" />}
-    >
+    <StatusBadge variant="due-soon">
       {daysLeft <= 0 ? "Aujourd'hui" : `Dans ${dayCount(daysLeft)}`}
-    </Badge>
+    </StatusBadge>
   )
 }
 
