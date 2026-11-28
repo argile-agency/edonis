@@ -41,6 +41,12 @@ async function assertNoSeriousViolations(page: Page, assert: Assert, state: stri
   assert.equal(critical.length, 0, `${state}: ${critical.length} critical/serious a11y violations`)
 }
 
+// Computed CSS `scale` of an element (theme-toggle Sun: `dark:scale-0`), read once transitions settle
+async function scaleOf(page: Page, selector: string) {
+  await page.waitForFunction("document.getAnimations().every((a) => a.playState !== 'running')")
+  return page.evaluate(`getComputedStyle(document.querySelector('${selector}')).scale`)
+}
+
 test.group('Accessibility', (group) => {
   // The server runs in this process: reset the per-IP loginThrottle (5/min) between tests.
   group.each.setup(() => limiter.clear())
@@ -498,5 +504,59 @@ test.group('Accessibility', (group) => {
     assert.isTrue(await page.evaluate('document.documentElement.classList.contains("dark")'))
 
     await assertNoSeriousViolations(page, assert, 'Showcase dark')
+  })
+
+  // « Sombre » chosen on a light OS: only passes once dark: is bound to .dark (D-07)
+  test('showcase in « Sombre » on a light OS binds dark: utilities', async ({ visit, assert }) => {
+    const page = await visit('/showcase')
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+    await page.evaluate("localStorage.setItem('edonis-ui-theme', 'dark')")
+    await page.goto('/showcase')
+    await page.getByRole('heading', { name: "Le design system d'Edonis", level: 1 }).waitFor()
+    await page.waitForFunction('document.documentElement.classList.contains("dark")')
+    assert.equal(await scaleOf(page, 'header svg.lucide-sun'), '0')
+
+    await assertNoSeriousViolations(page, assert, 'Showcase Sombre on light OS')
+  })
+
+  test('dashboard in « Sombre » on a light OS binds dark: utilities', async ({ visit, assert }) => {
+    const page = await visit('/')
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+    await loginAs(page, 'admin@edonis.test')
+    await page.evaluate("localStorage.setItem('edonis-ui-theme', 'dark')")
+    await page.goto('/dashboard')
+    await page.getByRole('heading', { level: 1 }).first().waitFor()
+    await page.waitForFunction('document.documentElement.classList.contains("dark")')
+    assert.equal(await scaleOf(page, 'header svg.lucide-sun'), '0')
+
+    await assertNoSeriousViolations(page, assert, 'Dashboard Sombre on light OS')
+  })
+
+  // « Clair » chosen on a dark OS: dark: must stay off (D-07)
+  test('showcase in « Clair » on a dark OS keeps dark: off', async ({ visit, assert }) => {
+    const page = await visit('/showcase')
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+    await page.evaluate("localStorage.setItem('edonis-ui-theme', 'light')")
+    await page.goto('/showcase')
+    await page.getByRole('heading', { name: "Le design system d'Edonis", level: 1 }).waitFor()
+    assert.isFalse(await page.evaluate('document.documentElement.classList.contains("dark")'))
+    assert.equal(await scaleOf(page, 'header svg.lucide-sun'), '1')
+
+    await assertNoSeriousViolations(page, assert, 'Showcase Clair on dark OS')
+  })
+
+  test('showcase shows the variants restored in 3.2', async ({ visit, assert }) => {
+    const page = await visit('/showcase')
+    await page.getByRole('heading', { name: "Le design system d'Edonis", level: 1 }).waitFor()
+    // « Information » also names a colour swatch: look for it in the Badges section
+    assert.isTrue(await page.locator('#badges').getByText('Information').isVisible())
+    for (const text of [
+      'Administrateur',
+      'Gestionnaire',
+      'Voir les détails',
+      'Saisissez une adresse email valide.',
+    ]) {
+      assert.isTrue(await page.getByText(text, { exact: true }).first().isVisible(), text)
+    }
   })
 })
