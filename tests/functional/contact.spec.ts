@@ -1,4 +1,5 @@
 import { test } from '@japa/runner'
+import type { Group } from '@japa/runner/core'
 import testUtils from '@adonisjs/core/services/test_utils'
 import limiter from '@adonisjs/limiter/services/main'
 import type { SendMailOptions } from 'nodemailer'
@@ -24,12 +25,32 @@ async function countMessages() {
   return Number(rows[0].$extras.total)
 }
 
+/**
+ * No spec ever sends real mail (WR-05): every test starts with no transport. MailService statics
+ * are process-wide, so both are snapshotted and restored, after pending background sends settle.
+ */
+function stubMail(group: Group) {
+  let saved: { transport: typeof MailService.transport; from: typeof MailService.from }
+  group.each.setup(() => {
+    saved = { transport: MailService.transport, from: MailService.from }
+    MailService.transport = null
+    MailService.from = 'noreply@test.local'
+  })
+  group.each.teardown(async () => {
+    // Background sends must finish inside the test's transaction, before the transport is restored
+    await MailService.settle()
+    MailService.transport = saved.transport
+    MailService.from = saved.from
+  })
+}
+
 test.group('Contact form - POST /contact', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
   group.each.setup(async () => {
     // contactThrottle (5 per 10 min per IP) is shared across the process.
     await limiter.clear()
   })
+  stubMail(group)
 
   test('a guest submission is stored and flashed', async ({ client, route, assert }) => {
     const payload = validPayload()
@@ -143,19 +164,10 @@ test.group('Contact form - notification', (group) => {
     await limiter.clear()
   })
 
-  // MailService statics are process-wide: snapshot and restore both around every test.
+  // Registered before stubMail: teardowns run in order, so a held send is released before settle()
   let release: (() => void) | undefined
-  let saved: { transport: typeof MailService.transport; from: typeof MailService.from }
-  group.each.setup(() => {
-    saved = { transport: MailService.transport, from: MailService.from }
-  })
-  group.each.teardown(async () => {
-    release?.()
-    // Background sends must finish inside the test's transaction, before the transport is restored
-    await MailService.settle()
-    MailService.transport = saved.transport
-    MailService.from = saved.from
-  })
+  group.each.teardown(() => release?.())
+  stubMail(group)
 
   function recordingTransport() {
     const sent: SendMailOptions[] = []
