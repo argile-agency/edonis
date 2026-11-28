@@ -10,7 +10,7 @@ const SIZES = [
   { size: '2xl', initials: 'CR' },
 ] as const
 
-// Initials only: the CSP blocks external images. Every kept size and AvatarGroup (D-14); `status` waits for the « Refonte visuelle » (deferred-items.md).
+// Initials only: the CSP blocks external images. Every kept size, status and AvatarGroup (D-14); status is back since 3.2 spells it out for screen readers.
 export function AvatarsSection() {
   return (
     <ShowcaseSection
@@ -28,6 +28,28 @@ export function AvatarsSection() {
               </Avatar>
             </Specimen>
           ))}
+        </SpecimenRow>
+        <SpecimenRow title="Statut">
+          <Specimen name='status="online"'>
+            <Avatar status="online">
+              <AvatarFallback>MD</AvatarFallback>
+            </Avatar>
+          </Specimen>
+          <Specimen name='status="busy"'>
+            <Avatar status="busy">
+              <AvatarFallback>PL</AvatarFallback>
+            </Avatar>
+          </Specimen>
+          <Specimen name='status="away"'>
+            <Avatar status="away">
+              <AvatarFallback>EG</AvatarFallback>
+            </Avatar>
+          </Specimen>
+          <Specimen name='status="offline"'>
+            <Avatar status="offline">
+              <AvatarFallback>HV</AvatarFallback>
+            </Avatar>
+          </Specimen>
         </SpecimenRow>
         <SpecimenRow title="Groupe">
           <Specimen name="AvatarGroup max={4} total={12}">

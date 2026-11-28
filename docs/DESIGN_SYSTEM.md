@@ -24,22 +24,22 @@ The showcase sections live in `inertia/components/showcase/`, one file per secti
 
 ### Badge (`badge.tsx`)
 
-| Variant / prop                                                 | When to use                                                    | Used                             |
-| -------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------- |
-| `default`                                                      | A neutral highlight (« Nouveau »)                              | Product                          |
-| `secondary`                                                    | Low-key state (« Archivé »)                                    | Product                          |
-| `outline`                                                      | Optional or neutral label, or the base of a custom tint        | Product                          |
-| `destructive`                                                  | Late, refused, blocked                                         | Product                          |
-| `success` / `warning`                                          | Published, done / waiting                                      | Product                          |
-| `info`                                                         | Information                                                    | Product (grep), off the showcase |
-| `accent`                                                       | Featured item (« À la une »)                                   | Showcase only (contrast-fixed)   |
-| `soft-primary`, `soft-success`                                 | The same meanings with less weight, inside dense lists         | Showcase only                    |
-| `soft-warning`, `soft-destructive`, `soft-info`, `soft-accent` | Same, less weight                                              | Showcase only (contrast-fixed)   |
-| `teacher`, `student`                                           | Role of a person                                               | Product (grep)                   |
-| `admin`, `manager`                                             | Role of a person                                               | Product (grep), off the showcase |
-| `size`: `sm`, `default`, `lg`                                  | `sm` in tables, `lg` next to a heading                         | `default` product                |
-| `dot`                                                          | A small leading dot (presence, live state); never the only cue | Showcase only                    |
-| `icon`                                                         | A leading icon (duration, check)                               | Showcase only                    |
+| Variant / prop                                                 | When to use                                                    | Used                           |
+| -------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------ |
+| `default`                                                      | A neutral highlight (« Nouveau »)                              | Product                        |
+| `secondary`                                                    | Low-key state (« Archivé »)                                    | Product                        |
+| `outline`                                                      | Optional or neutral label, or the base of a custom tint        | Product                        |
+| `destructive`                                                  | Late, refused, blocked                                         | Product                        |
+| `success` / `warning`                                          | Published, done / waiting                                      | Product                        |
+| `info`                                                         | Information                                                    | Product (grep), showcase       |
+| `accent`                                                       | Featured item (« À la une »)                                   | Showcase only (contrast-fixed) |
+| `soft-primary`, `soft-success`                                 | The same meanings with less weight, inside dense lists         | Showcase only                  |
+| `soft-warning`, `soft-destructive`, `soft-info`, `soft-accent` | Same, less weight                                              | Showcase only (contrast-fixed) |
+| `teacher`, `student`                                           | Role of a person                                               | Product (grep)                 |
+| `admin`, `manager`                                             | Role of a person                                               | Product (grep), showcase       |
+| `size`: `sm`, `default`, `lg`                                  | `sm` in tables, `lg` next to a heading                         | `default` product              |
+| `dot`                                                          | A small leading dot (presence, live state); never the only cue | Showcase only                  |
+| `icon`                                                         | A leading icon (duration, check)                               | Showcase only                  |
 
 ### Button (`button.tsx`)
 
@@ -52,7 +52,7 @@ The showcase sections live in `inertia/components/showcase/`, one file per secti
 | `link`                                          | An action that reads as a link                                               | Product                                   |
 | `destructive`                                   | Delete, remove for good (behind a confirmation)                              | Product                                   |
 | `success` / `warning`                           | Validate / warn-type actions                                                 | Product (grep)                            |
-| `info`                                          | Neutral information action                                                   | Product (grep), off the showcase          |
+| `info`                                          | Neutral information action                                                   | Product (grep), showcase                  |
 | `accent`                                        | Marketing or discovery call to action                                        | Showcase only (contrast-fixed)            |
 | `soft-primary`, `soft-success`                  | Secondary actions with a meaning colour                                      | Showcase only                             |
 | `soft-warning`, `soft-destructive`, `soft-info` | Same                                                                         | Showcase only (contrast-fixed)            |
@@ -84,36 +84,36 @@ The showcase sections live in `inertia/components/showcase/`, one file per secti
 
 ### Alert (`alert.tsx`)
 
-| Variant / prop                   | When to use                                                                              | Used                      |
-| -------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------- |
-| `default`                        | A message that stays until read                                                          | Product                   |
-| `success`                        | Confirmation; `AlertDescription` needs `className="opacity-100"` in light (see Contrast) | Product                   |
-| `info`, `warning`, `destructive` | Information, warning, error                                                              | Product, off the showcase |
-| `dismissible` + `onDismiss`      | A message the user may close (the parent hides it)                                       | Showcase only             |
-| `showIcon`                       | Hide the variant icon when the title already says it                                     | Product                   |
-| `AlertTitle`, `AlertDescription` | Alert structure                                                                          | Product                   |
+| Variant / prop                   | When to use                                                                                                                                                     | Used              |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `default`                        | A message that stays until read                                                                                                                                 | Product           |
+| `success`                        | Confirmation                                                                                                                                                    | Product           |
+| `info`, `warning`, `destructive` | Information, warning, error (`warning` text uses `text-warning-strong`)                                                                                         | Product, showcase |
+| `dismissible` + `onDismiss`      | A message the user may close (the parent hides it); the « Fermer le message » button then moves focus to `#main-content` (needs `tabIndex={-1}` on that `main`) | Showcase only     |
+| `showIcon`                       | Hide the variant icon when the title already says it                                                                                                            | Product           |
+| `AlertTitle`, `AlertDescription` | Alert structure                                                                                                                                                 | Product           |
 
 ### Avatar (`avatar.tsx`)
 
-| Export / prop                                    | When to use                                                                  | Used                           |
-| ------------------------------------------------ | ---------------------------------------------------------------------------- | ------------------------------ |
-| `size`: `xs`, `sm`, `default`, `lg`, `xl`, `2xl` | `xs`/`sm` in lists, `xl`/`2xl` on profiles                                   | Product                        |
-| `AvatarFallback`                                 | Initials; the only option on public pages (the CSP allows no external image) | Product                        |
-| `AvatarImage`                                    | An uploaded photo (`eager` for above-the-fold images)                        | Product                        |
-| `AvatarGroup` (`max`, `total`, `size`)           | Several people in a row with a « +N » counter                                | Showcase only                  |
-| `status`: `online`, `offline`, `busy`, `away`    | Presence dot                                                                 | No call site, off the showcase |
+| Export / prop                                    | When to use                                                                                                      | Used                            |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `size`: `xs`, `sm`, `default`, `lg`, `xl`, `2xl` | `xs`/`sm` in lists, `xl`/`2xl` on profiles                                                                       | Product                         |
+| `AvatarFallback`                                 | Initials; the only option on public pages (the CSP allows no external image)                                     | Product                         |
+| `AvatarImage`                                    | An uploaded photo (`eager` for above-the-fold images)                                                            | Product                         |
+| `AvatarGroup` (`max`, `total`, `size`)           | Several people in a row with a « +N » counter                                                                    | Showcase only                   |
+| `status`: `online`, `offline`, `busy`, `away`    | Presence dot (hidden from screen readers) plus an `sr-only` « Statut : En ligne / Hors ligne / Occupé / Absent » | Showcase (no product call site) |
 
 ### Input (`input.tsx`)
 
-| Prop                   | When to use                                                                  | Used                        |
-| ---------------------- | ---------------------------------------------------------------------------- | --------------------------- |
-| `leftElement`          | A leading icon (search); decorative, the label still names the field         | Showcase only               |
-| `rightElement`         | A trailing unit or hint (« min »)                                            | Showcase only               |
-| `success`              | The value was checked and is valid (border and icon; say it in `helperText`) | Showcase only               |
-| `error`                | Validation message, wires `aria-invalid` and `aria-describedby`              | Off the showcase (Contrast) |
-| `helperText`           | A hint below the field                                                       | Showcase only               |
-| `variant`, `inputSize` | Style without the extras; `sm`, `default`, `lg` heights                      | Defaults product            |
-| `type="password"`      | Adds the show/hide toggle                                                    | Product                     |
+| Prop                   | When to use                                                                            | Used             |
+| ---------------------- | -------------------------------------------------------------------------------------- | ---------------- |
+| `leftElement`          | A leading icon (search); decorative, the label still names the field                   | Showcase only    |
+| `rightElement`         | A trailing unit or hint (« min »); announced with the field through `aria-describedby` | Showcase only    |
+| `success`              | The value was checked and is valid (border and icon; say it in `helperText`)           | Showcase only    |
+| `error`                | Validation message, wires `aria-invalid` and `aria-describedby`                        | Showcase         |
+| `helperText`           | A hint below the field                                                                 | Showcase only    |
+| `variant`, `inputSize` | Style without the extras; `sm`, `default`, `lg` heights                                | Defaults product |
+| `type="password"`      | Adds the « Afficher / Masquer le mot de passe » toggle                                 | Product          |
 
 Always pair a field with `<Label htmlFor>`.
 
@@ -152,24 +152,26 @@ The allowed markup and the sanitizer are described in [docs/PAGE_CONTENT.md](PAG
 
 ## Contrast
 
-Variants that fail WCAG AA must not be used on new screens until the « Refonte visuelle » fixes them. Measured by axe on `/showcase` (see `.planning/phases/03.1-design-system-edonis-et-page-vitrine/deferred-items.md`):
+Variants that fail WCAG AA must not be used on new screens until the « Refonte visuelle » fixes them. Measured by axe on `/showcase` (see `.planning/phases/03.1-design-system-edonis-et-page-vitrine/deferred-items.md`); ratios after 3.2 are computed (sRGB WCAG 2.x, tints composited over `--background`, see `.planning/phases/03.2-refonte-visuelle/03.2-UI-SPEC.md` « 1.1 »):
 
-| Component                   | Variant                             | Failure                                                                   |
-| --------------------------- | ----------------------------------- | ------------------------------------------------------------------------- |
-| Badge, Button               | `info`                              | white on `--info`: 4.06:1 light, 3.52:1 dark                              |
-| Badge                       | `admin`                             | `text-destructive` on its tint: 3.16:1 dark                               |
-| Badge                       | `manager`                           | `text-info` on its tint: 3.55:1 light, 4.42:1 dark                        |
-| Alert                       | `info`, `warning`, `destructive`    | text on tint: 3.55, 1.91 light; 4.42, 3.16 dark                           |
-| Alert                       | `success` description               | `opacity-90` gives 3.95:1 light; pass `className="opacity-100"`           |
-| Input `error`, field errors | `text-destructive`                  | 3.42:1 dark on the page background                                        |
-| Avatar                      | `status`                            | not colour: `aria-label` on a role-less span (axe `aria-prohibited-attr`) |
-| StatCard                    | `text-yellow-600` / `text-gray-600` | 2.83:1 light / 2.20:1 dark (admin courses)                                |
+| Component                   | Variant                             | Failure (3.1)                                                             | Status                                                                                  |
+| --------------------------- | ----------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Badge, Button               | `info`                              | white on `--info`: 4.06:1 light, 3.52:1 dark                              | fixed in 3.2: 5.80 light, 6.80 dark                                                     |
+| Badge                       | `admin`                             | `text-destructive` on its tint: 3.16:1 dark                               | fixed in 3.2: 5.07 light, 5.13 dark                                                     |
+| Badge                       | `manager`                           | `text-info` on its tint: 3.55:1 light, 4.42:1 dark                        | fixed in 3.2: 4.94 light, 5.85 dark                                                     |
+| Alert                       | `info`, `warning`, `destructive`    | text on tint: 3.55, 1.91 light; 4.42, 3.16 dark                           | fixed in 3.2: 4.94 / 6.77 / 5.07 light, 5.85 / 7.27 / 5.13 dark (title and description) |
+| Alert                       | `success` description               | `opacity-90` gives 3.95:1 light                                           | fixed in 3.2 (`opacity-90` removed at the source): 4.73 light, 5.36 dark                |
+| Input `error`, field errors | `text-destructive`                  | 3.42:1 dark on the page background                                        | fixed in 3.2: 5.96 light, 5.87 dark                                                     |
+| Avatar                      | `status`                            | not colour: `aria-label` on a role-less span (axe `aria-prohibited-attr`) | fixed in 3.2: dot `aria-hidden`, `sr-only` « Statut : … »                               |
+| StatCard                    | `text-yellow-600` / `text-gray-600` | 2.83:1 light / 2.20:1 dark (admin courses)                                | open (admin courses batch)                                                              |
 
-Nine variants no product page used were fixed in this phase (Badge `accent`, `soft-warning`, `soft-destructive`, `soft-info`, `soft-accent`; Button `accent`, `soft-warning`, `soft-destructive`, `soft-info`). Dark-theme text uses the `[.dark_&]:` variant, bound to the `.dark` class: in this Tailwind v4 setup `dark:` follows the OS media query, not the theme picker (`tailwind.config.js` sets `darkMode: ['class']`, but `app.css` has no `@config`, so v4 does not load it). Theme colours such as `--warning` have no Tailwind utility in a variant; write `[.dark_&]:text-[hsl(var(--warning))]`.
+**Warning text.** `--warning` stays a fill colour (icons, borders, `bg-warning` with dark text on it): it is 2.05:1 on the light background, an accepted exception only where the state is also given in text. Text in a warning colour always uses `--warning-strong` through `text-warning-strong` (7.29 light, 8.72 dark on the background; 6.77 / 7.27 on a warning tint).
+
+Nine variants no product page used were fixed in 3.1 (Badge `accent`, `soft-warning`, `soft-destructive`, `soft-info`, `soft-accent`; Button `accent`, `soft-warning`, `soft-destructive`, `soft-info`). Since 3.2 `dark:` follows the site theme (`@custom-variant dark` on `.dark` in `app.css`), not the OS. The 3.1 `[.dark_&]:` accent overrides stay: a generated `dark:` utility loses to a hand-written one at equal specificity.
 
 ## Refonte visuelle
 
-The showcase keeps and shows every variant so the owner can pick them (D-14). Applying them to product pages changes what users see, so it is a separate phase, « Refonte visuelle » (D-15): page by page, each validated by the owner, together with the contrast list above and the visual changes deferred during the design-system phase (two « Brouillon » looks, the raw English `course.status` on `courses/index`, differing admin and teacher status colours, raw Tailwind tones on stat cards and dashboard quick links, page-header spacing, empty states, the approval-queue notice boxes, `<Link><Button>` nesting on `/about` and `/contact`, the English `aria-label`s of `Alert dismissible` and Avatar `status`).
+The showcase keeps and shows every variant so the owner can pick them (D-14). Applying them to product pages changes what users see, so it is a separate phase, « Refonte visuelle » (D-15): page by page, each validated by the owner, together with the contrast list above and the visual changes deferred during the design-system phase (two « Brouillon » looks, the raw English `course.status` on `courses/index`, differing admin and teacher status colours, raw Tailwind tones on stat cards and dashboard quick links, page-header spacing, empty states, the approval-queue notice boxes, `<Link><Button>` nesting on `/about` and `/contact`; the English `aria-label`s of `Alert dismissible` and Avatar `status` were fixed in 3.2).
 
 ## File size
 

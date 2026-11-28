@@ -20,7 +20,7 @@ const avatarVariants = cva('relative flex shrink-0 overflow-hidden rounded-full'
   },
 })
 
-const statusVariants = cva('absolute rounded-full border-2 border-background', {
+const statusVariants = cva('absolute rounded-full border-2 border-[hsl(var(--background))]', {
   variants: {
     status: {
       online: 'bg-success',
@@ -42,8 +42,17 @@ const statusVariants = cva('absolute rounded-full border-2 border-background', {
   },
 })
 
+// Spoken status: the coloured dot alone is not a text alternative
+const statusLabels = {
+  online: 'En ligne',
+  offline: 'Hors ligne',
+  busy: 'Occupé',
+  away: 'Absent',
+}
+
 export interface AvatarProps
-  extends React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root>,
+  extends
+    React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root>,
     VariantProps<typeof avatarVariants> {
   /** Online status indicator */
   status?: 'online' | 'offline' | 'busy' | 'away'
@@ -60,15 +69,19 @@ const Avatar = React.forwardRef<React.ElementRef<typeof AvatarPrimitive.Root>, A
         {children}
       </AvatarPrimitive.Root>
       {status && (
-        <span className={cn(statusVariants({ status, size }))} aria-label={`Status: ${status}`} />
+        <>
+          <span className={cn(statusVariants({ status, size }))} aria-hidden="true" />
+          <span className="sr-only">Statut : {statusLabels[status]}</span>
+        </>
       )}
     </div>
   )
 )
 Avatar.displayName = AvatarPrimitive.Root.displayName
 
-export interface AvatarImageProps
-  extends React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image> {
+export interface AvatarImageProps extends React.ComponentPropsWithoutRef<
+  typeof AvatarPrimitive.Image
+> {
   /** Disable lazy loading for above-the-fold images */
   eager?: boolean
 }

@@ -27,9 +27,10 @@ const inputVariants = cva(
 )
 
 export interface InputProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'>,
+  extends
+    Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'>,
     VariantProps<typeof inputVariants> {
-  /** Left icon or element */
+  /** Left icon, decorative only: hidden from screen readers */
   leftElement?: React.ReactNode
   /** Right icon or element */
   rightElement?: React.ReactNode
@@ -69,6 +70,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const inputId = id || React.useId()
     const errorId = `${inputId}-error`
     const helperId = `${inputId}-helper`
+    const suffixId = `${inputId}-suffix`
+    const showSuffix = rightElement && !isPassword && !error && !success
 
     return (
       <div className="w-full">
@@ -91,7 +94,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             )}
             ref={ref}
             aria-invalid={error ? 'true' : undefined}
-            aria-describedby={cn(error && errorId, helperText && helperId) || undefined}
+            aria-describedby={
+              cn(error && errorId, helperText && helperId, showSuffix && suffixId) || undefined
+            }
             {...props}
           />
           <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
@@ -106,7 +111,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="text-muted-foreground hover:text-foreground transition-colors p-1 -m-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -115,8 +120,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
                 )}
               </button>
             )}
-            {rightElement && !isPassword && !error && !success && (
-              <span className="text-muted-foreground" aria-hidden="true">
+            {showSuffix && (
+              <span id={suffixId} className="text-muted-foreground">
                 {rightElement}
               </span>
             )}
