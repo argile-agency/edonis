@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react'
 import type { ComponentProps } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Badge } from '~/components/ui/badge'
+import { MetricCard } from '~/components/ui/stat-card'
 import { Button } from '~/components/ui/button'
 import { Label } from '~/components/ui/label'
 import {
@@ -122,32 +123,11 @@ export default function EvaluationsIndex({
 
         {/* Statistiques */}
         <div className="grid gap-4 md:grid-cols-3 mb-8">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium">Total</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.total}</div>
-            </CardContent>
-          </Card>
+          <MetricCard title="Total" value={stats.total} />
 
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium">En attente</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-orange-600">{stats.pending}</div>
-            </CardContent>
-          </Card>
+          <MetricCard title="En attente" value={stats.pending} valueClassName="text-orange-600" />
 
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium">Corrigés</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-green-600">{stats.graded}</div>
-            </CardContent>
-          </Card>
+          <MetricCard title="Corrigés" value={stats.graded} valueClassName="text-green-600" />
         </div>
 
         <Card>

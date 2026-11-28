@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Badge } from '~/components/ui/badge'
+import { MetricCard } from '~/components/ui/stat-card'
 import { Button } from '~/components/ui/button'
 import {
   Table,
@@ -370,49 +371,41 @@ export default function GradesCourse({
             <TabsContent value="assignments" className="space-y-4">
               {/* Summary Cards */}
               <div className="grid gap-4 md:grid-cols-3">
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-sm font-medium">Points Obtenus</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">
+                <MetricCard
+                  title="Points Obtenus"
+                  value={
+                    <>
                       {earnedPoints?.toFixed(1) || 0} / {totalPoints || 0}
-                    </div>
-                    {totalPoints && totalPoints > 0 && (
-                      <Progress
-                        value={((earnedPoints || 0) / totalPoints) * 100}
-                        className="mt-2"
-                      />
-                    )}
-                  </CardContent>
-                </Card>
+                    </>
+                  }
+                >
+                  {totalPoints && totalPoints > 0 && (
+                    <Progress value={((earnedPoints || 0) / totalPoints) * 100} className="mt-2" />
+                  )}
+                </MetricCard>
 
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-sm font-medium">Devoirs Notés</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">
+                <MetricCard
+                  title="Devoirs Notés"
+                  value={
+                    <>
                       {gradedCount || 0} / {grades?.length || 0}
-                    </div>
-                  </CardContent>
-                </Card>
+                    </>
+                  }
+                />
 
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-sm font-medium">Moyenne</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className={`text-2xl font-bold ${getGradeColor(overallGrade || null)}`}>
-                      {overallGrade !== undefined && overallGrade !== null
-                        ? `${overallGrade.toFixed(1)}%`
-                        : 'N/A'}
-                    </div>
-                    <Badge variant="outline" className="mt-2">
-                      {getGradeLetter(overallGrade || null)}
-                    </Badge>
-                  </CardContent>
-                </Card>
+                <MetricCard
+                  title="Moyenne"
+                  value={
+                    overallGrade !== undefined && overallGrade !== null
+                      ? `${overallGrade.toFixed(1)}%`
+                      : 'N/A'
+                  }
+                  valueClassName={getGradeColor(overallGrade || null)}
+                >
+                  <Badge variant="outline" className="mt-2">
+                    {getGradeLetter(overallGrade || null)}
+                  </Badge>
+                </MetricCard>
               </div>
 
               {/* Assignments List */}
