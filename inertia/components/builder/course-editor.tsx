@@ -1,43 +1,29 @@
-import { Link, router } from '@inertiajs/react'
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import { Link } from '@inertiajs/react'
+import { useState, type Dispatch, type SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
 import { closestCenter, DndContext, DragOverlay, MeasuringStrategy } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { FileText, Plus, Trash2 } from 'lucide-react'
-import { toast } from 'sonner'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
 import { BuilderRow, type BuilderRowProps } from '~/components/builder/builder-row'
 import { NewSectionDialog } from '~/components/builder/new-section-dialog'
 import { NewContentDialogs } from '~/components/builder/new-content-dialogs'
 import { DRAG_INSTRUCTIONS, useBuilderDnd } from '~/components/builder/use_builder_dnd'
-import type { DetailsValues } from '~/components/builder/details-panel'
+import { refOf, useBuilderState } from '~/components/builder/use_builder_state'
 import { SaveStatus } from '~/components/builder/save-status'
-import { BulkActionBar, elements, SelectionControls } from '~/components/builder/bulk-action-bar'
-import { sendJson, useSaveQueue } from '~/lib/builder_save_queue'
-import type { SaveError } from '~/lib/save_queue'
+import { BulkActionBar, SelectionControls } from '~/components/builder/bulk-action-bar'
 import {
-  applyBulkMove,
-  applyBulkPatch,
-  applyContentMove,
-  applySectionMove,
   buildRows,
   bulkDeletedIds,
   bulkMoveTargets,
-  mergeBulkResult,
   moveTargets,
-  pruneSelection,
   quickSelect,
-  rowKey,
   selectedItems,
-  topLevelItems,
-  type BulkResult,
   siblingPlacement,
   type BuilderContent,
   type BuilderRow as Row,
   type BuilderSection,
-  type ItemRef,
-  type Placement,
 } from '~/lib/builder_tree'
 
 export interface CourseEditorProps {
@@ -51,481 +37,33 @@ export interface CourseEditorProps {
   setExpanded: Dispatch<SetStateAction<Set<number>>>
 }
 
-type ItemPatch = Partial<
-  Pick<
-    BuilderSection,
-    'title' | 'description' | 'isPublished' | 'availableFrom' | 'availableUntil' | 'updatedAt'
-  >
->
-type Saved = { item: { id: number; updatedAt?: string | null }; batch?: string }
-type Snapshot = { sections: BuilderSection[]; contents: BuilderContent[] }
-
-const urlOf = (ref: ItemRef) =>
-  ref.kind === 'section' ? `/modules/${ref.id}` : `/contents/${ref.id}`
-const refOf = (row: Row): ItemRef => ({ kind: row.kind, id: row.id })
-
-/** Snapshot rows with the current `updatedAt` of every item still present. */
-function withCurrentTokens<T extends { id: number; updatedAt: string | null }>(
-  snapshot: T[],
-  current: T[]
-): T[] {
-  const tokens = new Map(current.map((item) => [item.id, item.updatedAt]))
-  return snapshot.map((item) =>
-    tokens.has(item.id) ? { ...item, updatedAt: tokens.get(item.id) ?? null } : item
-  )
-}
-
 export function CourseEditor(props: CourseEditorProps) {
   const { course } = props
   const { retentionDays } = props.trash
-  // Trash-list roots: +roots after a delete, -roots after an undo (D-16), no reload.
-  const [trashCount, setTrashCount] = useState(props.trash.count)
-
-  // Local optimistic state. The refs are written only by commitSections / commitContents,
-  // synchronously, because the queue starts the next op's run() before React re-renders.
-  const [sections, setSections] = useState(props.sections)
-  const [contents, setContents] = useState(props.contents)
-  const sectionsRef = useRef(props.sections)
-  const contentsRef = useRef(props.contents)
-  // Row keys ('s-12', 'c-34'), data-based: rows inside collapsed sections can be selected.
-  const [selected, setSelected] = useState<Set<string>>(new Set())
-  const prune = () =>
-    setSelected((prev) => {
-      const next = pruneSelection(prev, sectionsRef.current, contentsRef.current)
-      return next.size === prev.size ? prev : next
-    })
-  const commitSections = (next: BuilderSection[]) => {
-    sectionsRef.current = next
-    setSections(next)
-    prune()
-  }
-  const commitContents = (next: BuilderContent[]) => {
-    contentsRef.current = next
-    setContents(next)
-    prune()
-  }
-
   const { expanded, setExpanded } = props
-  const knownSectionIdsRef = useRef(new Set(props.sections.map((s) => s.id)))
-  const latestPropsRef = useRef<Snapshot>({ sections: props.sections, contents: props.contents })
-  const appliedPropsRef = useRef(latestPropsRef.current)
-
-  const [editing, setEditing] = useState<{ key: string; draft?: string; error?: string } | null>(
-    null
-  )
+  const {
+    sections,
+    contents,
+    selected,
+    setSelected,
+    editing,
+    setEditing,
+    panelErrors,
+    trashCount,
+    queue,
+    trackVisit,
+    expand,
+    reload,
+    takeFocusTarget,
+    rename,
+    saveDetails,
+    move,
+    moveTo,
+    remove,
+    bulk,
+    learnerImpact,
+  } = useBuilderState(props)
   const [openPanels, setOpenPanels] = useState<Set<string>>(() => new Set())
-  const [panelErrors, setPanelErrors] = useState<Record<string, string>>({})
-  const [pendingFocusId, setPendingFocusId] = useState<string | null>(null)
-  const pendingFocusRef = useRef<string | null>(null)
-
-  const queue = useSaveQueue()
-
-  // Ops settled so far (saved or failed). Props from a visit that started before an op
-  // settled may have been read before that op committed: they are dropped and fetched again.
-  const settledRef = useRef(0)
-  // Settled count at the start of the visit whose props arrived last (set in its onSuccess,
-  // which Inertia runs before React re-renders); null = unknown, props applied as they are.
-  const propsStartRef = useRef<number | null>(null)
-  const resyncRef = useRef(false)
-  /** onSuccess for every visit that returns `sections`/`contents`; call it when the visit starts. */
-  const trackVisit = () => {
-    const start = settledRef.current
-    return () => {
-      propsStartRef.current = start
-    }
-  }
-  // Plain partial reload: the `reload()` helper would also dismiss the retry list.
-  const resync = () => router.reload({ only: ['sections', 'contents'], onSuccess: trackVisit() })
-
-  // Props re-sync: new server props (creation, "Recharger") are applied once no save is in flight.
-  useEffect(() => {
-    const latest = latestPropsRef.current
-    if (latest.sections !== props.sections || latest.contents !== props.contents) {
-      latestPropsRef.current = { sections: props.sections, contents: props.contents }
-      // Untracked visit (« Publier », terms banner) landing while saves are in flight: its rows may
-      // predate those saves, so mark it stale (-1 never equals a settled count) and fetch again.
-      if (queue.pending > 0 && propsStartRef.current === null) propsStartRef.current = -1
-    }
-    if (queue.pending > 0) return
-    let stale = resyncRef.current
-    resyncRef.current = false
-    if (latestPropsRef.current !== appliedPropsRef.current) {
-      const next = latestPropsRef.current
-      appliedPropsRef.current = next
-      const start = propsStartRef.current
-      propsStartRef.current = null
-      if (start !== null && start !== settledRef.current) {
-        stale = true
-      } else {
-        commitSections(next.sections)
-        commitContents(next.contents)
-        const fresh = next.sections.filter((s) => !knownSectionIdsRef.current.has(s.id))
-        if (fresh.length > 0) {
-          for (const s of fresh) knownSectionIdsRef.current.add(s.id)
-          setExpanded((prev) => new Set([...prev, ...fresh.map((s) => s.id)]))
-        }
-      }
-    }
-    if (stale) resync()
-  }, [props.sections, props.contents, queue.pending])
-
-  // The ref is kept: Radix asks onCloseFocusTarget later (setTimeout on unmount), which consumes it.
-  useEffect(() => {
-    if (!pendingFocusId) return
-    document.getElementById(pendingFocusId)?.focus()
-    setPendingFocusId(null)
-  }, [pendingFocusId])
-
-  const takeFocusTarget = () => {
-    const id = pendingFocusRef.current
-    pendingFocusRef.current = null
-    return id ? document.getElementById(id) : null
-  }
-
-  const focusLater = (id: string | null) => {
-    pendingFocusRef.current = id
-    setPendingFocusId(id)
-  }
-
-  const expand = (id: number) => setExpanded((prev) => new Set(prev).add(id))
-
-  const reload = () =>
-    router.reload({
-      only: ['sections', 'contents'],
-      onSuccess: trackVisit(),
-      onFinish: () => queue.dismiss(),
-    })
-
-  // --- state helpers (whole arrays and id lists, so bulk actions can reuse them) ---
-
-  const tokenOf = (ref: ItemRef) =>
-    (ref.kind === 'section'
-      ? sectionsRef.current.find((s) => s.id === ref.id)?.updatedAt
-      : contentsRef.current.find((c) => c.id === ref.id)?.updatedAt) ?? null
-
-  const patchItem = (ref: ItemRef, patch: ItemPatch) => {
-    if (ref.kind === 'section') {
-      commitSections(sectionsRef.current.map((s) => (s.id === ref.id ? { ...s, ...patch } : s)))
-    } else {
-      commitContents(contentsRef.current.map((c) => (c.id === ref.id ? { ...c, ...patch } : c)))
-    }
-  }
-
-  const removeItems = (sectionIds: number[], contentIds: number[]) => {
-    if (sectionIds.length > 0) {
-      commitSections(sectionsRef.current.filter((s) => !sectionIds.includes(s.id)))
-    }
-    if (contentIds.length > 0) {
-      commitContents(contentsRef.current.filter((c) => !contentIds.includes(c.id)))
-    }
-  }
-
-  /** One optimistic op: snapshot + mutate on apply, token read at run time, snapshot restored on failure. */
-  const save = (
-    label: string,
-    ref: ItemRef,
-    mutate: () => void,
-    send: (token: string | null) => Promise<Saved>,
-    onError?: (error: SaveError) => void
-  ) => {
-    let snapshot: Snapshot = { sections: sectionsRef.current, contents: contentsRef.current }
-    queue.enqueue({
-      label,
-      apply() {
-        snapshot = { sections: sectionsRef.current, contents: contentsRef.current }
-        mutate()
-      },
-      async run() {
-        const res = await send(tokenOf(ref))
-        settledRef.current++
-        if (res.item.updatedAt !== undefined) patchItem(ref, { updatedAt: res.item.updatedAt })
-      },
-      rollback(error) {
-        // A lost response may still have committed.
-        settledRef.current++
-        // The snapshot predates server results merged since (copies, shifted dates):
-        // fetch server truth once the queue is idle; the retry list is kept.
-        resyncRef.current = true
-        // Tokens are server truth: an earlier op may have saved since the snapshot.
-        commitSections(withCurrentTokens(snapshot.sections, sectionsRef.current))
-        commitContents(withCurrentTokens(snapshot.contents, contentsRef.current))
-        onError?.(error)
-      },
-    })
-  }
-
-  // --- actions ---
-
-  const rename = (row: Row, value: string) => {
-    const ref = refOf(row)
-    setEditing(null)
-    const current = row.kind === 'section' ? row.section.title : row.content.title
-    if (value === current) return
-    save(
-      'Renommer',
-      ref,
-      () => patchItem(ref, { title: value }),
-      (token) => sendJson('PUT', urlOf(ref), { title: value, updatedAt: token }),
-      (error) => {
-        if (error.kind !== 'conflict') return
-        // D-09: take the fresh title and token, keep what the teacher typed.
-        const fresh = (error.body as { item?: { title?: string; updatedAt?: string | null } })?.item
-        if (fresh) patchItem(ref, { title: fresh.title, updatedAt: fresh.updatedAt ?? null })
-        setEditing({ key: row.key, draft: value, error: error.message })
-      }
-    )
-  }
-
-  const saveDetails = (row: Row, patch: Partial<DetailsValues>) => {
-    const ref = refOf(row)
-    setPanelErrors((prev) => {
-      const next = { ...prev }
-      delete next[row.key]
-      return next
-    })
-    save(
-      'Détails',
-      ref,
-      () => patchItem(ref, patch),
-      (token) => sendJson('PUT', urlOf(ref), { ...patch, updatedAt: token }),
-      (error) => {
-        if (error.kind === 'conflict') {
-          const fresh = (error.body as { item?: { updatedAt?: string | null } })?.item
-          if (fresh) patchItem(ref, { updatedAt: fresh.updatedAt ?? null })
-        }
-        setPanelErrors((prev) => ({ ...prev, [row.key]: error.message }))
-      }
-    )
-  }
-
-  const move = (row: Row, placement: Placement, focusActions = true) => {
-    const ref = refOf(row)
-    save(
-      'Déplacer',
-      ref,
-      () => {
-        if (ref.kind === 'content') {
-          commitContents(applyContentMove(contentsRef.current, ref.id, placement))
-        } else {
-          commitSections(applySectionMove(sectionsRef.current, ref.id, placement))
-        }
-      },
-      (token) =>
-        sendJson(
-          'POST',
-          `${urlOf(ref)}/move`,
-          ref.kind === 'content'
-            ? { moduleId: placement.parentId, position: placement.position, updatedAt: token }
-            : { parentId: placement.parentId, position: placement.position, updatedAt: token }
-        )
-    )
-    // The destination must be open, or the moved row (and its focus target) disappears.
-    if (placement.parentId !== null) expand(placement.parentId)
-    if (focusActions) focusLater(`${row.key}-actions`)
-  }
-
-  /** "Déplacer vers…": the item goes to the end of the destination. */
-  const moveTo = (row: Row, parentId: number | null) => {
-    const position =
-      row.kind === 'content'
-        ? contentsRef.current.filter((c) => c.moduleId === parentId && c.id !== row.id).length
-        : sectionsRef.current.filter((s) => s.parentId === parentId && s.id !== row.id).length
-    move(row, { parentId, position })
-  }
-
-  const remove = (row: Row, rows: Row[]) => {
-    const ref = refOf(row)
-    const title = row.kind === 'section' ? row.section.title : row.content.title
-    // A section goes to the trash with its whole sub-tree (D-03).
-    const gone = bulkDeletedIds(sectionsRef.current, contentsRef.current, [ref])
-    const goneKeys = new Set([
-      ...gone.sectionIds.map((id) => rowKey({ kind: 'section', id })),
-      ...gone.contentIds.map((id) => rowKey({ kind: 'content', id })),
-    ])
-    const index = rows.findIndex((r) => r.key === row.key)
-    const neighbour =
-      rows.slice(index + 1).find((r) => !goneKeys.has(r.key)) ??
-      rows.slice(0, index).findLast((r) => !goneKeys.has(r.key))
-    save(
-      'Supprimer',
-      ref,
-      () => removeItems(gone.sectionIds, gone.contentIds),
-      async () => {
-        const res = await sendJson<Saved>('DELETE', urlOf(ref))
-        offerUndo(`« ${title} » déplacé dans la corbeille.`, res.batch!, 1)
-        return res
-      }
-    )
-    focusLater(neighbour ? `${neighbour.key}-title` : null)
-  }
-
-  // --- bulk actions (05-09 endpoints, same queue and indicator as single edits) ---
-
-  const commit = (next: Snapshot) => {
-    commitSections(next.sections)
-    commitContents(next.contents)
-  }
-
-  /** Items are fixed at enqueue time (tree order); tokens are read at run time. */
-  const enqueueBulk = (
-    label: string,
-    action: 'publish' | 'availability' | 'shift' | 'move' | 'duplicate' | 'delete',
-    body: Record<string, unknown>,
-    optimistic?: (items: ItemRef[]) => void
-  ) => {
-    const items = selectedItems(sectionsRef.current, contentsRef.current, selected)
-    if (items.length === 0) return
-    // Trash roots of a delete, counted before its rows leave the refs.
-    const roots = topLevelItems(sectionsRef.current, contentsRef.current, items).length
-    let snapshot: Snapshot = { sections: sectionsRef.current, contents: contentsRef.current }
-    // Optimistically deleted rows are gone from the refs: fall back to their snapshot token.
-    const token = (ref: ItemRef) => {
-      const find = (s: Snapshot) =>
-        ref.kind === 'section'
-          ? s.sections.find((x) => x.id === ref.id)
-          : s.contents.find((x) => x.id === ref.id)
-      const row =
-        find({ sections: sectionsRef.current, contents: contentsRef.current }) ?? find(snapshot)
-      return row?.updatedAt ?? null
-    }
-    // Duplicate and shift are not idempotent: "Réessayer" re-sends the first tokens, so a
-    // replay after a lost response (server bumped them) is a 409, never a second copy or shift.
-    let pinned: (ItemRef & { updatedAt: string | null })[] | null = null
-    // State right after this op's optimistic step: what differs from it later is a later op's.
-    let applied: Snapshot = snapshot
-    queue.enqueue({
-      label,
-      apply() {
-        snapshot = { sections: sectionsRef.current, contents: contentsRef.current }
-        optimistic?.(items)
-        applied = { sections: sectionsRef.current, contents: contentsRef.current }
-      },
-      async run() {
-        const sent = pinned ?? items.map((ref) => ({ ...ref, updatedAt: token(ref) }))
-        if (action === 'duplicate' || action === 'shift') pinned = sent
-        const result = await sendJson<BulkResult & { batch?: string }>(
-          'POST',
-          `/courses/${course.id}/builder/bulk/${action}`,
-          { ...body, items: sent }
-        )
-        settledRef.current++
-        commit(
-          mergeBulkResult(
-            { sections: sectionsRef.current, contents: contentsRef.current },
-            result,
-            snapshot,
-            applied
-          )
-        )
-        // Duplicated sections open like freshly created ones.
-        const fresh = sectionsRef.current.filter((s) => !knownSectionIdsRef.current.has(s.id))
-        if (fresh.length > 0) {
-          for (const s of fresh) knownSectionIdsRef.current.add(s.id)
-          setExpanded((prev) => new Set([...prev, ...fresh.map((s) => s.id)]))
-        }
-        if (action === 'delete') {
-          const text = `${elements(roots)} déplacé${roots > 1 ? 's' : ''} dans la corbeille.`
-          offerUndo(text, result.batch!, roots)
-        }
-      },
-      rollback() {
-        settledRef.current++
-        resyncRef.current = true // see save()
-        // Tokens are server truth: an earlier op may have saved since the snapshot.
-        commitSections(withCurrentTokens(snapshot.sections, sectionsRef.current))
-        commitContents(withCurrentTokens(snapshot.contents, contentsRef.current))
-      },
-    })
-  }
-
-  /** D-18: neutral toast (richColors would make a success toast compete with the action). */
-  const offerUndo = (message: string, batch: string, roots: number) => {
-    setTrashCount((n) => n + roots)
-    toast(message, {
-      duration: 10_000,
-      action: { label: 'Annuler', onClick: () => undo(batch, roots) },
-    })
-  }
-
-  /** A queue op, so it runs after pending writes and shows in the save status. */
-  const undo = (batch: string, roots: number) => {
-    let snapshot: Snapshot = { sections: sectionsRef.current, contents: contentsRef.current }
-    queue.enqueue({
-      label: 'Restaurer',
-      apply() {
-        snapshot = { sections: sectionsRef.current, contents: contentsRef.current }
-      },
-      async run() {
-        let result: BulkResult
-        try {
-          result = await sendJson<BulkResult>('POST', `/courses/${course.id}/trash/restore-batch`, {
-            batch,
-          })
-        } catch (e) {
-          // Nothing was restored and a retry cannot help: report it, keep it off the retry list.
-          const code = ((e as SaveError).body as { code?: string } | null)?.code
-          if (code === 'E_PARENT_TRASHED') {
-            toast.error(
-              "Restauration impossible : la section a été supprimée. L'élément reste dans la corbeille."
-            )
-          } else if (code === 'E_NOT_IN_TRASH') {
-            toast.error("Cet élément n'est plus dans la corbeille.")
-          } else throw e
-          settledRef.current++
-          return
-        }
-        settledRef.current++
-        const before = new Set(sectionsRef.current.map((s) => s.id))
-        // Restored rows are absent from the snapshot: they arrive through the "added" branch.
-        commit(
-          mergeBulkResult(
-            { sections: sectionsRef.current, contents: contentsRef.current },
-            result,
-            snapshot,
-            snapshot
-          )
-        )
-        const restored = sectionsRef.current.filter((s) => !before.has(s.id)).map((s) => s.id)
-        if (restored.length > 0) setExpanded((prev) => new Set([...prev, ...restored]))
-        setTrashCount((n) => Math.max(0, n - roots))
-        toast.success('Restauration effectuée.')
-      },
-      rollback() {
-        settledRef.current++
-        resyncRef.current = true // see save()
-      },
-    })
-  }
-
-  const patchSelection = (patch: Parameters<typeof applyBulkPatch>[3]) => (items: ItemRef[]) =>
-    commit(applyBulkPatch(sectionsRef.current, contentsRef.current, items, patch))
-
-  const bulk = {
-    publish: (isPublished: boolean) =>
-      enqueueBulk(
-        isPublished ? 'Publier' : 'Dépublier',
-        'publish',
-        { isPublished },
-        patchSelection({ isPublished })
-      ),
-    availability: (v: { availableFrom: string | null; availableUntil: string | null }) =>
-      enqueueBulk('Disponibilité', 'availability', v, patchSelection(v)),
-    shift: (v: { days: number } | { from: string; to: string }) =>
-      enqueueBulk('Décaler les dates', 'shift', v),
-    move: (parentId: number | null) => {
-      enqueueBulk('Déplacer', 'move', { parentId }, (items) =>
-        commit(applyBulkMove(sectionsRef.current, contentsRef.current, items, parentId))
-      )
-      if (parentId !== null) expand(parentId)
-    },
-    duplicate: () => enqueueBulk('Dupliquer', 'duplicate', {}),
-    // Focus then goes to the master checkbox (bulk-action-bar's dialog close handler).
-    remove: () =>
-      enqueueBulk('Supprimer', 'delete', {}, (items) => {
-        const ids = bulkDeletedIds(sectionsRef.current, contentsRef.current, items)
-        removeItems(ids.sectionIds, ids.contentIds)
-      }),
-  }
 
   // --- creation (Inertia forms, unchanged endpoints) ---
 
@@ -635,11 +173,6 @@ export function CourseEditor(props: CourseEditorProps) {
         }),
     }
   }
-
-  const learnerImpact = (contentIds: number[]) =>
-    sendJson<{ learners: number }>('POST', `/courses/${course.id}/builder/delete-impact`, {
-      contentIds,
-    }).then((r) => r.learners)
 
   const selection = selected.size > 0 ? selectedItems(sections, contents, selected) : []
 
