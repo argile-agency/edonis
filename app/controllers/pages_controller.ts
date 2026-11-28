@@ -5,6 +5,8 @@ import AppSetting from '#models/app_setting'
 import ContactMessage from '#models/contact_message'
 import MailService from '#services/mail_service'
 import { contactValidator } from '#validators/contact'
+import { sanitizeRich } from '../helpers/rich_html.js'
+import { SHOWCASE_PAGE_HTML } from '../helpers/showcase_sample.js'
 
 const CONTACT_SUCCESS = 'Merci, votre message a bien été reçu. Nous vous répondrons rapidement.'
 
@@ -14,6 +16,16 @@ export default class PagesController {
    */
   async about({ inertia }: HttpContext) {
     return inertia.render('pages/about')
+  }
+
+  /**
+   * Page vitrine du design system, publique, données fixes
+   */
+  async showcase({ inertia }: HttpContext) {
+    // Same render pass as the learner view, so the sample shows the real markup (D-05.1)
+    return inertia.render('showcase', {
+      samplePage: sanitizeRich(SHOWCASE_PAGE_HTML, 'page', 'render').html,
+    })
   }
 
   /**
