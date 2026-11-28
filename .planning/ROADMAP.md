@@ -256,13 +256,25 @@ Plans:
 
 **Milestone**: v0.1 MVP — inserted 2026-11-28 by the owner right after Phase 3.1 (D-15).
 **Goal:** Apply the design-system variants shown on `/showcase` to the real product pages, page by page with owner validation, and fix the deferred visual and accessibility list: contrast failures (dark field-error text, alerts info/warning/destructive/success, badges info/admin/manager, admin figure colours), `dark:` utilities bound to the theme picker (`@custom-variant dark`), raw palette tints, page-header spacing, empty states E2, notice boxes, Avatar status a11y, focus after dismissing an alert.
-**Requirements**: TBD (sources: 03.1-CONTEXT.md D-15, 03.1/deferred-items.md, docs/DESIGN_SYSTEM.md « Refonte visuelle »)
+**Requirements**: D-01..D-11 of 03.2-CONTEXT.md (no REQ-IDs; sources: 03.1-CONTEXT.md D-15, 03.1/deferred-items.md, docs/DESIGN_SYSTEM.md « Refonte visuelle »)
 **Depends on:** Phase 3.1
-**Plans:** 0 plans
+**Plans:** 13 plans
 
 Plans:
 
-- [ ] TBD (run /gsd:plan-phase 03.2 to break down)
+- [ ] 03.2-01-PLAN.md — Wave 0: base, baselines, scratch gates and screenshot tooling, before-sets, deferred todos
+- [ ] 03.2-02-PLAN.md — 1a: AA tokens, `dark:` bound to the site theme, overrides revisited, showcase returns (badges, buttons, forms)
+- [ ] 03.2-03-PLAN.md — 1a: Alert/Avatar/Input a11y fixes, alert specimens, contrast doc, full suite, owner checkpoint
+- [ ] 03.2-04-PLAN.md — 1b: theme wired into Tailwind (`@theme inline`), dark border base rules, skip link, menus off coral, delete tailwind.config.js, every-route checkpoint
+- [ ] 03.2-05-PLAN.md — 2a: login, register (site header), home; S-1 helper; owner checkpoint
+- [ ] 03.2-06-PLAN.md — 2b: catalogue, course page, learner view (+ learn.tsx split), one « Brouillon » look; owner checkpoint
+- [ ] 03.2-07-PLAN.md — 3a: dashboard and ActionCard `tone`, French role badges
+- [ ] 03.2-08-PLAN.md — 3a: outline (server-side canEdit empty state), builder rows; owner checkpoint
+- [ ] 03.2-09-PLAN.md — 3b: evaluations and grades; owner checkpoint + step-4 decision (D-05 fallback)
+- [ ] 03.2-10-PLAN.md — 4a (fallback → v1.0): admin courses, approval queue, participants, users list
+- [ ] 03.2-11-PLAN.md — 4b (fallback → v1.0): user page, course edit danger zone, course create, 2FA shell
+- [ ] 03.2-12-PLAN.md — 4c (fallback → v1.0): admin hub, settings, categories, audit log headers
+- [ ] 03.2-13-PLAN.md — Phase gate: full suite, all grep gates, D-11 list, docs and VALIDATION
 
 ### Phase 4: Content Foundation
 
