@@ -1,0 +1,8 @@
+# Phase 3.2 deferred items
+
+Out-of-scope findings logged during execution (not fixed by the plan that found them).
+
+## From plan 03.2-01
+
+- **`/courses/1/outline` returns 500 at base (pre-existing).** SSR throws `TypeError: Cannot read properties of undefined (reading 'forEach')` at `inertia/pages/courses/outline.tsx:119` (`getModuleProgress` reads `child.contents` of a nested module that has none in the props). Seen as student on the seeded DB. Not captured in `tmp/32-shots/base-all/before/`. The 3a screenshot batch (`outline`, `/courses/1/outline`) will fail its exit code until this is fixed; plan 3a restyles that page and is the natural place to fix it (or a separate fix commit before 3a).
+- **Skip link stays invisible when focused (pre-existing, expected to be fixed in 1b).** `state-skip-link-focus` shows focus on « Aller au contenu principal » but nothing visible: the hand-written `.sr-only` rule in `app.css` beats `focus:not-sr-only` (RESEARCH Pitfall 7 / `.sr-only` finding).
