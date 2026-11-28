@@ -12,7 +12,7 @@ const alertVariants = cva(
         default: 'bg-background text-foreground border-border',
         info: 'bg-info/10 text-info border-info/30 [&>svg]:text-info',
         success: 'bg-success/10 text-success border-success/30 [&>svg]:text-success',
-        warning: 'bg-warning/10 text-warning border-warning/30 [&>svg]:text-warning',
+        warning: 'bg-warning/10 text-warning-strong border-warning/30 [&>svg]:text-warning',
         destructive:
           'bg-destructive/10 text-destructive border-destructive/30 [&>svg]:text-destructive',
       },
@@ -32,8 +32,7 @@ const iconMap = {
 }
 
 export interface AlertProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof alertVariants> {
+  extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof alertVariants> {
   /** Show the default icon for this variant */
   showIcon?: boolean
   /** Allow dismissing the alert */
@@ -56,9 +55,13 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
         {dismissible && (
           <button
             type="button"
-            onClick={onDismiss}
+            onClick={() => {
+              onDismiss?.()
+              // The button disappears with the alert: hand focus to the main landmark
+              document.getElementById('main-content')?.focus({ preventScroll: true })
+            }}
             className="absolute right-2 top-2 p-1 rounded-md opacity-70 hover:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label="Dismiss alert"
+            aria-label="Fermer le message"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -86,7 +89,7 @@ const AlertDescription = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn('text-sm [&_p]:leading-relaxed opacity-90', className)} {...props} />
+  <div ref={ref} className={cn('text-sm [&_p]:leading-relaxed', className)} {...props} />
 ))
 AlertDescription.displayName = 'AlertDescription'
 

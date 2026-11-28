@@ -21,6 +21,7 @@ export default function AppLayout({ user, appSettings, menus, width = 'wide', ch
       <AppHeader user={user} appSettings={appSettings} menus={menus} />
       <main
         id="main-content"
+        tabIndex={-1}
         className={cn(
           'flex-1 w-full mx-auto px-4 py-8',
           width === 'narrow' ? 'max-w-4xl' : 'container'

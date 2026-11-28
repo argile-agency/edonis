@@ -85,7 +85,7 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
         </div>
 
         {/* Content */}
-        <main id="main-content" className="flex-1 w-full container mx-auto px-4 py-8">
+        <main id="main-content" tabIndex={-1} className="flex-1 w-full container mx-auto px-4 py-8">
           {/* Info Box */}
           <Card className="border-primary/50 bg-primary/5 mb-8">
             <CardHeader>

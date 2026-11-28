@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert'
 import { ShowcaseSection, Specimen } from './section-header'
 
-// Every kept Alert variant that passes AA in both themes (D-14); failing ones are logged for the « Refonte visuelle ».
+// Every Alert variant (D-14); info, warning and destructive came back in 3.2 once their text reached AA.
 export function AlertsSection() {
   const [dismissed, setDismissed] = useState(false)
 
@@ -25,9 +25,26 @@ export function AlertsSection() {
         <Specimen name="success">
           <Alert variant="success">
             <AlertTitle>Copie envoyée</AlertTitle>
-            {/* Full opacity: the default opacity-90 drops the success text below 4.5:1 in light */}
-            <AlertDescription className="opacity-100">
-              Votre enseignant a bien reçu votre travail.
+            <AlertDescription>Votre enseignant a bien reçu votre travail.</AlertDescription>
+          </Alert>
+        </Specimen>
+        <Specimen name="info">
+          <Alert variant="info">
+            <AlertTitle>Nouvelle version du cours</AlertTitle>
+            <AlertDescription>Les modules 3 et 4 ont été mis à jour.</AlertDescription>
+          </Alert>
+        </Specimen>
+        <Specimen name="warning">
+          <Alert variant="warning">
+            <AlertTitle>Échéance proche</AlertTitle>
+            <AlertDescription>Le devoir est à rendre demain à 18 h.</AlertDescription>
+          </Alert>
+        </Specimen>
+        <Specimen name="destructive">
+          <Alert variant="destructive">
+            <AlertTitle>Envoi impossible</AlertTitle>
+            <AlertDescription>
+              Le fichier dépasse 20 Mo. Choisissez un fichier plus léger.
             </AlertDescription>
           </Alert>
         </Specimen>
