@@ -2,8 +2,8 @@
 gsd_state_version: 1.0
 milestone: v0.1
 milestone_name: milestone
-status: "Phase 3.1 complete; Phase 3 awaiting owner checkpoint (03-06); next Phase 3.2"
-stopped_at: Phase 3.1 complete 2026-11-28
+status: "Phases 3 and 3.1 complete; next Phase 3.2"
+stopped_at: Phase 3 complete 2026-11-28
 last_updated: "2026-11-28T12:00:00.000Z"
 last_activity: 2026-11-28
 progress:
@@ -21,7 +21,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-03)
 
 **Core value:** Easy course creation with demonstrable AI governance (renamed 2026-10-31; Moodle import moved to v2)
-**Current focus:** Phase 3 owner checkpoint, then Phase 3.2 — refonte visuelle
+**Current focus:** Phase 3.2 — refonte visuelle (discussion)
 
 ## Milestones (realigned 2026-10-31, see `RECONCILIATION-2026-10-31.md`)
 
@@ -34,12 +34,14 @@ See: .planning/PROJECT.md (updated 2026-02-03)
 
 ## Current Position
 
-Phase: 3 (complete stubbed features) — 6/6 plans executed, 03-06 owner checkpoint pending (teacher card hiding: « approuvé » keeps 99580c1, « refusé » reverts it)
-Plan: 03-06 Task 3
-Status: Phase 3.1 complete; next Phase 3.2
+Phase: 3.2 (refonte visuelle) — discussion in progress
+Plan: —
+Status: Phases 3 and 3.1 complete
 Last activity: 2026-11-26
 
-Next recommended run: owner answers the Phase 3 checkpoint (03-06), then `/gsd-discuss-phase 3.2`.
+Next recommended run: finish `/gsd-discuss-phase 3.2` (owner to confirm the four defaults), then `/gsd-plan-phase 3.2`.
+
+Phase 3 complete on 2026-11-28: 6/6 plans, owner checkpoint « approved » (teacher card hiding kept), review CR-01 + WR-01/02/03/05 fixed (12-month contact purge in nightly trash:purge, guest messages deleted with the account e-mail, background SMTP send, bounded integer query params, no real mail in specs), manager card wording fixed; verification human_needed (proxy IP, production SMTP, CI a11y). EVAL-01..03 and CONTACT-01..03 complete. Unit+functional 729/729.
 
 Phase 3.1 complete on 2026-11-28: 11/11 plans, owner walkthrough « approuved », verification passed (D-14 gap closed). StatCard/MetricCard/EmptyState/StatusBadge/ActionCard merged at identical rendering; French public /showcase rebuilt from the real components with every ui variant (D-14); course-editor.tsx 1101 → 302 lines; max-lines warning at 600 (5 warnings left). Review WR-01 fixed (group/grouping delete endpoints). Also: enrolment methods/groups 500 fixed (render paths), links from the course page, edit page and participants tab, demo manager manages MATH101/BUS101. Gates: unit+functional 721/721, browser 112/112, accessibility 17/17. Open: category edit page never built; enrolment-method forms not tested end to end; deferred contrast/`dark:` list → Phase 3.2.
 
