@@ -111,7 +111,7 @@ Deleted sections and contents stay in the course trash for the retention set in 
   ```bash
   cd build && node ace trash:purge
   ```
-  It exits non-zero if a course failed; each purged course writes a `course.trash.purge` audit row.
+  It exits non-zero if a course, the image purge or the contact-message purge failed; each purged course writes a `course.trash.purge` audit row.
 - **Contact messages:** the same run deletes contact-form messages older than 12 months, guest or not. The privacy page promises this retention, so the cron is required in production.
 - **Without cron:** only a course whose trash page is opened gets purged. Expired items of the other courses stay in the database (hidden from learners) until someone opens their trash.
 - **Preview:** `cd build && node ace trash:purge --dry-run` lists what would be purged without deleting.
