@@ -1,53 +1,28 @@
 import { Head, Link, router } from '@inertiajs/react'
-import { lazy, Suspense, useCallback, useState, useEffect, useRef } from 'react'
+import { useCallback, useState, useEffect, useRef } from 'react'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
-import { Progress } from '~/components/ui/progress'
-import { Separator } from '~/components/ui/separator'
 import { Badge } from '~/components/ui/badge'
 import {
   ChevronLeft,
   ChevronRight,
   CheckCircle,
-  Circle,
-  Clock,
-  FileText,
-  Film,
-  Link as LinkIcon,
   FileUp,
+  Link as LinkIcon,
   List,
-  ChevronDown,
-  ChevronRight as ChevronRightIcon,
   BookOpen,
-  Play,
-  AlertCircle,
   Save,
   Settings,
-  TriangleAlert,
   Undo2,
-  X,
 } from 'lucide-react'
 import AppHeader from '~/components/layout/app-header'
-import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '~/components/ui/alert-dialog'
-import EditorSkeleton from '~/components/editor/editor-skeleton'
+import { ContentTypeIcon, OutlineNav } from '~/components/learn/outline-nav'
+import { PageEditPanel } from '~/components/learn/page-edit-panel'
 import type { RichEditorHandle } from '~/components/editor/rich-editor'
 import { sendJson } from '~/lib/builder_save_queue'
 import type { SaveError } from '~/lib/save_queue'
 import { useUnsavedGuard } from '~/lib/unsaved_guard'
 import { isSafeLink, videoEmbed } from '~/lib/safe_url'
-
-// Editors only: learners never download Tiptap (06-07).
-const RichEditor = lazy(() => import('~/components/editor/rich-editor'))
 
 interface Course {
   id: number
@@ -130,13 +105,6 @@ function isBlankHtml(html: string): boolean {
   return !body.textContent?.trim() && !body.querySelector('img, iframe, hr, table')
 }
 
-/** « 3 éléments retirés : a, b, c » (S4: at most 5 labels, then « et {k} autre(s) »). */
-function removedSummary(labels: string[]): string {
-  const n = labels.length
-  const head = `${n} ${n > 1 ? 'éléments retirés' : 'élément retiré'} : ${labels.slice(0, 5).join(', ')}`
-  return n > 5 ? `${head} et ${n - 5} autre(s)` : head
-}
-
 export default function LearnCourse({
   course,
   modules,
@@ -151,9 +119,9 @@ export default function LearnCourse({
   appSettings,
   menus,
 }: Props) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true)
+  const [isSidebarOpen] = useState(true)
   const [expandedModules, setExpandedModules] = useState<Set<number>>(new Set())
-  const [startTime, setStartTime] = useState<number>(Date.now())
+  const [startTime] = useState<number>(Date.now())
 
   // S4: the shown page is edited in place; pageSource is the server's go-ahead.
   const editing =
@@ -166,7 +134,6 @@ export default function LearnCourse({
   const [status, setStatus] = useState<EditStatus>({ kind: 'idle' })
   const [removed, setRemoved] = useState<string[]>([])
   const [discardOpen, setDiscardOpen] = useState(false)
-  const discarded = useRef(false)
   const tokenRef = useRef<string | null>(null)
   const savedHtmlRef = useRef('')
   useUnsavedGuard(editing && dirty)
@@ -242,7 +209,6 @@ export default function LearnCourse({
   }
 
   const discardChanges = () => {
-    discarded.current = true
     editorRef.current?.setHTML(savedHtmlRef.current, { clearHistory: true })
     editorRef.current?.markSaved()
     // The conflict Alert is not dismissible (S4): only « Charger la dernière version » clears it.
@@ -314,32 +280,6 @@ export default function LearnCourse({
     }
   }
 
-  const getContentIcon = (type: string) => {
-    switch (type) {
-      case 'page':
-        return <FileText className="h-4 w-4" />
-      case 'video':
-        return <Film className="h-4 w-4" />
-      case 'link':
-        return <LinkIcon className="h-4 w-4" />
-      case 'file':
-        return <FileUp className="h-4 w-4" />
-      default:
-        return <FileText className="h-4 w-4" />
-    }
-  }
-
-  const getProgressIcon = (contentId: number) => {
-    const contentProgress = progressMap[contentId]
-    if (!contentProgress || contentProgress.status === 'not_started') {
-      return <Circle className="h-4 w-4 text-muted-foreground" />
-    } else if (contentProgress.status === 'completed') {
-      return <CheckCircle className="h-4 w-4 text-green-500" />
-    } else {
-      return <Play className="h-4 w-4 text-blue-500" />
-    }
-  }
-
   const getAllContents = (): CourseContent[] => {
     const allContents: CourseContent[] = []
     modules.forEach((module) => {
@@ -363,68 +303,6 @@ export default function LearnCourse({
 
   const getPreviousContent = (): CourseContent | null =>
     inOutline && currentIndex > 0 ? allContents[currentIndex - 1] : null
-
-  const renderModule = (module: CourseModule, depth: number = 0) => {
-    const isExpanded = expandedModules.has(module.id)
-    const children = module.children ?? []
-    const hasChildren = children.length > 0 || module.contents.length > 0
-
-    return (
-      <div key={module.id}>
-        <button
-          onClick={() => toggleModule(module.id)}
-          className="w-full flex items-center gap-2 p-2 hover:bg-accent rounded-md text-left"
-          style={{ paddingLeft: `${depth * 12 + 8}px` }}
-        >
-          {hasChildren && (
-            <span className="flex-shrink-0">
-              {isExpanded ? (
-                <ChevronDown className="h-4 w-4" />
-              ) : (
-                <ChevronRightIcon className="h-4 w-4" />
-              )}
-            </span>
-          )}
-          <BookOpen className="h-4 w-4 flex-shrink-0" />
-          <span className="flex-1 font-medium text-sm">{module.title}</span>
-        </button>
-
-        {isExpanded && (
-          <>
-            {module.contents.map((content) => (
-              <button
-                key={content.id}
-                onClick={() => handleContentClick(content.id)}
-                className={`w-full flex items-center gap-2 p-2 hover:bg-accent rounded-md text-left ${
-                  currentContent?.id === content.id
-                    ? 'bg-accent text-foreground [.dark_&]:text-[hsl(var(--background))]'
-                    : ''
-                }`}
-                style={{ paddingLeft: `${(depth + 1) * 12 + 8}px` }}
-              >
-                {getProgressIcon(content.id)}
-                {getContentIcon(content.contentType)}
-                <span className="flex-1 text-sm">{content.title}</span>
-                {content.estimatedTime && (
-                  // Muted grey fails contrast on the orange bg-accent of the current item (light and dark)
-                  <span
-                    className={`text-xs flex items-center gap-1 ${
-                      currentContent?.id === content.id ? '' : 'text-muted-foreground'
-                    }`}
-                  >
-                    <Clock className="h-3 w-3" />
-                    {content.estimatedTime}min
-                  </span>
-                )}
-              </button>
-            ))}
-
-            {children.map((child) => renderModule(child, depth + 1))}
-          </>
-        )}
-      </div>
-    )
-  }
 
   const nextContent = getNextContent()
   const previousContent = getPreviousContent()
@@ -451,7 +329,14 @@ export default function LearnCourse({
             </div>
 
             <div className="flex-1 overflow-y-auto p-2">
-              {modules.map((module) => renderModule(module))}
+              <OutlineNav
+                modules={modules}
+                expanded={expandedModules}
+                onToggle={toggleModule}
+                currentContentId={currentContent?.id}
+                progressMap={progressMap}
+                onContentClick={handleContentClick}
+              />
             </div>
 
             <div className="p-4 border-t">
@@ -473,7 +358,7 @@ export default function LearnCourse({
               <div className="flex items-center justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    {getContentIcon(currentContent.contentType)}
+                    <ContentTypeIcon type={currentContent.contentType} />
                     <h1 className="text-xl font-bold">{currentContent.title}</h1>
                     {!currentContent.isPublished && <Badge variant="secondary">Brouillon</Badge>}
                   </div>
@@ -566,88 +451,21 @@ export default function LearnCourse({
             ) : (
               <div className="p-8 max-w-4xl mx-auto">
                 {editing && (
-                  <>
-                    {removed.length > 0 && (
-                      <Alert showIcon={false} className="mb-4 pr-10">
-                        <TriangleAlert className="h-4 w-4" aria-hidden="true" />
-                        <AlertTitle>Contenu nettoyé à l'enregistrement</AlertTitle>
-                        <AlertDescription>
-                          {removedSummary(removed)}. La version enregistrée est affichée.
-                        </AlertDescription>
-                        <button
-                          type="button"
-                          onClick={() => setRemoved([])}
-                          className="absolute right-2 top-2 rounded-md p-1 opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          aria-label="Fermer le message"
-                        >
-                          <X className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </Alert>
-                    )}
-                    {status.kind === 'conflict' && (
-                      <Alert showIcon={false} className="mb-4 border-[hsl(var(--destructive))]">
-                        <AlertCircle className="h-4 w-4 text-destructive" aria-hidden="true" />
-                        <AlertTitle>Cette page a été modifiée ailleurs</AlertTitle>
-                        <AlertDescription>
-                          <p>
-                            Quelqu'un a enregistré une autre version depuis que vous l'avez ouverte.
-                            Vos modifications ne sont pas enregistrées : copiez-les si besoin, puis
-                            chargez la dernière version.
-                          </p>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="mt-3 font-normal"
-                            onClick={loadLatest}
-                          >
-                            Charger la dernière version
-                          </Button>
-                        </AlertDescription>
-                      </Alert>
-                    )}
-                    <Suspense fallback={<EditorSkeleton variant="full" />}>
-                      <RichEditor
-                        ref={editorRef}
-                        id="page-body"
-                        initialHtml={pageSource ?? ''}
-                        variant="full"
-                        ariaLabel="Contenu de la page"
-                        placeholder="Commencez à rédiger la page…"
-                        courseId={course.id}
-                        imageMaxMb={imageMaxMb}
-                        onDirtyChange={setDirty}
-                        onSaveShortcut={onSaveShortcut}
-                      />
-                    </Suspense>
-                    <AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}>
-                      <AlertDialogContent
-                        onCloseAutoFocus={(e) => {
-                          // The trigger is disabled once clean: focus the editor instead.
-                          if (!discarded.current) return
-                          discarded.current = false
-                          e.preventDefault()
-                          editorRef.current?.focus()
-                        }}
-                      >
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Annuler les modifications ?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            Les modifications faites depuis le dernier enregistrement seront
-                            perdues.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Continuer la modification</AlertDialogCancel>
-                          <AlertDialogAction
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                            onClick={discardChanges}
-                          >
-                            Annuler les modifications
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </>
+                  <PageEditPanel
+                    editorRef={editorRef}
+                    courseId={course.id}
+                    pageSource={pageSource ?? ''}
+                    imageMaxMb={imageMaxMb}
+                    removed={removed}
+                    onDismissRemoved={() => setRemoved([])}
+                    conflict={status.kind === 'conflict'}
+                    onLoadLatest={loadLatest}
+                    onDirtyChange={setDirty}
+                    onSaveShortcut={onSaveShortcut}
+                    discardOpen={discardOpen}
+                    onDiscardOpenChange={setDiscardOpen}
+                    onDiscard={discardChanges}
+                  />
                 )}
 
                 {!editing &&
