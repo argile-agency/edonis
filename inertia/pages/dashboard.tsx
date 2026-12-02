@@ -128,8 +128,7 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
                   <ActionCard
                     href="/admin/users"
                     icon={Users}
-                    tintClassName="bg-primary/10"
-                    iconClassName="text-primary"
+                    tone="primary"
                     title="Gérer les utilisateurs"
                     description="CRUD complet des utilisateurs"
                   />
@@ -137,8 +136,7 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
                   <ActionCard
                     href="/admin/courses"
                     icon={BookOpen}
-                    tintClassName="bg-blue-100 dark:bg-blue-900"
-                    iconClassName="text-blue-600 dark:text-blue-400"
+                    tone="info"
                     title="Gérer les cours"
                     description="Administration des cours et catégories"
                   />
@@ -151,8 +149,7 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
                   <ActionCard
                     href="/courses"
                     icon={BookOpen}
-                    tintClassName="bg-blue-100 dark:bg-blue-900"
-                    iconClassName="text-blue-600 dark:text-blue-400"
+                    tone="info"
                     title="Mes cours"
                     description="Cours que je gère"
                   />
@@ -161,8 +158,7 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
                     <ActionCard
                       href="/evaluations"
                       icon={ClipboardList}
-                      tintClassName="bg-purple-100 dark:bg-purple-900"
-                      iconClassName="text-purple-600 dark:text-purple-400"
+                      tone="primary"
                       title="Évaluations"
                       description="Travaux à corriger dans mes cours"
                     />
@@ -176,8 +172,7 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
                   <ActionCard
                     href="/courses/create"
                     icon={BookOpen}
-                    tintClassName="bg-green-100 dark:bg-green-900"
-                    iconClassName="text-green-600 dark:text-green-400"
+                    tone="success"
                     title="Créer un cours"
                     description="Nouveau cours"
                   />
@@ -185,8 +180,7 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
                   <ActionCard
                     href="/courses"
                     icon={BookOpen}
-                    tintClassName="bg-blue-100 dark:bg-blue-900"
-                    iconClassName="text-blue-600 dark:text-blue-400"
+                    tone="info"
                     title="Mes cours"
                     description="Gérer mes cours"
                   />
@@ -195,8 +189,7 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
                     <ActionCard
                       href="/evaluations"
                       icon={ClipboardList}
-                      tintClassName="bg-purple-100 dark:bg-purple-900"
-                      iconClassName="text-purple-600 dark:text-purple-400"
+                      tone="primary"
                       title="Évaluations"
                       description="Travaux à corriger dans mes cours"
                     />
@@ -210,8 +203,7 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
                   <ActionCard
                     href="/courses"
                     icon={BookOpen}
-                    tintClassName="bg-indigo-100 dark:bg-indigo-900"
-                    iconClassName="text-indigo-600 dark:text-indigo-400"
+                    tone="info"
                     title="Mes cours"
                     description="Accéder à mes cours (à venir)"
                   />
@@ -219,8 +211,7 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
                   <ActionCard
                     href="/grades"
                     icon={Award}
-                    tintClassName="bg-yellow-100 dark:bg-yellow-900"
-                    iconClassName="text-yellow-600 dark:text-yellow-400"
+                    tone="warning"
                     title="Mes notes"
                     description="Consulter mes résultats (à venir)"
                   />
