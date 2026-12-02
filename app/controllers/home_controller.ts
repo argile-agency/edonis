@@ -114,14 +114,14 @@ export default class HomeController {
         const instructorCourses = await Course.query()
           .where('instructor_id', user.id)
           .where('status', 'published')
-          .select('id', 'code', 'title', 'enrolled_count')
+          .select('id', 'code', 'title', 'enrolled_count', 'status')
 
         const myCourses = instructorCourses.map((course) => ({
           id: course.id,
           code: course.code,
           title: course.title,
           enrolledCount: course.enrolledCount || 0,
-          status: 'Actif',
+          status: course.status,
         }))
 
         // Travaux à corriger (simulé)
