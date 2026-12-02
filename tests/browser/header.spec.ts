@@ -391,4 +391,32 @@ test.group('Header (Phase 5.3)', (group) => {
       'false'
     )
   })
+
+  test('skip link shows on keyboard focus, brand name stays visually hidden (D-09)', async ({
+    visit,
+    assert,
+  }) => {
+    const page = await visit('/')
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await login(page, 'admin@edonis.test')
+
+    await page.keyboard.press('Tab')
+    await page.locator('header a[href="#main-content"]:focus').waitFor()
+    assert.equal(
+      String(await page.evaluate('document.activeElement && document.activeElement.textContent')),
+      'Aller au contenu principal'
+    )
+    const skipWidth = Number(
+      await page.evaluate('document.activeElement.getBoundingClientRect().width')
+    )
+    assert.isAbove(skipWidth, 1)
+
+    // The logo link's text span is the brand name: sr-only for logged-in users at every width
+    const brandWidth = String(
+      await page.evaluate(
+        'getComputedStyle(document.querySelector(\'header a[href="/"] span\')).width'
+      )
+    )
+    assert.equal(brandWidth, '1px')
+  })
 })
