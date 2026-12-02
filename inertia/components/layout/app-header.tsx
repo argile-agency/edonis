@@ -195,14 +195,7 @@ export default function AppHeader({ user, appSettings, menus }: Props) {
               />
             )}
             {/* sr-only rather than hidden so the link keeps its accessible name */}
-            <span
-              className={cn(
-                'text-lg font-bold',
-                user && 'sr-only sm:not-sr-only lg:sr-only xl:not-sr-only'
-              )}
-            >
-              {settings.appName}
-            </span>
+            <span className={cn('text-lg font-bold', user && 'sr-only')}>{settings.appName}</span>
           </Link>
 
           <nav
