@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback } from '~/components/ui/avatar'
 import { Users, BookOpen, ClipboardList, Award, Info } from 'lucide-react'
 import AppHeader from '~/components/layout/app-header'
 import AppFooter from '~/components/layout/app-footer'
+import { roleLabel, roleBadgeVariant } from '~/lib/roles'
 
 interface Role {
   id: number
@@ -61,7 +62,7 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
 
   return (
     <>
-      <Head title="Dashboard" />
+      <Head title="Tableau de bord" />
 
       <div className="min-h-screen bg-background flex flex-col">
         {/* Header */}
@@ -77,7 +78,7 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
                 </AvatarFallback>
               </Avatar>
               <div>
-                <h1 className="text-2xl font-bold">Bienvenue, {user.fullName || 'Utilisateur'}</h1>
+                <h1 className="text-3xl font-bold">Bienvenue, {user.fullName || 'Utilisateur'}</h1>
                 <p className="text-sm text-muted-foreground">{user.email}</p>
               </div>
             </div>
@@ -110,8 +111,8 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
             <CardContent>
               <div className="flex flex-wrap gap-2">
                 {user.roles.map((role) => (
-                  <Badge key={role.id} variant="default">
-                    {role.name}
+                  <Badge key={role.id} variant={roleBadgeVariant(role.slug)}>
+                    {roleLabel(role.slug)}
                   </Badge>
                 ))}
               </div>
@@ -120,7 +121,7 @@ export default function Dashboard({ user, canViewEvaluations, auth, appSettings,
 
           {/* Quick Actions */}
           <div className="mb-8">
-            <h2 className="text-lg font-semibold mb-4">Actions rapides</h2>
+            <h2 className="text-xl font-bold mb-4">Actions rapides</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {/* Admin Only */}
               {isAdmin && (

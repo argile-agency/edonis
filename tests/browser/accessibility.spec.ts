@@ -133,6 +133,21 @@ test.group('Accessibility', (group) => {
     assert.equal(critical.length, 0, `Found ${critical.length} critical/serious a11y violations`)
   })
 
+  test('dashboard in dark mode has no critical a11y violations', async ({ visit, assert }) => {
+    const page = await visit('/login')
+    await page.locator('input[type="email"]').fill('admin@edonis.test')
+    await page.locator('input[type="password"]').fill('password')
+    await Promise.all([
+      page.waitForURL('**/dashboard', { timeout: 5000 }),
+      page.locator('button[type="submit"]').click(),
+    ])
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.reload()
+    await page.locator('h1:has-text("Bienvenue")').waitFor()
+    assert.isTrue(await page.evaluate('document.documentElement.classList.contains("dark")'))
+    await assertNoSeriousViolations(page, assert, 'Dashboard dark')
+  })
+
   test('profile page has no critical a11y violations', async ({ visit, assert }) => {
     // Login first
     const page = await visit('/login')

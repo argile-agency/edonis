@@ -50,7 +50,7 @@ test.group('Navigation', (group) => {
 
     // Should see dashboard content - use more specific selector to avoid ambiguity
     // The welcome message h1 is inside the user info section with class text-2xl
-    await page.assertExists('h1.text-2xl:has-text("Bienvenue")')
+    await page.assertExists('h1:has-text("Bienvenue")')
     await page.assertExists('header')
   })
 
