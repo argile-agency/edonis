@@ -32,6 +32,7 @@ import {
 import AppLayout from '~/components/layout/app-layout'
 import { OutlineRow } from '~/components/builder/builder-row'
 import { CourseEditor } from '~/components/builder/course-editor'
+import { courseStatusLabel, courseStatusVariant } from '~/lib/course_status'
 import { buildRows, type BuilderContent, type BuilderSection } from '~/lib/builder_tree'
 
 interface Instructor {
@@ -120,26 +121,6 @@ export default function ShowCourse({
       else next.add(id)
       return next
     })
-
-  // Theme badge variants: the raw green/yellow fills failed WCAG AA with white text
-  const getStatusVariant = (status: string) => {
-    switch (status) {
-      case 'published':
-        return 'success'
-      case 'draft':
-        return 'warning'
-      case 'archived':
-        return 'secondary'
-      default:
-        return 'outline'
-    }
-  }
-
-  const statusLabels: Record<string, string> = {
-    draft: 'Brouillon',
-    published: 'Publié',
-    archived: 'Archivé',
-  }
 
   const formatDate = (date: string | null) => {
     if (!date) return 'Non défini'
@@ -257,8 +238,8 @@ export default function ShowCourse({
           <div className="flex items-start justify-between mb-4">
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
-                <Badge variant={getStatusVariant(course.status)}>
-                  {statusLabels[course.status] ?? course.status}
+                <Badge variant={courseStatusVariant(course.status)}>
+                  {courseStatusLabel(course.status)}
                 </Badge>
                 <span className="text-sm text-muted-foreground">{course.code}</span>
               </div>
@@ -460,7 +441,7 @@ export default function ShowCourse({
                               <p className="font-medium">{perm.user.fullName}</p>
                               <p className="text-xs text-muted-foreground">{perm.roleInCourse}</p>
                             </div>
-                            <Badge variant="outline" className="text-xs">
+                            <Badge variant="soft-primary" size="sm">
                               {perm.permissionLevel}
                             </Badge>
                           </div>

@@ -11,6 +11,8 @@ import {
   CardTitle,
 } from '~/components/ui/card'
 import { Badge } from '~/components/ui/badge'
+import { EmptyState } from '~/components/ui/empty-state'
+import { courseStatusLabel, courseStatusVariant } from '~/lib/course_status'
 import {
   Select,
   SelectContent,
@@ -129,23 +131,10 @@ export default function CoursesIndex({
     router.get('/courses', newFilters, { preserveState: true })
   }
 
-  // Theme badge variants: the raw green/yellow fills failed WCAG AA with white text
-  const getStatusVariant = (status: string) => {
-    switch (status) {
-      case 'published':
-        return 'success'
-      case 'draft':
-        return 'warning'
-      case 'archived':
-        return 'secondary'
-      default:
-        return 'outline'
-    }
-  }
-
   const canCreateCourse = auth.user.roles.some((role) =>
     ['admin', 'manager', 'teacher'].includes(role.slug)
   )
+  const hasFilters = Boolean(filters.search || filters.status || filters.category)
 
   return (
     <>
@@ -158,12 +147,12 @@ export default function CoursesIndex({
             <p className="text-muted-foreground mt-2">Parcourez et gérez vos cours</p>
           </div>
           {canCreateCourse && (
-            <Link href="/courses/create">
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
+            <Button asChild className="font-bold">
+              <Link href="/courses/create">
+                <Plus aria-hidden="true" />
                 Nouveau cours
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           )}
         </div>
 
@@ -172,16 +161,14 @@ export default function CoursesIndex({
           <CardContent className="pt-6">
             <form onSubmit={handleSearch} className="flex gap-4">
               <div className="flex-1">
-                <div className="relative">
-                  <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    type="text"
-                    placeholder="Rechercher un cours..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="pl-10"
-                  />
-                </div>
+                <Input
+                  type="text"
+                  leftElement={<Search className="h-4 w-4" />}
+                  aria-label="Rechercher un cours"
+                  placeholder="Rechercher un cours..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
               </div>
               <Select value={status} onValueChange={(value) => handleFilterChange('status', value)}>
                 <SelectTrigger className="w-[180px]" aria-label="Filtrer par statut">
@@ -219,24 +206,31 @@ export default function CoursesIndex({
 
         {/* Courses Grid */}
         {courses.data.length === 0 ? (
-          <Card>
-            <CardContent className="py-12 text-center">
-              <Book className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Aucun cours trouvé</h3>
-              <p className="text-muted-foreground">
-                {filters.search || filters.status || filters.category
-                  ? 'Essayez de modifier vos filtres'
-                  : 'Commencez par créer votre premier cours'}
-              </p>
-            </CardContent>
-          </Card>
+          <EmptyState
+            icon={Book}
+            title="Aucun cours trouvé"
+            description={
+              hasFilters
+                ? 'Essayez de modifier vos filtres'
+                : 'Commencez par créer votre premier cours'
+            }
+            action={
+              canCreateCourse && !hasFilters ? (
+                <Button asChild className="font-bold">
+                  <Link href="/courses/create">Nouveau cours</Link>
+                </Button>
+              ) : undefined
+            }
+          />
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {courses.data.map((course) => (
-              <Card key={course.id} className="flex flex-col hover:shadow-lg transition-shadow">
+              <Card key={course.id} variant="interactive" className="flex flex-col">
                 <CardHeader>
                   <div className="flex justify-between items-start mb-2">
-                    <Badge variant={getStatusVariant(course.status)}>{course.status}</Badge>
+                    <Badge variant={courseStatusVariant(course.status)}>
+                      {courseStatusLabel(course.status)}
+                    </Badge>
                     <span className="text-sm text-muted-foreground">{course.code}</span>
                   </div>
                   <CardTitle className="line-clamp-2">{course.title}</CardTitle>
@@ -259,16 +253,14 @@ export default function CoursesIndex({
                     <div className="text-muted-foreground">
                       Instructeur: {course.instructor.fullName}
                     </div>
-                    {course.category && <Badge variant="outline">{course.category}</Badge>}
+                    {course.category && <Badge variant="soft-primary">{course.category}</Badge>}
                     {course.level && <Badge variant="outline">{course.level}</Badge>}
                   </div>
                 </CardContent>
                 <CardFooter>
-                  <Link href={`/courses/${course.id}`} className="w-full">
-                    <Button variant="outline" className="w-full">
-                      Voir le cours
-                    </Button>
-                  </Link>
+                  <Button asChild variant="outline" className="w-full font-normal">
+                    <Link href={`/courses/${course.id}`}>Voir le cours</Link>
+                  </Button>
                 </CardFooter>
               </Card>
             ))}
@@ -282,6 +274,8 @@ export default function CoursesIndex({
               <Button
                 key={page}
                 variant={page === courses.meta.currentPage ? 'default' : 'outline'}
+                className={page === courses.meta.currentPage ? undefined : 'font-normal'}
+                aria-current={page === courses.meta.currentPage ? 'page' : undefined}
                 onClick={() =>
                   router.get('/courses', { ...filters, page }, { preserveState: true })
                 }

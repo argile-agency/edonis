@@ -17,13 +17,9 @@ type StatusBadgeProps = {
 export function StatusBadge({ variant, children }: StatusBadgeProps) {
   switch (variant) {
     case 'draft':
-      return (
-        <span className="rounded bg-yellow-100 px-2 py-1 text-xs text-yellow-800">{children}</span>
-      )
+      return <Badge variant="soft-warning">{children}</Badge>
     case 'hidden':
-      return (
-        <span className="rounded bg-orange-100 px-2 py-1 text-xs text-orange-800">{children}</span>
-      )
+      return <Badge variant="soft-accent">{children}</Badge>
     case 'due-soon':
       // D-15: tint, border and icon carry the warning; the text stays text-foreground (contrast).
       return (

@@ -594,4 +594,29 @@ test.group('Accessibility', (group) => {
     await page.waitForFunction('document.activeElement?.id === "main-content"')
     assert.equal(await page.evaluate('document.activeElement.id'), 'main-content')
   })
+
+  test('courses page in dark mode has no critical a11y violations', async ({ visit, assert }) => {
+    const page = await visit('/')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await loginAs(page, 'student@edonis.test')
+    await page.goto('/courses')
+    await page.getByRole('heading', { name: 'Cours', level: 1 }).waitFor()
+    assert.isTrue(await page.evaluate('document.documentElement.classList.contains("dark")'))
+
+    await assertNoSeriousViolations(page, assert, 'Courses dark')
+  })
+
+  test('student course page in dark mode has no critical a11y violations', async ({
+    visit,
+    assert,
+  }) => {
+    const page = await visit('/')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await loginAs(page, 'student@edonis.test')
+    await page.goto('/courses/1')
+    await page.getByRole('heading', { level: 1 }).first().waitFor()
+    assert.isTrue(await page.evaluate('document.documentElement.classList.contains("dark")'))
+
+    await assertNoSeriousViolations(page, assert, 'Student course page dark')
+  })
 })
