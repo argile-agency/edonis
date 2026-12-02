@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v0.1
 milestone_name: milestone
-status: "Phase 3.2 executing: plans 01-04 done, next plan 05"
-stopped_at: Phase 3.2 plan 04 complete, checkpoint 1b approved 2026-12-02
+status: "Phase 3.2 executing: plans 01-05 done, next plan 06"
+stopped_at: Phase 3.2 plan 05 complete, checkpoint 2a approved 2026-12-02
 last_updated: "2026-12-02T12:00:00.000Z"
 last_activity: 2026-12-02
 progress:
   total_phases: 22
   completed_phases: 9
   total_plans: 85
-  completed_plans: 79
+  completed_plans: 80
   percent: 41
 ---
 
@@ -21,7 +21,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-03)
 
 **Core value:** Easy course creation with demonstrable AI governance (renamed 2026-10-31; Moodle import moved to v2)
-**Current focus:** Phase 3.2 — refonte visuelle (executing, next plan 05 = batch 2a)
+**Current focus:** Phase 3.2 — refonte visuelle (executing, next plan 06 = batch 2b)
 
 ## Milestones (realigned 2026-10-31, see `RECONCILIATION-2026-10-31.md`)
 
@@ -34,12 +34,12 @@ See: .planning/PROJECT.md (updated 2026-02-03)
 
 ## Current Position
 
-Phase: 3.2 (refonte visuelle) — executing, plans 01-04 done (checkpoint 1a approved, row 4 refused → --destructive-fill; checkpoint 1b approved, all 11 rows), next plan 05
+Phase: 3.2 (refonte visuelle) — executing, plans 01-05 done (checkpoint 1a approved, row 4 refused → --destructive-fill; checkpoint 1b approved, all 11 rows; checkpoint 2a approved, all 14 rows), next plan 06
 Plan: —
-Status: Phase 3.2 executing (4/13 plans)
+Status: Phase 3.2 executing (5/13 plans)
 Last activity: 2026-12-02
 
-Next recommended run: `/gsd-execute-phase 3.2` (resumes at plan 05 = batch 2a: login, register, home; S-1 helper; owner checkpoint). Destructive fills stay on `--destructive-fill` (owner refusal at 1a, 82d0b76): since plan 04 (`@theme inline`, e50e7b8) the three hand-written rules `.bg-destructive`, `.bg-destructive/90`, `.hover:bg-destructive/90` in app.css `@layer utilities` keep them there; do not delete them, and do not use `bg-destructive` for a tint (use `/5`, `/10`, which read `--destructive`). Plan 04 open notes: 2FA challenge page not captured; no axe run with an open menu; the focused skip link covers « Tableau de bord » in the header. Also fixed during execution: `/courses/:id/outline` 500 (2e75972).
+Next recommended run: `/gsd-execute-phase 3.2` (resumes at plan 06 = batch 2b: course catalogue, course page, learner view; reuse the S-1 helper `inertia/lib/course_status.ts`; owner checkpoint). Destructive fills stay on `--destructive-fill` (owner refusal at 1a, 82d0b76): since plan 04 (`@theme inline`, e50e7b8) the three hand-written rules `.bg-destructive`, `.bg-destructive/90`, `.hover:bg-destructive/90` in app.css `@layer utilities` keep them there; do not delete them, and do not use `bg-destructive` for a tint (use `/5`, `/10`, which read `--destructive`). Plan 04 open notes: 2FA challenge page not captured; no axe run with an open menu; the focused skip link covers « Tableau de bord » in the header. Also fixed during execution: `/courses/:id/outline` 500 (2e75972). Plan 05 (batch 2a, bdcffe7, ce959fe, 8705fa8): login/register carry the header, h1 and linked field errors; home gets Progress, soft badges, S-1 status, interactive cards; the teacher home block now gets the real course status (was hard-coded « Actif »). Gates: unit+functional 729/729, browser 129/129. Open: login/register server errors still in English (todo).
 
 Phase 3 complete on 2026-11-28: 6/6 plans, owner checkpoint « approved » (teacher card hiding kept), review CR-01 + WR-01/02/03/05 fixed (12-month contact purge in nightly trash:purge, guest messages deleted with the account e-mail, background SMTP send, bounded integer query params, no real mail in specs), manager card wording fixed; verification human_needed (proxy IP, production SMTP, CI a11y). EVAL-01..03 and CONTACT-01..03 complete. Unit+functional 729/729.
 
