@@ -17,6 +17,7 @@ import {
   Target,
 } from 'lucide-react'
 import AppLayout from '~/components/layout/app-layout'
+import { EmptyState } from '~/components/ui/empty-state'
 
 interface Course {
   id: number
@@ -55,6 +56,7 @@ interface Props {
   course: Course
   modules: CourseModule[]
   progressMap: Record<number, ContentProgress>
+  canEdit: boolean
   auth: {
     user: any
   }
@@ -66,6 +68,7 @@ export default function CourseOutline({
   course,
   modules,
   progressMap,
+  canEdit,
   auth,
   appSettings,
   menus,
@@ -90,9 +93,9 @@ export default function CourseOutline({
     if (!progress || progress.status === 'not_started') {
       return <Circle className="h-5 w-5 text-muted-foreground" />
     } else if (progress.status === 'completed') {
-      return <CheckCircle className="h-5 w-5 text-green-500" />
+      return <CheckCircle className="h-5 w-5 text-success" />
     } else {
-      return <Play className="h-5 w-5 text-blue-500" />
+      return <Play className="h-5 w-5 text-info" />
     }
   }
 
@@ -150,14 +153,14 @@ export default function CourseOutline({
       href={`/courses/${course.id}/learn?content=${content.id}`}
       className="block"
     >
-      <div className="flex items-center gap-3 p-3 hover:bg-accent rounded-lg transition-colors border mb-2">
+      <div className="flex items-center gap-3 p-3 hover:bg-muted rounded-lg transition-colors border mb-2">
         {getProgressIcon(content.id)}
         {getContentIcon(content.contentType)}
         <div className="flex-1">
           <div className="flex items-center gap-2">
             <h4 className="font-medium">{content.title}</h4>
             {content.completionRequired && (
-              <Badge variant="outline" className="text-xs">
+              <Badge variant="soft-primary" size="sm">
                 Requis
               </Badge>
             )}
@@ -194,8 +197,7 @@ export default function CourseOutline({
               <BookOpen className="h-5 w-5" />
               <h3 className="text-lg font-semibold">{module.title}</h3>
               {module.estimatedTime && (
-                <Badge variant="outline">
-                  <Clock className="h-3 w-3 mr-1" />
+                <Badge variant="outline" icon={<Clock className="h-3 w-3" aria-hidden="true" />}>
                   {module.estimatedTime}min
                 </Badge>
               )}
@@ -320,15 +322,20 @@ export default function CourseOutline({
 
         {/* Course Content Outline */}
         <div>
-          <h2 className="text-2xl font-bold mb-6">Contenu du cours</h2>
+          <h2 className="text-xl font-bold mb-6">Contenu du cours</h2>
           {modules.length === 0 ? (
-            <Card>
-              <CardContent className="py-12 text-center">
-                <BookOpen className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                <h3 className="text-lg font-semibold mb-2">Aucun contenu disponible</h3>
-                <p className="text-muted-foreground">Ce cours ne contient pas encore de contenu</p>
-              </CardContent>
-            </Card>
+            <EmptyState
+              icon={BookOpen}
+              title="Aucun contenu disponible"
+              description="Ce cours ne contient pas encore de contenu"
+              action={
+                canEdit ? (
+                  <Button asChild className="font-bold">
+                    <Link href={`/courses/${course.id}/builder`}>Ajouter du contenu</Link>
+                  </Button>
+                ) : undefined
+              }
+            />
           ) : (
             <div>{modules.map((module) => renderModule(module))}</div>
           )}

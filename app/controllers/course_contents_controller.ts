@@ -243,6 +243,7 @@ export default class CourseContentsController {
       course: course.serialize(),
       modules: course.modules.map((m) => m.serialize()),
       progressMap: Object.fromEntries(progressMap.entries()),
+      canEdit: await bouncer.with('CoursePolicy').allows('edit', course),
     })
   }
 
