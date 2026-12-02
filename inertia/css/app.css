@@ -52,6 +52,8 @@
   /* Destructive - Clear but not alarming */
   --destructive: 0 70% 44%;
   --destructive-foreground: 0 0% 100%;
+  /* Solid destructive fills (bg-destructive); white text 6.08:1 */
+  --destructive-fill: 0 70% 44%;
 
   /* Info - Calm blue for guidance */
   --info: 210 80% 40%;
@@ -105,8 +107,11 @@
   --warning-foreground: 20 20% 10%;
   --warning-strong: 38 90% 55%;
 
+  /* Red text stays light; fills keep a deeper red with white text (owner refusal of Q5, 1a) */
   --destructive: 0 80% 68%;
-  --destructive-foreground: 20 15% 10%;
+  --destructive-foreground: 0 0% 100%;
+  /* White on fill 5.14:1, hover /90 5.80+:1; fill vs background/card/popover >= 3.05:1 */
+  --destructive-fill: 0 60% 50%;
 
   --info: 210 80% 65%;
   --info-foreground: 20 15% 10%;
@@ -231,10 +236,10 @@ html [data-sonner-toaster][data-sonner-theme='light'] {
     background-color: hsl(var(--secondary) / 0.8);
   }
   .bg-destructive {
-    background-color: hsl(var(--destructive));
+    background-color: hsl(var(--destructive-fill));
   }
   .bg-destructive\/90 {
-    background-color: hsl(var(--destructive) / 0.9);
+    background-color: hsl(var(--destructive-fill) / 0.9);
   }
   .bg-destructive\/10 {
     background-color: hsl(var(--destructive) / 0.1);
@@ -284,7 +289,7 @@ html [data-sonner-toaster][data-sonner-theme='light'] {
     background-color: hsl(var(--secondary) / 0.8);
   }
   .hover\:bg-destructive\/90:hover {
-    background-color: hsl(var(--destructive) / 0.9);
+    background-color: hsl(var(--destructive-fill) / 0.9);
   }
   .hover\:bg-accent:hover {
     background-color: hsl(var(--accent));

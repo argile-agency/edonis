@@ -165,6 +165,8 @@ Variants that fail WCAG AA must not be used on new screens until the « Refonte 
 | Avatar                      | `status`                            | not colour: `aria-label` on a role-less span (axe `aria-prohibited-attr`) | fixed in 3.2: dot `aria-hidden`, `sr-only` « Statut : … »                               |
 | StatCard                    | `text-yellow-600` / `text-gray-600` | 2.83:1 light / 2.20:1 dark (admin courses)                                | open (admin courses batch)                                                              |
 
+**Destructive fills.** Red text uses `--destructive` (light red in dark). Solid red fills (`bg-destructive`, `hover:bg-destructive/90`) use `--destructive-fill`, a deeper red, with white `--destructive-foreground` in both themes: 6.08:1 light (hover 5.27), 5.14:1 dark (hover 5.80 or more); the fill is 3.05:1 or more against dark surfaces. The owner chose white text on dark-mode delete buttons (checkpoint 1a).
+
 **Warning text.** `--warning` stays a fill colour (icons, borders, `bg-warning` with dark text on it): it is 2.05:1 on the light background, an accepted exception only where the state is also given in text. Text in a warning colour always uses `--warning-strong` through `text-warning-strong` (7.29 light, 8.72 dark on the background; 6.77 / 7.27 on a warning tint).
 
 Nine variants no product page used were fixed in 3.1 (Badge `accent`, `soft-warning`, `soft-destructive`, `soft-info`, `soft-accent`; Button `accent`, `soft-warning`, `soft-destructive`, `soft-info`). Since 3.2 `dark:` follows the site theme (`@custom-variant dark` on `.dark` in `app.css`), not the OS. The 3.1 `[.dark_&]:` accent overrides stay: a generated `dark:` utility loses to a hand-written one at equal specificity.

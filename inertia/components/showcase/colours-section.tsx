@@ -9,7 +9,7 @@ const SWATCHES = [
   { name: 'Accent', token: '--accent', className: 'bg-accent' },
   { name: 'Succès', token: '--success', className: 'bg-success' },
   { name: 'Avertissement', token: '--warning', className: 'bg-warning' },
-  { name: 'Danger', token: '--destructive', className: 'bg-destructive' },
+  { name: 'Danger', token: '--destructive-fill', className: 'bg-destructive' },
   { name: 'Information', token: '--info', className: 'bg-info' },
 ]
 
