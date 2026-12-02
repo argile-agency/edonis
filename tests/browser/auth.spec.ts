@@ -9,7 +9,7 @@ test.group('Authentication', (group) => {
 
     await page.assertExists('input[type="email"]')
     await page.assertExists('input[type="password"]')
-    await page.assertTextContains('h2', 'Edonis LMS')
+    await page.assertTextContains('h1', 'Edonis LMS')
   })
 
   test('can login with valid credentials', async ({ visit }) => {
@@ -45,7 +45,7 @@ test.group('Authentication', (group) => {
     const page = await visit('/login')
 
     // Click link and wait for navigation
-    const link = page.locator('a[href="/register"]')
+    const link = page.locator('form a[href="/register"]')
     await link.click()
     await page.waitForURL('**/register', { timeout: 5000 })
 

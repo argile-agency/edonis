@@ -87,6 +87,26 @@ test.group('Accessibility', (group) => {
     assert.equal(critical.length, 0, `Found ${critical.length} critical/serious a11y violations`)
   })
 
+  test('login page in dark mode has no critical a11y violations', async ({ visit, assert }) => {
+    const page = await visit('/login')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.goto('/login')
+    await page.getByRole('heading', { name: 'Edonis LMS', level: 1 }).waitFor()
+    assert.isTrue(await page.evaluate('document.documentElement.classList.contains("dark")'))
+
+    await assertNoSeriousViolations(page, assert, 'Login dark')
+  })
+
+  test('register page in dark mode has no critical a11y violations', async ({ visit, assert }) => {
+    const page = await visit('/register')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.goto('/register')
+    await page.getByRole('heading', { name: 'Edonis LMS', level: 1 }).waitFor()
+    assert.isTrue(await page.evaluate('document.documentElement.classList.contains("dark")'))
+
+    await assertNoSeriousViolations(page, assert, 'Register dark')
+  })
+
   test('dashboard has no critical a11y violations', async ({ visit, assert }) => {
     // Login first
     const page = await visit('/login')

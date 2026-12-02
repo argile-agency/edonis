@@ -1,5 +1,6 @@
-import { Head, Link, useForm } from '@inertiajs/react'
-import { FormEvent, useState } from 'react'
+import { Head, Link, useForm, usePage } from '@inertiajs/react'
+import { type ComponentProps, FormEvent, useState } from 'react'
+import AppHeader from '~/components/layout/app-header'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
@@ -45,6 +46,9 @@ function GitHubIcon({ className }: { className?: string }) {
   )
 }
 
+type HeaderProps = ComponentProps<typeof AppHeader>
+type SharedProps = { appSettings: HeaderProps['appSettings']; menus: HeaderProps['menus'] }
+
 export default function Register() {
   const { data, setData, post, processing, errors } = useForm({
     fullName: '',
@@ -55,6 +59,7 @@ export default function Register() {
   })
   const [showPassword, setShowPassword] = useState(false)
   const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false)
+  const { appSettings, menus } = usePage<SharedProps>().props
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -65,205 +70,238 @@ export default function Register() {
     <>
       <Head title="Inscription" />
 
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-md w-full space-y-8">
-          {/* Logo et titre */}
-          <div className="text-center">
-            <div className="mx-auto h-16 w-16 bg-primary rounded-full flex items-center justify-center">
-              <BookOpen className="h-10 w-10 text-primary-foreground" />
+      <div className="min-h-screen flex flex-col bg-background">
+        <AppHeader user={null} appSettings={appSettings} menus={menus} />
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-muted"
+        >
+          <div className="max-w-md w-full space-y-8">
+            {/* Logo et titre */}
+            <div className="text-center">
+              <div className="mx-auto h-16 w-16 bg-primary rounded-full flex items-center justify-center">
+                <BookOpen className="h-10 w-10 text-primary-foreground" />
+              </div>
+              <h1 className="mt-6 text-3xl font-bold">Edonis LMS</h1>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Créez votre compte pour accéder aux cours
+              </p>
             </div>
-            <h2 className="mt-6 text-3xl font-extrabold text-gray-900 dark:text-gray-200">
-              Edonis LMS
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Créez votre compte pour accéder aux cours
-            </p>
-          </div>
 
-          {/* Formulaire */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Inscription</CardTitle>
-              <CardDescription>Créez votre compte en quelques étapes</CardDescription>
-            </CardHeader>
-            <form onSubmit={handleSubmit}>
-              <CardContent className="space-y-4">
-                {/* Nom complet */}
-                <div className="space-y-2">
-                  <Label htmlFor="fullName">Nom complet</Label>
-                  <Input
-                    type="text"
-                    id="fullName"
-                    value={data.fullName}
-                    onChange={(e) => setData('fullName', e.target.value)}
-                    placeholder="Jean Dupont"
-                    required
-                  />
-                  {errors.fullName && <p className="text-sm text-destructive">{errors.fullName}</p>}
-                </div>
-
-                {/* Email */}
-                <div className="space-y-2">
-                  <Label htmlFor="email">Adresse email</Label>
-                  <Input
-                    type="email"
-                    id="email"
-                    value={data.email}
-                    onChange={(e) => setData('email', e.target.value)}
-                    placeholder="vous@example.com"
-                    required
-                  />
-                  {errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
-                </div>
-
-                {/* Mot de passe */}
-                <div className="space-y-2">
-                  <Label htmlFor="password">Mot de passe</Label>
-                  <div className="relative">
+            {/* Formulaire */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Inscription</CardTitle>
+                <CardDescription>Créez votre compte en quelques étapes</CardDescription>
+              </CardHeader>
+              <form onSubmit={handleSubmit}>
+                <CardContent className="space-y-4">
+                  {/* Nom complet */}
+                  <div className="space-y-2">
+                    <Label htmlFor="fullName">Nom complet</Label>
                     <Input
-                      type={showPassword ? 'text' : 'password'}
-                      id="password"
-                      value={data.password}
-                      onChange={(e) => setData('password', e.target.value)}
-                      placeholder="••••••••"
+                      type="text"
+                      id="fullName"
+                      aria-describedby={errors.fullName ? 'fullName-error' : undefined}
+                      aria-invalid={errors.fullName ? true : undefined}
+                      value={data.fullName}
+                      onChange={(e) => setData('fullName', e.target.value)}
+                      placeholder="Jean Dupont"
                       required
-                      className="pr-10"
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setShowPassword(!showPassword)}
-                      aria-label={
-                        showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
-                      }
-                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4 text-muted-foreground" />
-                      ) : (
-                        <Eye className="h-4 w-4 text-muted-foreground" />
-                      )}
-                    </Button>
+                    {errors.fullName && (
+                      <p id="fullName-error" className="text-sm text-destructive">
+                        {errors.fullName}
+                      </p>
+                    )}
                   </div>
-                  <p className="text-xs text-muted-foreground">Minimum 8 caractères</p>
-                  {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
-                </div>
 
-                {/* Confirmation mot de passe */}
-                <div className="space-y-2">
-                  <Label htmlFor="password_confirmation">Confirmer le mot de passe</Label>
-                  <div className="relative">
+                  {/* Email */}
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Adresse email</Label>
                     <Input
-                      type={showPasswordConfirmation ? 'text' : 'password'}
-                      id="password_confirmation"
-                      value={data.password_confirmation}
-                      onChange={(e) => setData('password_confirmation', e.target.value)}
-                      placeholder="••••••••"
+                      type="email"
+                      id="email"
+                      aria-describedby={errors.email ? 'email-error' : undefined}
+                      aria-invalid={errors.email ? true : undefined}
+                      value={data.email}
+                      onChange={(e) => setData('email', e.target.value)}
+                      placeholder="vous@example.com"
                       required
-                      className="pr-10"
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setShowPasswordConfirmation(!showPasswordConfirmation)}
-                      aria-label={
-                        showPasswordConfirmation
-                          ? 'Masquer la confirmation du mot de passe'
-                          : 'Afficher la confirmation du mot de passe'
-                      }
-                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                    >
-                      {showPasswordConfirmation ? (
-                        <EyeOff className="h-4 w-4 text-muted-foreground" />
-                      ) : (
-                        <Eye className="h-4 w-4 text-muted-foreground" />
-                      )}
-                    </Button>
+                    {errors.email && (
+                      <p id="email-error" className="text-sm text-destructive">
+                        {errors.email}
+                      </p>
+                    )}
                   </div>
-                  {errors.password_confirmation && (
-                    <p className="text-sm text-destructive">{errors.password_confirmation}</p>
+
+                  {/* Mot de passe */}
+                  <div className="space-y-2">
+                    <Label htmlFor="password">Mot de passe</Label>
+                    <div className="relative">
+                      <Input
+                        type={showPassword ? 'text' : 'password'}
+                        id="password"
+                        aria-describedby={errors.password ? 'password-error' : undefined}
+                        aria-invalid={errors.password ? true : undefined}
+                        value={data.password}
+                        onChange={(e) => setData('password', e.target.value)}
+                        placeholder="••••••••"
+                        required
+                        className="pr-10"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setShowPassword(!showPassword)}
+                        aria-label={
+                          showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+                        }
+                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4 text-muted-foreground" />
+                        ) : (
+                          <Eye className="h-4 w-4 text-muted-foreground" />
+                        )}
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Minimum 8 caractères</p>
+                    {errors.password && (
+                      <p id="password-error" className="text-sm text-destructive">
+                        {errors.password}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Confirmation mot de passe */}
+                  <div className="space-y-2">
+                    <Label htmlFor="password_confirmation">Confirmer le mot de passe</Label>
+                    <div className="relative">
+                      <Input
+                        type={showPasswordConfirmation ? 'text' : 'password'}
+                        id="password_confirmation"
+                        aria-describedby={
+                          errors.password_confirmation ? 'password_confirmation-error' : undefined
+                        }
+                        aria-invalid={errors.password_confirmation ? true : undefined}
+                        value={data.password_confirmation}
+                        onChange={(e) => setData('password_confirmation', e.target.value)}
+                        placeholder="••••••••"
+                        required
+                        className="pr-10"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setShowPasswordConfirmation(!showPasswordConfirmation)}
+                        aria-label={
+                          showPasswordConfirmation
+                            ? 'Masquer la confirmation du mot de passe'
+                            : 'Afficher la confirmation du mot de passe'
+                        }
+                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      >
+                        {showPasswordConfirmation ? (
+                          <EyeOff className="h-4 w-4 text-muted-foreground" />
+                        ) : (
+                          <Eye className="h-4 w-4 text-muted-foreground" />
+                        )}
+                      </Button>
+                    </div>
+                    {errors.password_confirmation && (
+                      <p id="password_confirmation-error" className="text-sm text-destructive">
+                        {errors.password_confirmation}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Conditions d'utilisation */}
+                  <div className="flex items-start space-x-2">
+                    <Checkbox
+                      id="terms"
+                      aria-describedby={errors.termsAccepted ? 'terms-error' : undefined}
+                      aria-invalid={errors.termsAccepted ? true : undefined}
+                      checked={data.termsAccepted}
+                      onCheckedChange={(checked) => setData('termsAccepted', checked === true)}
+                      required
+                    />
+                    <Label
+                      htmlFor="terms"
+                      className="text-sm font-normal leading-relaxed cursor-pointer"
+                    >
+                      J'accepte les{' '}
+                      <Link href="/privacy" className="text-primary hover:underline">
+                        conditions d'utilisation
+                      </Link>{' '}
+                      et la{' '}
+                      <Link href="/privacy" className="text-primary hover:underline">
+                        politique de confidentialité
+                      </Link>
+                    </Label>
+                  </div>
+                  {errors.termsAccepted && (
+                    <p id="terms-error" className="text-sm text-destructive">
+                      {errors.termsAccepted}
+                    </p>
                   )}
-                </div>
+                </CardContent>
 
-                {/* Conditions d'utilisation */}
-                <div className="flex items-start space-x-2">
-                  <Checkbox
-                    id="terms"
-                    checked={data.termsAccepted}
-                    onCheckedChange={(checked) => setData('termsAccepted', checked === true)}
-                    required
-                  />
-                  <Label
-                    htmlFor="terms"
-                    className="text-sm font-normal leading-relaxed cursor-pointer"
-                  >
-                    J'accepte les{' '}
-                    <Link href="/privacy" className="text-primary hover:underline">
-                      conditions d'utilisation
-                    </Link>{' '}
-                    et la{' '}
-                    <Link href="/privacy" className="text-primary hover:underline">
-                      politique de confidentialité
+                <CardFooter className="flex flex-col space-y-4">
+                  {/* Bouton d'inscription */}
+                  <Button type="submit" disabled={processing} className="w-full font-bold">
+                    {processing ? 'Inscription en cours...' : 'Créer mon compte'}
+                  </Button>
+
+                  {/* Séparateur OAuth */}
+                  <div className="relative w-full">
+                    <div className="absolute inset-0 flex items-center">
+                      <span className="w-full border-t" />
+                    </div>
+                    <div className="relative flex justify-center text-xs uppercase">
+                      <span className="bg-card px-2 text-muted-foreground">Ou continuer avec</span>
+                    </div>
+                  </div>
+
+                  {/* Boutons sociaux */}
+                  <div className="grid grid-cols-2 gap-3 w-full">
+                    <a href="/auth/google/redirect">
+                      <Button variant="outline" type="button" className="w-full gap-2">
+                        <GoogleIcon className="h-4 w-4" />
+                        Google
+                      </Button>
+                    </a>
+                    <a href="/auth/github/redirect">
+                      <Button variant="outline" type="button" className="w-full gap-2">
+                        <GitHubIcon className="h-4 w-4" />
+                        GitHub
+                      </Button>
+                    </a>
+                  </div>
+
+                  {/* Lien vers connexion */}
+                  <p className="text-sm text-center text-muted-foreground">
+                    Vous avez déjà un compte ?{' '}
+                    <Link href="/login" className="font-medium text-primary hover:underline">
+                      Se connecter
                     </Link>
-                  </Label>
-                </div>
-                {errors.termsAccepted && (
-                  <p className="text-sm text-destructive">{errors.termsAccepted}</p>
-                )}
-              </CardContent>
+                  </p>
+                </CardFooter>
+              </form>
+            </Card>
 
-              <CardFooter className="flex flex-col space-y-4">
-                {/* Bouton d'inscription */}
-                <Button type="submit" disabled={processing} className="w-full">
-                  {processing ? 'Inscription en cours...' : 'Créer mon compte'}
-                </Button>
-
-                {/* Séparateur OAuth */}
-                <div className="relative w-full">
-                  <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t" />
-                  </div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground">Ou continuer avec</span>
-                  </div>
-                </div>
-
-                {/* Boutons sociaux */}
-                <div className="grid grid-cols-2 gap-3 w-full">
-                  <a href="/auth/google/redirect">
-                    <Button variant="outline" type="button" className="w-full gap-2">
-                      <GoogleIcon className="h-4 w-4" />
-                      Google
-                    </Button>
-                  </a>
-                  <a href="/auth/github/redirect">
-                    <Button variant="outline" type="button" className="w-full gap-2">
-                      <GitHubIcon className="h-4 w-4" />
-                      GitHub
-                    </Button>
-                  </a>
-                </div>
-
-                {/* Lien vers connexion */}
-                <p className="text-sm text-center text-muted-foreground">
-                  Vous avez déjà un compte ?{' '}
-                  <Link href="/login" className="font-medium text-primary hover:underline">
-                    Se connecter
-                  </Link>
-                </p>
-              </CardFooter>
-            </form>
-          </Card>
-
-          {/* Lien vers accueil */}
-          <div className="text-center">
-            <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
-              ← Retour à l'accueil
-            </Link>
+            {/* Lien vers accueil */}
+            <div className="text-center">
+              <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
+                ← Retour à l'accueil
+              </Link>
+            </div>
           </div>
-        </div>
+        </main>
       </div>
     </>
   )
