@@ -24,22 +24,24 @@ The showcase sections live in `inertia/components/showcase/`, one file per secti
 
 ### Badge (`badge.tsx`)
 
-| Variant / prop                                                 | When to use                                                    | Used                           |
-| -------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------ |
-| `default`                                                      | A neutral highlight (« Nouveau »)                              | Product                        |
-| `secondary`                                                    | Low-key state (« Archivé »)                                    | Product                        |
-| `outline`                                                      | Optional or neutral label, or the base of a custom tint        | Product                        |
-| `destructive`                                                  | Late, refused, blocked                                         | Product                        |
-| `success` / `warning`                                          | Published, done / waiting                                      | Product                        |
-| `info`                                                         | Information                                                    | Product (grep), showcase       |
-| `accent`                                                       | Featured item (« À la une »)                                   | Showcase only (contrast-fixed) |
-| `soft-primary`, `soft-success`                                 | The same meanings with less weight, inside dense lists         | Showcase only                  |
-| `soft-warning`, `soft-destructive`, `soft-info`, `soft-accent` | Same, less weight                                              | Showcase only (contrast-fixed) |
-| `teacher`, `student`                                           | Role of a person                                               | Product (grep)                 |
-| `admin`, `manager`                                             | Role of a person                                               | Product (grep), showcase       |
-| `size`: `sm`, `default`, `lg`                                  | `sm` in tables, `lg` next to a heading                         | `default` product              |
-| `dot`                                                          | A small leading dot (presence, live state); never the only cue | Showcase only                  |
-| `icon`                                                         | A leading icon (duration, check)                               | Showcase only                  |
+| Variant / prop                                                 | When to use                                                    | Used                                                            |
+| -------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------- |
+| `default`                                                      | A neutral highlight (« Nouveau »)                              | Product                                                         |
+| `secondary`                                                    | Low-key state (« Archivé »)                                    | Product                                                         |
+| `outline`                                                      | Optional or neutral label, or the base of a custom tint        | Product                                                         |
+| `destructive`                                                  | Late, refused, blocked                                         | Product                                                         |
+| `success` / `warning`                                          | Published, done / waiting                                      | Product                                                         |
+| `info`                                                         | Information                                                    | Product (grep), showcase                                        |
+| `accent`                                                       | Featured item (« À la une »)                                   | Showcase only (contrast-fixed)                                  |
+| `soft-primary`, `soft-success`                                 | The same meanings with less weight, inside dense lists         | Product (home)                                                  |
+| `soft-warning`, `soft-destructive`, `soft-info`, `soft-accent` | Same, less weight                                              | `soft-warning` product (home); others showcase (contrast-fixed) |
+| `teacher`, `student`                                           | Role of a person                                               | Product (grep)                                                  |
+| `admin`, `manager`                                             | Role of a person                                               | Product (grep), showcase                                        |
+| `size`: `sm`, `default`, `lg`                                  | `sm` in tables, `lg` next to a heading                         | `default` product                                               |
+| `dot`                                                          | A small leading dot (presence, live state); never the only cue | Showcase only                                                   |
+| `icon`                                                         | A leading icon (duration, check)                               | Showcase only                                                   |
+
+Course status badges come from `inertia/lib/course_status.ts` (`courseStatusLabel`, `courseStatusVariant`): « Brouillon » `soft-warning`, « Publié » `soft-success`, « Archivé » `secondary`. Used: product (home).
 
 ### Button (`button.tsx`)
 
@@ -68,7 +70,7 @@ The showcase sections live in `inertia/components/showcase/`, one file per secti
 | `elevated`                                                                       | A featured item that should stand out                                                 | Showcase only     |
 | `outline`                                                                        | A flat card in a busy area                                                            | Showcase only     |
 | `ghost`                                                                          | Card structure without a frame                                                        | Showcase only     |
-| `interactive`                                                                    | The whole card is clickable (hover lift); wrap it in a real link                      | Showcase only     |
+| `interactive`                                                                    | The whole card is clickable (hover lift); wrap it in a real link                      | Product (home)    |
 | `success`, `warning`, `destructive`, `info`, `accent`                            | A status tint (« Cours publié », « Devoir en retard »); add text that says the status | Showcase only     |
 | `padding`: `none`, `sm`, `default`, `lg`                                         | Inner spacing of the direct children                                                  | `default` product |
 | `CardHeader`, `CardTitle` (`h3`), `CardDescription`, `CardContent`, `CardFooter` | Card structure                                                                        | Product           |

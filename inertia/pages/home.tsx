@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Badge } from '~/components/ui/badge'
+import { Progress } from '~/components/ui/progress'
 import AppHeader from '~/components/layout/app-header'
 import AppFooter from '~/components/layout/app-footer'
 import {
@@ -18,6 +19,7 @@ import {
   PlusCircle,
 } from 'lucide-react'
 import { isSafeImageSrc } from '~/lib/safe_url'
+import { courseStatusLabel, courseStatusVariant } from '~/lib/course_status'
 
 interface Role {
   id: number
@@ -174,7 +176,7 @@ export default function Home({ auth, appSettings, menus, dashboardData }: Props)
         )}
 
         {/* Contenu principal basé sur le rôle; flex-1 keeps the footer at the bottom on short pages */}
-        <main className="flex-1">
+        <main id="main-content" tabIndex={-1} className="flex-1">
           {!user && <PublicHomePage settings={settings} registrationOpen={registrationOpen} />}
           {user && isStudent && <StudentHomePage user={user} data={dashboardData} />}
           {user && isInstructor && <InstructorHomePage user={user} data={dashboardData} />}
@@ -199,21 +201,19 @@ function PublicHomePage({
     <div className="container mx-auto px-4">
       {/* Hero Section */}
       <section className="py-20 text-center">
-        <h1 className="text-5xl font-bold mb-6">{settings.heroTitle}</h1>
+        <h1 className="text-4xl font-bold mb-6">{settings.heroTitle}</h1>
         <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
           {settings.heroSubtitle}
         </p>
         <div className="flex gap-4 justify-center">
           {registrationOpen && (
-            <Link href="/register">
-              <Button size="lg">Commencer maintenant</Button>
-            </Link>
-          )}
-          <Link href="/courses">
-            <Button size="lg" variant="outline">
-              Explorer les cours
+            <Button asChild size="lg" className="font-bold">
+              <Link href="/register">Commencer maintenant</Link>
             </Button>
-          </Link>
+          )}
+          <Button asChild size="lg" variant="outline" className="font-normal">
+            <Link href="/courses">Explorer les cours</Link>
+          </Button>
         </div>
         {isSafeImageSrc(settings.heroImageUrl) && (
           <img
@@ -301,19 +301,18 @@ function StudentHomePage({ user, data }: { user: User; data?: DashboardData }) {
               {courses.length > 0 ? (
                 courses.slice(0, 3).map((course) => (
                   <Link key={course.id} href={`/courses/${course.id}`} className="block">
-                    <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition cursor-pointer">
+                    <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted transition cursor-pointer">
                       <div>
                         <h3 className="font-semibold">{course.title}</h3>
                         <p className="text-sm text-muted-foreground">{course.currentChapter}</p>
                       </div>
                       <div className="text-right">
-                        <Badge variant="outline">{course.progress}% complété</Badge>
-                        <div className="w-32 h-2 bg-muted rounded-full mt-2">
-                          <div
-                            className="h-full bg-primary rounded-full"
-                            style={{ width: `${course.progress}%` }}
-                          ></div>
-                        </div>
+                        <Badge variant="soft-primary">{course.progress}% complété</Badge>
+                        <Progress
+                          value={course.progress}
+                          className="w-32 h-2 mt-2"
+                          aria-label="Progression du cours"
+                        />
                       </div>
                     </div>
                   </Link>
@@ -323,11 +322,11 @@ function StudentHomePage({ user, data }: { user: User; data?: DashboardData }) {
                   Vous n'êtes inscrit à aucun cours pour le moment
                 </p>
               )}
-              <Link href="/courses">
-                <Button variant="outline" className="w-full my-2">
+              <Button asChild variant="outline" className="w-full my-2">
+                <Link href="/courses">
                   {courses.length > 0 ? 'Voir tous mes cours' : 'Découvrir les cours'}
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -455,7 +454,7 @@ function InstructorHomePage({ user, data }: { user: User; data?: DashboardData }
               {myCourses.length > 0 ? (
                 myCourses.map((course) => (
                   <Link key={course.id} href={`/courses/${course.id}`} className="block">
-                    <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition cursor-pointer">
+                    <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted transition cursor-pointer">
                       <div>
                         <h3 className="font-semibold">{course.title}</h3>
                         <p className="text-sm text-muted-foreground">
@@ -463,7 +462,9 @@ function InstructorHomePage({ user, data }: { user: User; data?: DashboardData }
                           inscrit{course.enrolledCount > 1 ? 's' : ''}
                         </p>
                       </div>
-                      <Badge>{course.status}</Badge>
+                      <Badge variant={courseStatusVariant(course.status)}>
+                        {courseStatusLabel(course.status)}
+                      </Badge>
                     </div>
                   </Link>
                 ))
@@ -559,7 +560,7 @@ function AdminHomePage({ user }: { user: User }) {
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         <Link href="/dashboard">
-          <Card className="hover:shadow-lg transition cursor-pointer h-full">
+          <Card variant="interactive" className="h-full">
             <CardHeader>
               <LayoutDashboard className="h-8 w-8 text-primary mb-2" />
               <CardTitle>Tableau de bord</CardTitle>
@@ -569,7 +570,7 @@ function AdminHomePage({ user }: { user: User }) {
         </Link>
 
         <Link href="/admin/users">
-          <Card className="hover:shadow-lg transition cursor-pointer h-full">
+          <Card variant="interactive" className="h-full">
             <CardHeader>
               <Users className="h-8 w-8 text-primary mb-2" />
               <CardTitle>Utilisateurs</CardTitle>
@@ -579,7 +580,7 @@ function AdminHomePage({ user }: { user: User }) {
         </Link>
 
         <Link href="/courses">
-          <Card className="hover:shadow-lg transition cursor-pointer h-full">
+          <Card variant="interactive" className="h-full">
             <CardHeader>
               <BookOpen className="h-8 w-8 text-primary mb-2" />
               <CardTitle>Cours</CardTitle>
