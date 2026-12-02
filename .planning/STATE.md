@@ -34,7 +34,7 @@ See: .planning/PROJECT.md (updated 2026-02-03)
 
 ## Current Position
 
-Phase: 3.2 (refonte visuelle) — executing, plans 01-05 done (checkpoint 1a approved, row 4 refused → --destructive-fill; checkpoint 1b approved, all 11 rows; checkpoint 2a approved, all 14 rows; checkpoint 2b approved, all 20 rows + current-item highlight amendment; plan 07 = batch 3a part 1, dashboard, no checkpoint), next plan 08
+Phase: 3.2 (refonte visuelle) — executing, plans 01-07 done (checkpoint 1a approved, row 4 refused → --destructive-fill; checkpoint 1b approved, all 11 rows; checkpoint 2a approved, all 14 rows; checkpoint 2b approved, all 20 rows + current-item highlight amendment; plan 07 = batch 3a part 1, dashboard, no checkpoint), next plan 08
 Plan: —
 Status: Phase 3.2 executing (7/13 plans)
 Last activity: 2026-12-02
