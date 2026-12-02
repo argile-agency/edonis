@@ -11,6 +11,6 @@ Out-of-scope findings logged during execution (not fixed by the plan that found 
 
 ## From plan 03.2-06
 
-- **In-progress icon on the current learner sidebar item (pre-existing):** on the coral `bg-accent` current item, the `Play` in-progress icon is about 1.2:1 against the accent, both before (`text-blue-500`) and after (`text-info`). S-6's 3:1 holds on the page background, not on the current item. Fix idea: on the current item, let the progress icon inherit the text colour.
+- **In-progress icon on the current learner sidebar item (pre-existing):** on the coral `bg-accent` current item, the `Play` in-progress icon is about 1.9:1 (light) and 1.4:1 (dark) against the accent with `text-info`, and similarly low before (`text-blue-500`). S-6's 3:1 holds on the page background, not on the current item. Fix idea: on the current item, let the progress icon inherit the text colour.
 - **Raw English values on course pages (copy):** the permission level (`view`, `edit`, `manage`) in the « Informations » tab of `/courses/:id`, and course levels (« Beginner », « Intermediate ») on `/courses`, come straight from the DB.
 - **Catalogue card cursor:** `Card variant="interactive"` gives `cursor-pointer` to the whole card on `/courses`, but only « Voir le cours » navigates. This is checkpoint row 5 of 2b; making the whole card a link would be the structural fix.
