@@ -24,24 +24,26 @@ The showcase sections live in `inertia/components/showcase/`, one file per secti
 
 ### Badge (`badge.tsx`)
 
-| Variant / prop                                                 | When to use                                                    | Used                                                   |
-| -------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------ |
-| `default`                                                      | A neutral highlight (« Nouveau »)                              | Product                                                |
-| `secondary`                                                    | Low-key state (« Archivé »)                                    | Product                                                |
-| `outline`                                                      | Optional or neutral label, or the base of a custom tint        | Product                                                |
-| `destructive`                                                  | Late, refused, blocked                                         | Product                                                |
-| `success` / `warning`                                          | Published, done / waiting                                      | Product                                                |
-| `info`                                                         | Information                                                    | Product (grep), showcase                               |
-| `accent`                                                       | Featured item (« À la une »)                                   | Showcase only (contrast-fixed)                         |
-| `soft-primary`, `soft-success`                                 | The same meanings with less weight, inside dense lists         | Product (home, courses, outline)                       |
-| `soft-warning`, `soft-destructive`, `soft-info`, `soft-accent` | Same, less weight                                              | `soft-warning`, `soft-accent` product; others showcase |
-| `teacher`, `student`                                           | Role of a person (labels from `inertia/lib/roles.ts`, S-3)     | Product (dashboard)                                    |
-| `admin`, `manager`                                             | Role of a person (labels from `inertia/lib/roles.ts`, S-3)     | Product (dashboard), showcase                          |
-| `size`: `sm`, `default`, `lg`                                  | `sm` in tables, `lg` next to a heading                         | `default` product                                      |
-| `dot`                                                          | A small leading dot (presence, live state); never the only cue | Showcase only                                          |
-| `icon`                                                         | A leading icon (duration, check)                               | Showcase only                                          |
+| Variant / prop                                                 | When to use                                                    | Used                                              |
+| -------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------- |
+| `default`                                                      | A neutral highlight (« Nouveau »)                              | Product                                           |
+| `secondary`                                                    | Low-key state (« Archivé »)                                    | Product                                           |
+| `outline`                                                      | Optional or neutral label, or the base of a custom tint        | Product                                           |
+| `destructive`                                                  | Late, refused, blocked                                         | Product                                           |
+| `success` / `warning`                                          | Published, done / waiting                                      | Product                                           |
+| `info`                                                         | Information                                                    | Product (grep), showcase                          |
+| `accent`                                                       | Featured item (« À la une »)                                   | Showcase only (contrast-fixed)                    |
+| `soft-primary`, `soft-success`                                 | The same meanings with less weight, inside dense lists         | Product (home, courses, outline, grades)          |
+| `soft-warning`, `soft-destructive`, `soft-info`, `soft-accent` | Same, less weight                                              | Product (`soft-info`, `soft-destructive`: grades) |
+| `teacher`, `student`                                           | Role of a person (labels from `inertia/lib/roles.ts`, S-3)     | Product (dashboard)                               |
+| `admin`, `manager`                                             | Role of a person (labels from `inertia/lib/roles.ts`, S-3)     | Product (dashboard), showcase                     |
+| `size`: `sm`, `default`, `lg`                                  | `sm` in tables, `lg` next to a heading                         | `default` product                                 |
+| `dot`                                                          | A small leading dot (presence, live state); never the only cue | Showcase only                                     |
+| `icon`                                                         | A leading icon (duration, check)                               | Showcase only                                     |
 
 Course status badges come from `inertia/lib/course_status.ts` (`courseStatusLabel`, `courseStatusVariant`): « Brouillon » `soft-warning`, « Publié » `soft-success`, « Archivé » `secondary`. Used: product (home, `/courses`, `/courses/:id`).
+
+Figure and grade colours (S-4, S-5). `StatCard` / `MetricCard` `valueClassName`: success `text-success`, waiting `text-warning-strong`, information `text-info`, failure `text-destructive`, neutral `text-muted-foreground`. Grades (`getGradeColor`): ≥ 90 `text-success`, ≥ 80 `text-info`, ≥ 60 `text-warning-strong`, below `text-destructive`; the letter and the number stay the main cue. Submission status (gradebook): « Noté » `soft-success`, « Soumis » `soft-info`, « Brouillon » `soft-warning`, « Non soumis » `soft-destructive`, « En retard » solid `destructive`. Used: product (evaluations, grades).
 
 ### Button (`button.tsx`)
 

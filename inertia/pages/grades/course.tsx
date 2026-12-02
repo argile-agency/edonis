@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
-import { Badge } from '~/components/ui/badge'
+import { Badge, type BadgeProps } from '~/components/ui/badge'
 import { MetricCard } from '~/components/ui/stat-card'
 import { Button } from '~/components/ui/button'
 import {
@@ -136,11 +136,10 @@ export default function GradesCourse({
 }: Props) {
   const getGradeColor = (grade: number | null) => {
     if (grade === null) return 'text-muted-foreground'
-    if (grade >= 90) return 'text-green-600'
-    if (grade >= 80) return 'text-blue-600'
-    if (grade >= 70) return 'text-yellow-600'
-    if (grade >= 60) return 'text-orange-600'
-    return 'text-red-600'
+    if (grade >= 90) return 'text-success'
+    if (grade >= 80) return 'text-info'
+    if (grade >= 60) return 'text-warning-strong'
+    return 'text-destructive'
   }
 
   const getGradeLetter = (grade: number | null) => {
@@ -155,11 +154,11 @@ export default function GradesCourse({
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'graded':
-        return <CheckCircle2 className="h-4 w-4 text-green-600" />
+        return <CheckCircle2 className="h-4 w-4 text-success" />
       case 'submitted':
-        return <Clock className="h-4 w-4 text-blue-600" />
+        return <Clock className="h-4 w-4 text-info" />
       case 'draft':
-        return <AlertCircle className="h-4 w-4 text-yellow-600" />
+        return <AlertCircle className="h-4 w-4 text-warning-strong" />
       case 'not_submitted':
         return <XCircle className="h-4 w-4 text-muted-foreground" />
       default:
@@ -168,11 +167,11 @@ export default function GradesCourse({
   }
 
   const getStatusBadge = (status: string, isLate: boolean = false) => {
-    const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-      graded: 'default',
-      submitted: 'secondary',
-      draft: 'outline',
-      not_submitted: 'destructive',
+    const variants: Record<string, BadgeProps['variant']> = {
+      graded: 'soft-success',
+      submitted: 'soft-info',
+      draft: 'soft-warning',
+      not_submitted: 'soft-destructive',
     }
 
     const labels: Record<string, string> = {
@@ -380,7 +379,11 @@ export default function GradesCourse({
                   }
                 >
                   {totalPoints && totalPoints > 0 && (
-                    <Progress value={((earnedPoints || 0) / totalPoints) * 100} className="mt-2" />
+                    <Progress
+                      value={((earnedPoints || 0) / totalPoints) * 100}
+                      className="mt-2"
+                      ariaLabel="Points obtenus"
+                    />
                   )}
                 </MetricCard>
 
@@ -418,7 +421,7 @@ export default function GradesCourse({
                     {grades?.map((gradeData) => (
                       <div
                         key={gradeData.assignment.id}
-                        className="border rounded-lg p-4 hover:bg-accent transition-colors"
+                        className="border rounded-lg p-4 hover:bg-muted transition-colors"
                       >
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex-1">

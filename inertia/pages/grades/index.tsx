@@ -52,11 +52,10 @@ export default function GradesIndex({ grades, auth, appSettings, menus }: Props)
 
   const getGradeColor = (grade: number | null) => {
     if (grade === null) return 'text-muted-foreground'
-    if (grade >= 90) return 'text-green-600'
-    if (grade >= 80) return 'text-blue-600'
-    if (grade >= 70) return 'text-yellow-600'
-    if (grade >= 60) return 'text-orange-600'
-    return 'text-red-600'
+    if (grade >= 90) return 'text-success'
+    if (grade >= 80) return 'text-info'
+    if (grade >= 60) return 'text-warning-strong'
+    return 'text-destructive'
   }
 
   const getGradeLetter = (grade: number | null) => {
@@ -101,6 +100,7 @@ export default function GradesIndex({ grades, auth, appSettings, menus }: Props)
             <Progress
               value={totalAssignments > 0 ? (totalSubmitted / totalAssignments) * 100 : 0}
               className="mt-2"
+              ariaLabel="Devoirs soumis"
             />
           </MetricCard>
 
@@ -186,7 +186,10 @@ export default function GradesIndex({ grades, auth, appSettings, menus }: Props)
                           {gradeData.earnedPoints.toFixed(1)} / {gradeData.totalPoints} points
                         </span>
                       </div>
-                      <Progress value={(gradeData.earnedPoints / gradeData.totalPoints) * 100} />
+                      <Progress
+                        value={(gradeData.earnedPoints / gradeData.totalPoints) * 100}
+                        ariaLabel={`Progression en ${gradeData.course.code}`}
+                      />
                     </div>
                   )}
 

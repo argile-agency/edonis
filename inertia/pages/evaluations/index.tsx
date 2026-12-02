@@ -125,9 +125,13 @@ export default function EvaluationsIndex({
         <div className="grid gap-4 md:grid-cols-3 mb-8">
           <MetricCard title="Total" value={stats.total} />
 
-          <MetricCard title="En attente" value={stats.pending} valueClassName="text-orange-600" />
+          <MetricCard
+            title="En attente"
+            value={stats.pending}
+            valueClassName="text-warning-strong"
+          />
 
-          <MetricCard title="Corrigés" value={stats.graded} valueClassName="text-green-600" />
+          <MetricCard title="Corrigés" value={stats.graded} valueClassName="text-success" />
         </div>
 
         <Card>
@@ -239,7 +243,7 @@ export default function EvaluationsIndex({
                         {row.isLate ? (
                           <Badge variant="destructive">En retard</Badge>
                         ) : (
-                          <Badge variant="secondary">À corriger</Badge>
+                          <Badge variant="soft-warning">À corriger</Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-right">

@@ -506,6 +506,20 @@ test.group('Accessibility', (group) => {
     await assertNoSeriousViolations(page, assert, 'Evaluations')
   })
 
+  test('evaluations page in dark mode has no critical a11y violations', async ({
+    visit,
+    assert,
+  }) => {
+    const page = await visit('/')
+    await loginAs(page, 'teacher@edonis.test')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.goto('/evaluations')
+    await page.getByRole('heading', { name: 'Évaluations à corriger', level: 1 }).waitFor()
+    assert.isTrue(await page.evaluate('document.documentElement.classList.contains("dark")'))
+
+    await assertNoSeriousViolations(page, assert, 'Evaluations dark')
+  })
+
   test('contact page has no critical a11y violations', async ({ visit, assert }) => {
     const page = await visit('/contact')
     await page.getByRole('heading', { name: 'Contactez-nous', level: 1 }).waitFor()
