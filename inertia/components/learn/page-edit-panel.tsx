@@ -1,6 +1,5 @@
 import { lazy, Suspense, useRef, type RefObject } from 'react'
-import { AlertCircle, TriangleAlert, X } from 'lucide-react'
-import { Button } from '~/components/ui/button'
+import { Button, buttonVariants } from '~/components/ui/button'
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert'
 import {
   AlertDialog,
@@ -60,25 +59,15 @@ export function PageEditPanel({
   return (
     <>
       {removed.length > 0 && (
-        <Alert showIcon={false} className="mb-4 pr-10">
-          <TriangleAlert className="h-4 w-4" aria-hidden="true" />
+        <Alert variant="warning" dismissible onDismiss={onDismissRemoved} className="mb-4 pr-10">
           <AlertTitle>Contenu nettoyé à l'enregistrement</AlertTitle>
           <AlertDescription>
             {removedSummary(removed)}. La version enregistrée est affichée.
           </AlertDescription>
-          <button
-            type="button"
-            onClick={onDismissRemoved}
-            className="absolute right-2 top-2 rounded-md p-1 opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label="Fermer le message"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
         </Alert>
       )}
       {conflict && (
-        <Alert showIcon={false} className="mb-4 border-[hsl(var(--destructive))]">
-          <AlertCircle className="h-4 w-4 text-destructive" aria-hidden="true" />
+        <Alert variant="destructive" className="mb-4">
           <AlertTitle>Cette page a été modifiée ailleurs</AlertTitle>
           <AlertDescription>
             <p>
@@ -125,7 +114,7 @@ export function PageEditPanel({
           <AlertDialogFooter>
             <AlertDialogCancel>Continuer la modification</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className={buttonVariants({ variant: 'destructive' })}
               onClick={() => {
                 discarded.current = true
                 onDiscard()

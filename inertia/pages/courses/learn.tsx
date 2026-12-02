@@ -3,6 +3,7 @@ import { useCallback, useState, useEffect, useRef } from 'react'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
 import { Badge } from '~/components/ui/badge'
+import { StatusBadge } from '~/components/ui/status-badge'
 import {
   ChevronLeft,
   ChevronRight,
@@ -351,7 +352,7 @@ export default function LearnCourse({
         )}
 
         {/* Main Content */}
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col overflow-hidden">
           {/* Content Header */}
           {currentContent && (
             <div className="border-b p-4 bg-background">
@@ -360,7 +361,9 @@ export default function LearnCourse({
                   <div className="flex items-center gap-2 mb-1">
                     <ContentTypeIcon type={currentContent.contentType} />
                     <h1 className="text-xl font-bold">{currentContent.title}</h1>
-                    {!currentContent.isPublished && <Badge variant="secondary">Brouillon</Badge>}
+                    {!currentContent.isPublished && (
+                      <StatusBadge variant="draft">Brouillon</StatusBadge>
+                    )}
                   </div>
                   {currentContent.description &&
                     (currentContent.contentType === 'page' ? (
@@ -547,7 +550,7 @@ export default function LearnCourse({
               </div>
             </div>
           )}
-        </div>
+        </main>
       </div>
     </>
   )

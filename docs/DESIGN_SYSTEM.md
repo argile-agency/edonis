@@ -10,13 +10,13 @@ The showcase sections live in `inertia/components/showcase/`, one file per secti
 
 ## Edonis components
 
-| Component                          | Use it for                                                                                                                                                                                                                                                               |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `StatCard` (`stat-card.tsx`)       | A large figure under a short label, in admin stat rows (« Participants 128 »). The value is an `h3`; `valueClassName` sets its colour.                                                                                                                                   |
-| `MetricCard` (`stat-card.tsx`)     | A titled metric with a bold value, an optional header icon and extra content below (caption, `Progress`). Use it when the figure needs context; use `StatCard` for a bare count.                                                                                         |
-| `EmptyState` (`empty-state.tsx`)   | A list or table with nothing to show: icon, `h3` title, one-sentence explanation, optional action. Say what will appear and how.                                                                                                                                         |
-| `StatusBadge` (`status-badge.tsx`) | Course-plan statuses: `draft` (« Brouillon »), `hidden` (a section nested too deep for learners), `due-soon` (deadline in 3 days or less: tint, border and icon), `due-later` (deadline further away). Use it instead of picking Badge colours by hand for these states. |
-| `ActionCard` (`action-card.tsx`)   | A dashboard quick link: the whole card is a link with a tinted icon, a title and a description.                                                                                                                                                                          |
+| Component                          | Use it for                                                                                                                                                                                                                                                                                                                                                                                                |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `StatCard` (`stat-card.tsx`)       | A large figure under a short label, in admin stat rows (« Participants 128 »). The value is an `h3`; `valueClassName` sets its colour.                                                                                                                                                                                                                                                                    |
+| `MetricCard` (`stat-card.tsx`)     | A titled metric with a bold value, an optional header icon and extra content below (caption, `Progress`). Use it when the figure needs context; use `StatCard` for a bare count.                                                                                                                                                                                                                          |
+| `EmptyState` (`empty-state.tsx`)   | A list or table with nothing to show: icon, `h3` title, one-sentence explanation, optional action. Say what will appear and how. Product: course catalogue (`/courses`).                                                                                                                                                                                                                                  |
+| `StatusBadge` (`status-badge.tsx`) | Course-plan statuses: `draft` (« Brouillon »), `hidden` (a section nested too deep for learners), `due-soon` (deadline in 3 days or less: tint, border and icon), `due-later` (deadline further away). Use it instead of picking Badge colours by hand for these states. `draft` renders Badge `soft-warning` and `hidden` Badge `soft-accent` (S-2: one « Brouillon » look; builder rows, learner view). |
+| `ActionCard` (`action-card.tsx`)   | A dashboard quick link: the whole card is a link with a tinted icon, a title and a description.                                                                                                                                                                                                                                                                                                           |
 
 ## Primitives and their variants
 
@@ -24,24 +24,24 @@ The showcase sections live in `inertia/components/showcase/`, one file per secti
 
 ### Badge (`badge.tsx`)
 
-| Variant / prop                                                 | When to use                                                    | Used                                                            |
-| -------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------- |
-| `default`                                                      | A neutral highlight (« Nouveau »)                              | Product                                                         |
-| `secondary`                                                    | Low-key state (« Archivé »)                                    | Product                                                         |
-| `outline`                                                      | Optional or neutral label, or the base of a custom tint        | Product                                                         |
-| `destructive`                                                  | Late, refused, blocked                                         | Product                                                         |
-| `success` / `warning`                                          | Published, done / waiting                                      | Product                                                         |
-| `info`                                                         | Information                                                    | Product (grep), showcase                                        |
-| `accent`                                                       | Featured item (« À la une »)                                   | Showcase only (contrast-fixed)                                  |
-| `soft-primary`, `soft-success`                                 | The same meanings with less weight, inside dense lists         | Product (home)                                                  |
-| `soft-warning`, `soft-destructive`, `soft-info`, `soft-accent` | Same, less weight                                              | `soft-warning` product (home); others showcase (contrast-fixed) |
-| `teacher`, `student`                                           | Role of a person                                               | Product (grep)                                                  |
-| `admin`, `manager`                                             | Role of a person                                               | Product (grep), showcase                                        |
-| `size`: `sm`, `default`, `lg`                                  | `sm` in tables, `lg` next to a heading                         | `default` product                                               |
-| `dot`                                                          | A small leading dot (presence, live state); never the only cue | Showcase only                                                   |
-| `icon`                                                         | A leading icon (duration, check)                               | Showcase only                                                   |
+| Variant / prop                                                 | When to use                                                    | Used                                                   |
+| -------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------ |
+| `default`                                                      | A neutral highlight (« Nouveau »)                              | Product                                                |
+| `secondary`                                                    | Low-key state (« Archivé »)                                    | Product                                                |
+| `outline`                                                      | Optional or neutral label, or the base of a custom tint        | Product                                                |
+| `destructive`                                                  | Late, refused, blocked                                         | Product                                                |
+| `success` / `warning`                                          | Published, done / waiting                                      | Product                                                |
+| `info`                                                         | Information                                                    | Product (grep), showcase                               |
+| `accent`                                                       | Featured item (« À la une »)                                   | Showcase only (contrast-fixed)                         |
+| `soft-primary`, `soft-success`                                 | The same meanings with less weight, inside dense lists         | Product (home, courses)                                |
+| `soft-warning`, `soft-destructive`, `soft-info`, `soft-accent` | Same, less weight                                              | `soft-warning`, `soft-accent` product; others showcase |
+| `teacher`, `student`                                           | Role of a person                                               | Product (grep)                                         |
+| `admin`, `manager`                                             | Role of a person                                               | Product (grep), showcase                               |
+| `size`: `sm`, `default`, `lg`                                  | `sm` in tables, `lg` next to a heading                         | `default` product                                      |
+| `dot`                                                          | A small leading dot (presence, live state); never the only cue | Showcase only                                          |
+| `icon`                                                         | A leading icon (duration, check)                               | Showcase only                                          |
 
-Course status badges come from `inertia/lib/course_status.ts` (`courseStatusLabel`, `courseStatusVariant`): « Brouillon » `soft-warning`, « Publié » `soft-success`, « Archivé » `secondary`. Used: product (home).
+Course status badges come from `inertia/lib/course_status.ts` (`courseStatusLabel`, `courseStatusVariant`): « Brouillon » `soft-warning`, « Publié » `soft-success`, « Archivé » `secondary`. Used: product (home, `/courses`, `/courses/:id`).
 
 ### Button (`button.tsx`)
 
@@ -70,7 +70,7 @@ Course status badges come from `inertia/lib/course_status.ts` (`courseStatusLabe
 | `elevated`                                                                       | A featured item that should stand out                                                 | Showcase only     |
 | `outline`                                                                        | A flat card in a busy area                                                            | Showcase only     |
 | `ghost`                                                                          | Card structure without a frame                                                        | Showcase only     |
-| `interactive`                                                                    | The whole card is clickable (hover lift); wrap it in a real link                      | Product (home)    |
+| `interactive`                                                                    | The whole card is clickable (hover lift); wrap it in a real link                      | Product           |
 | `success`, `warning`, `destructive`, `info`, `accent`                            | A status tint (« Cours publié », « Devoir en retard »); add text that says the status | Showcase only     |
 | `padding`: `none`, `sm`, `default`, `lg`                                         | Inner spacing of the direct children                                                  | `default` product |
 | `CardHeader`, `CardTitle` (`h3`), `CardDescription`, `CardContent`, `CardFooter` | Card structure                                                                        | Product           |
@@ -91,7 +91,7 @@ Course status badges come from `inertia/lib/course_status.ts` (`courseStatusLabe
 | `default`                        | A message that stays until read                                                                                                                                 | Product           |
 | `success`                        | Confirmation                                                                                                                                                    | Product           |
 | `info`, `warning`, `destructive` | Information, warning, error (`warning` text uses `text-warning-strong`)                                                                                         | Product, showcase |
-| `dismissible` + `onDismiss`      | A message the user may close (the parent hides it); the « Fermer le message » button then moves focus to `#main-content` (needs `tabIndex={-1}` on that `main`) | Showcase only     |
+| `dismissible` + `onDismiss`      | A message the user may close (the parent hides it); the « Fermer le message » button then moves focus to `#main-content` (needs `tabIndex={-1}` on that `main`) | Product (learn)   |
 | `showIcon`                       | Hide the variant icon when the title already says it                                                                                                            | Product           |
 | `AlertTitle`, `AlertDescription` | Alert structure                                                                                                                                                 | Product           |
 

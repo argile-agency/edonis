@@ -45,9 +45,9 @@ function ProgressIcon({ status }: { status?: string }) {
   if (!status || status === 'not_started') {
     return <Circle className="h-4 w-4 text-muted-foreground" />
   } else if (status === 'completed') {
-    return <CheckCircle className="h-4 w-4 text-green-500" />
+    return <CheckCircle className="h-4 w-4 text-success" />
   }
-  return <Play className="h-4 w-4 text-blue-500" />
+  return <Play className="h-4 w-4 text-info" />
 }
 
 /** Learner sidebar tree: sections expand, contents open in the learner view. */
@@ -77,7 +77,7 @@ export function OutlineNav({
       <div key={module.id}>
         <button
           onClick={() => onToggle(module.id)}
-          className="w-full flex items-center gap-2 p-2 hover:bg-accent rounded-md text-left"
+          className="w-full flex items-center gap-2 p-2 hover:bg-muted rounded-md text-left"
           style={{ paddingLeft: `${depth * 12 + 8}px` }}
         >
           {hasChildren && (
@@ -99,7 +99,7 @@ export function OutlineNav({
               <button
                 key={content.id}
                 onClick={() => onContentClick(content.id)}
-                className={`w-full flex items-center gap-2 p-2 hover:bg-accent rounded-md text-left ${
+                className={`w-full flex items-center gap-2 p-2 hover:bg-muted rounded-md text-left ${
                   currentContentId === content.id
                     ? 'bg-accent text-foreground [.dark_&]:text-[hsl(var(--background))]'
                     : ''
