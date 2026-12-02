@@ -820,3 +820,14 @@ Plans:
 Plans:
 
 - [ ] TBD (promote with /gsd:review-backlog when ready)
+
+### Phase 999.2: Theme presets and label settings (BACKLOG)
+
+**Goal:** In `/admin/settings` › Apparence, an administrator picks an AA-checked theme preset (light + dark), sets the tone of each label family (course status, roles, « Requis », levels, visibility) from a closed list, and shows or hides each hideable family, with a live preview. No theme upload or free colour picker (THEME-V11-01 stays v1.1). Captured 2026-12-02 by the owner during Phase 3.2; concept, scope and open questions in `phases/999.2-theme-presets/999.2-CONCEPT.md`.
+**Requirements:** THEME-PRESET-01..05 (draft, to carry into REQUIREMENTS.md at promotion)
+**Depends on:** Phase 3.2 (label helpers and tokens), Phase 5.1 (settings page)
+**Plans:** 0 plans
+
+Plans:
+
+- [ ] TBD (promote with /gsd:review-backlog when ready)
