@@ -34,7 +34,7 @@ export function MoveTargetList({
               className={
                 disabled
                   ? 'flex w-full cursor-not-allowed flex-col items-start rounded-md py-2 pr-3 text-left text-sm text-muted-foreground'
-                  : 'flex w-full flex-col items-start rounded-md py-2 pr-3 text-left text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                  : 'flex w-full flex-col items-start rounded-md py-2 pr-3 text-left text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               }
             >
               <span>{target.label}</span>

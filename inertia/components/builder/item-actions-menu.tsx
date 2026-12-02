@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link } from '@inertiajs/react'
 import { MoreVertical, PencilLine, Settings } from 'lucide-react'
-import { Button } from '~/components/ui/button'
+import { Button, buttonVariants } from '~/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -208,7 +208,7 @@ export function ItemActionsMenu({
             <AlertDialogCancel>Annuler</AlertDialogCancel>
             <AlertDialogAction
               onClick={onDelete}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className={buttonVariants({ variant: 'destructive' })}
             >
               {kind === 'section' ? 'Supprimer la section' : 'Supprimer le contenu'}
             </AlertDialogAction>

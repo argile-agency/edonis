@@ -155,7 +155,7 @@ export function BuilderRow(props: BuilderRowProps) {
             {...attributes}
             {...listeners}
             aria-label={`Déplacer « ${title} »`}
-            className="inline-flex size-9 touch-none cursor-grab items-center justify-center rounded-md text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex size-9 touch-none cursor-grab items-center justify-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <GripVertical className="h-4 w-4" aria-hidden="true" />
           </button>
