@@ -99,10 +99,12 @@ export function OutlineNav({
               <button
                 key={content.id}
                 onClick={() => onContentClick(content.id)}
-                className={`w-full flex items-center gap-2 p-2 hover:bg-muted rounded-md text-left ${
+                aria-current={currentContentId === content.id ? 'page' : undefined}
+                className={`w-full flex items-center gap-2 p-2 rounded-md text-left ${
                   currentContentId === content.id
-                    ? 'bg-accent text-foreground [.dark_&]:text-[hsl(var(--background))]'
-                    : ''
+                    ? // Teal tint + inset left bar: no layout shift, AA for text and icons (03.2-06)
+                      'bg-primary/10 font-medium shadow-[inset_3px_0_0_hsl(var(--primary))]'
+                    : 'hover:bg-muted'
                 }`}
                 style={{ paddingLeft: `${(depth + 1) * 12 + 8}px` }}
               >
@@ -110,12 +112,7 @@ export function OutlineNav({
                 <ContentTypeIcon type={content.contentType} />
                 <span className="flex-1 text-sm">{content.title}</span>
                 {content.estimatedTime && (
-                  // Muted grey fails contrast on the orange bg-accent of the current item (light and dark)
-                  <span
-                    className={`text-xs flex items-center gap-1 ${
-                      currentContentId === content.id ? '' : 'text-muted-foreground'
-                    }`}
-                  >
+                  <span className="text-xs flex items-center gap-1 text-muted-foreground">
                     <Clock className="h-3 w-3" />
                     {content.estimatedTime}min
                   </span>
