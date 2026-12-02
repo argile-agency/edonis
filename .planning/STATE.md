@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v0.1
 milestone_name: milestone
-status: "Phases 3 and 3.1 complete; next Phase 3.2"
-stopped_at: Phase 3 complete 2026-11-28
-last_updated: "2026-11-28T12:00:00.000Z"
-last_activity: 2026-11-28
+status: "Phase 3.2 executing: plans 01-04 done, next plan 05"
+stopped_at: Phase 3.2 plan 04 complete, checkpoint 1b approved 2026-12-02
+last_updated: "2026-12-02T12:00:00.000Z"
+last_activity: 2026-12-02
 progress:
   total_phases: 22
   completed_phases: 9
@@ -21,7 +21,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-03)
 
 **Core value:** Easy course creation with demonstrable AI governance (renamed 2026-10-31; Moodle import moved to v2)
-**Current focus:** Phase 3.2 — refonte visuelle (discussion)
+**Current focus:** Phase 3.2 — refonte visuelle (executing, next plan 05 = batch 2a)
 
 ## Milestones (realigned 2026-10-31, see `RECONCILIATION-2026-10-31.md`)
 
@@ -34,12 +34,12 @@ See: .planning/PROJECT.md (updated 2026-02-03)
 
 ## Current Position
 
-Phase: 3.2 (refonte visuelle) — executing, plans 01-03 done (checkpoint 1a approved, row 4 refused → --destructive-fill), next plan 04
+Phase: 3.2 (refonte visuelle) — executing, plans 01-04 done (checkpoint 1a approved, row 4 refused → --destructive-fill; checkpoint 1b approved, all 11 rows), next plan 05
 Plan: —
-Status: Phases 3 and 3.1 complete
-Last activity: 2026-11-26
+Status: Phase 3.2 executing (4/13 plans)
+Last activity: 2026-12-02
 
-Next recommended run: `/gsd-execute-phase 3.2` (resumes at plan 04 = Q1 Tailwind @theme wiring + every-route checkpoint). Plan 04 MUST keep destructive fills on `--destructive-fill` (owner refusal at 1a, 82d0b76): keep the hand-written `.bg-destructive*` rules or map fills to `--color-destructive-fill`. Also fixed during execution: `/courses/:id/outline` 500 (2e75972).
+Next recommended run: `/gsd-execute-phase 3.2` (resumes at plan 05 = batch 2a: login, register, home; S-1 helper; owner checkpoint). Destructive fills stay on `--destructive-fill` (owner refusal at 1a, 82d0b76): since plan 04 (`@theme inline`, e50e7b8) the three hand-written rules `.bg-destructive`, `.bg-destructive/90`, `.hover:bg-destructive/90` in app.css `@layer utilities` keep them there; do not delete them, and do not use `bg-destructive` for a tint (use `/5`, `/10`, which read `--destructive`). Plan 04 open notes: 2FA challenge page not captured; no axe run with an open menu; the focused skip link covers « Tableau de bord » in the header. Also fixed during execution: `/courses/:id/outline` 500 (2e75972).
 
 Phase 3 complete on 2026-11-28: 6/6 plans, owner checkpoint « approved » (teacher card hiding kept), review CR-01 + WR-01/02/03/05 fixed (12-month contact purge in nightly trash:purge, guest messages deleted with the account e-mail, background SMTP send, bounded integer query params, no real mail in specs), manager card wording fixed; verification human_needed (proxy IP, production SMTP, CI a11y). EVAL-01..03 and CONTACT-01..03 complete. Unit+functional 729/729.
 
