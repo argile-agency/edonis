@@ -14,3 +14,7 @@ Out-of-scope findings logged during execution (not fixed by the plan that found 
 - FIXED in aa75913 (owner amendment 2b) — in-progress icon on the coral current learner sidebar item (was 1.9:1 light, 1.4:1 dark). The current item now has a teal tint and a left bar: the info icon measures 4.96 light and 5.84 dark, and the success icon 4.70 and 5.26.
 - **Raw English values on course pages (copy):** the permission level (`view`, `edit`, `manage`) in the « Informations » tab of `/courses/:id`, and course levels (« Beginner », « Intermediate ») on `/courses`, come straight from the DB.
 - **Catalogue card cursor:** `Card variant="interactive"` gives `cursor-pointer` to the whole card on `/courses`, but only « Voir le cours » navigates. This is checkpoint row 5 of 2b; making the whole card a link would be the structural fix.
+
+## From plan 03.2-07
+
+- **Dashboard page-header spacing (UI-SPEC row 279, deferred variant).** The dashboard keeps its avatar + email band (`border-b bg-card`) above `main`; only the `h1` moved to S-9 typography (`text-3xl font-bold`). Moving the band into `main` as an S-9 `div.mb-8` block is a layout change left for a later pass.
