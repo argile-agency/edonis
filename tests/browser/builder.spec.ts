@@ -120,19 +120,34 @@ async function eventually<T>(get: () => Promise<T | null>, timeout = 5000): Prom
 /** dnd-kit's announcement region (client-only portal). */
 const liveRegion = (page: Page) => page.locator('[id^="DndLiveRegion"]')
 
-/** Presses keys one by one; dnd-kit needs a moment to measure between steps. */
+/**
+ * Waits for dnd-kit to announce the step just taken. A key pressed before the previous move
+ * has settled is computed from the old position and lost, so a fixed pause is not enough on
+ * a slow runner. A step that announces nothing new (a no-op move) falls through after `timeout`.
+ */
+async function announced(page: Page, before: string | null, timeout = 1000) {
+  const end = Date.now() + timeout
+  while (Date.now() < end) {
+    if ((await liveRegion(page).textContent()) !== before) return
+    await page.waitForTimeout(25)
+  }
+}
+
+/** Presses keys one by one, each once dnd-kit has taken the previous one into account. */
 async function press(page: Page, ...keys: string[]) {
   for (const key of keys) {
+    const before = await liveRegion(page).textContent()
     await page.keyboard.press(key)
-    await page.waitForTimeout(150)
+    await announced(page, before)
   }
 }
 
 /** Focuses a row's drag handle and picks it up with Space. */
 async function grab(page: Page, title: string) {
   await page.getByRole('button', { name: `Déplacer « ${title} »` }).focus()
+  const before = await liveRegion(page).textContent()
   await page.keyboard.press('Space')
-  await page.waitForTimeout(150)
+  await announced(page, before)
 }
 
 async function sectionParent(id: number) {
