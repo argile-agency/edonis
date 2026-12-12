@@ -419,10 +419,7 @@ export default function GradesCourse({
                 <CardContent>
                   <div className="space-y-4">
                     {grades?.map((gradeData) => (
-                      <div
-                        key={gradeData.assignment.id}
-                        className="border rounded-lg p-4 hover:bg-muted transition-colors"
-                      >
+                      <div key={gradeData.assignment.id} className="border rounded-lg p-4">
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex-1">
                             <h3 className="font-semibold">{gradeData.assignment.title}</h3>
