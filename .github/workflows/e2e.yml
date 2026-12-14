@@ -49,7 +49,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Pin Node 22 for reproducible runs (ace commands also need the jsonschema override in package.json on Node 24)
       - name: Setup Node
@@ -154,7 +154,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Pin Node 22 for reproducible runs (ace commands also need the jsonschema override in package.json on Node 24)
       - name: Setup Node
