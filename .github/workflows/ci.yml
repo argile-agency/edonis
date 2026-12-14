@@ -26,7 +26,7 @@ jobs:
 
       # Pin Node 22 for reproducible runs (ace commands also need the jsonschema override in package.json on Node 24)
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -54,7 +54,7 @@ jobs:
 
       # Pin Node 22 for reproducible runs (ace commands also need the jsonschema override in package.json on Node 24)
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -86,7 +86,7 @@ jobs:
 
       # Pin Node 22 for reproducible runs (ace commands also need the jsonschema override in package.json on Node 24)
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -183,7 +183,7 @@ jobs:
 
       # Pin Node 22 for reproducible runs (ace commands also need the jsonschema override in package.json on Node 24)
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
